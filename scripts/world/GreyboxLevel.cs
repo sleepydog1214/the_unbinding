@@ -3,7 +3,7 @@ using Godot;
 namespace TheUnbinding.World;
 
 /// <summary>
-/// Builds a modest Chapter 1 greybox: Cloud-Port Alley, swaying catwalks, and a Berth Nine pad.
+/// Builds a modest Chapter 1 greybox: Cloud-Port Alley, swaying catwalks, Berth Nine, and the Lantern helm.
 /// Geometry is placeholder so later art can replace it without changing the play space.
 /// </summary>
 public partial class GreyboxLevel : Node3D
@@ -166,7 +166,7 @@ public partial class GreyboxLevel : Node3D
             }
         }
         AddBox("LanternDeck", new Vector3(0f, 2.46f, -67.7f), new Vector3(3.05f, 0.16f, 7.3f), deck);
-        AddBox("LanternCabin", new Vector3(0f, 3.15f, -66.15f), new Vector3(2.15f, 1.15f, 2.8f), brass);
+        BuildWalkableBridge(brass, deck);
         AddBox("LanternMast", new Vector3(0f, 5.15f, -68.5f), new Vector3(0.18f, 4.4f, 0.18f), brass);
         AddVisualBox("LanternSail", new Vector3(0.08f, 5.35f, -68.5f), new Vector3(0.08f, 2.6f, 2.4f), sail);
         AddBox("DeckRailLeft", new Vector3(-1.52f, 2.95f, -67.7f), new Vector3(0.1f, 0.85f, 7.1f), timber);
@@ -221,6 +221,191 @@ public partial class GreyboxLevel : Node3D
         };
         AddChild(skylight);
         AddLabel("CrewHatch", "Hatch below  ·  crew quarters", new Vector3(0f, 2.95f, -70.4f));
+        AddLabel("LabelHelm", "Scene 4  Helm / Bramble", new Vector3(0f, 6.4f, -66.4f));
+        BuildHelmAndAlcove(brass, timber);
+    }
+
+    private void BuildWalkableBridge(Material brass, Material deck)
+    {
+        // Hollow cabin so the compact bridge stays walkable in third person.
+        AddBox("CabinWallLeft", new Vector3(-1.12f, 3.15f, -66.2f), new Vector3(0.12f, 1.25f, 2.7f), brass);
+        AddBox("CabinWallRight", new Vector3(1.12f, 3.15f, -66.2f), new Vector3(0.12f, 1.25f, 2.7f), brass);
+        AddBox("CabinWallBow", new Vector3(0f, 3.15f, -64.92f), new Vector3(2.15f, 1.25f, 0.12f), brass);
+        AddVisualBox("CabinFloorGlow", new Vector3(0f, 2.56f, -66.2f), new Vector3(1.9f, 0.02f, 2.4f), deck);
+    }
+
+    private void BuildHelmAndAlcove(Material brass, Material timber)
+    {
+        var helm = new StoryInteractable
+        {
+            Name = "HelmAstrolabe",
+            Position = new Vector3(0f, 2.54f, -66.15f),
+            Prompt = "Slot the compass key",
+            Feedback = "The compass key settles into the astrolabe.",
+            InteractRange = 4.8f,
+            StoryEnabled = false
+        };
+        var pedestal = new StaticBody3D { Name = "Body" };
+        pedestal.AddChild(new MeshInstance3D
+        {
+            Name = "Mesh",
+            Mesh = new CylinderMesh { TopRadius = 0.28f, BottomRadius = 0.36f, Height = 0.95f },
+            MaterialOverride = brass,
+            Position = new Vector3(0f, 0.48f, 0f)
+        });
+        pedestal.AddChild(new CollisionShape3D
+        {
+            Shape = new CylinderShape3D { Radius = 0.36f, Height = 0.95f },
+            Position = new Vector3(0f, 0.48f, 0f)
+        });
+        helm.AddChild(pedestal);
+        helm.AddChild(new MeshInstance3D
+        {
+            Name = "AstrolabeSphere",
+            Mesh = new SphereMesh { Radius = 0.22f, Height = 0.44f },
+            MaterialOverride = new StandardMaterial3D
+            {
+                AlbedoColor = new Color(1f, 0.86f, 0.42f),
+                Metallic = 0.35f,
+                Roughness = 0.22f,
+                EmissionEnabled = true,
+                Emission = new Color(1f, 0.78f, 0.32f),
+                EmissionEnergyMultiplier = 2.4f
+            },
+            Position = new Vector3(0f, 1.12f, 0f)
+        });
+        helm.AddChild(new Label3D
+        {
+            Name = "UseLabel",
+            Text = "Astrolabe helm",
+            Position = new Vector3(0f, 1.85f, 0f),
+            FontSize = 24,
+            PixelSize = 0.006f,
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            Modulate = new Color(1f, 0.93f, 0.78f),
+            OutlineSize = 8,
+            OutlineModulate = new Color(0.12f, 0.1f, 0.08f)
+        });
+        AddChild(helm);
+
+        var rings = new Node3D
+        {
+            Name = "StarRings",
+            Position = new Vector3(0f, 3.72f, -66.15f)
+        };
+        var ringMaterial = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(0.95f, 0.78f, 0.32f),
+            Metallic = 0.55f,
+            Roughness = 0.24f,
+            EmissionEnabled = true,
+            Emission = new Color(1f, 0.8f, 0.35f),
+            EmissionEnergyMultiplier = 1.1f
+        };
+        rings.AddChild(MakeRing("RingA", 0.38f, 0.48f, ringMaterial, new Vector3(70f, 0f, 0f)));
+        rings.AddChild(MakeRing("RingB", 0.5f, 0.6f, ringMaterial, new Vector3(15f, 40f, 20f)));
+        rings.AddChild(MakeRing("RingC", 0.62f, 0.72f, ringMaterial, new Vector3(-25f, -30f, 55f)));
+        AddChild(rings);
+
+        AddChild(new OmniLight3D
+        {
+            Name = "AstrolabeGlow",
+            Position = new Vector3(0f, 3.7f, -66.15f),
+            LightColor = new Color(1f, 0.78f, 0.38f),
+            LightEnergy = 0.55f,
+            OmniRange = 6.5f
+        });
+
+        var alcove = new Node3D
+        {
+            Name = "BrambleAlcove",
+            Position = new Vector3(1.18f, 2.54f, -67.55f)
+        };
+        alcove.AddChild(new MeshInstance3D
+        {
+            Name = "AlcoveFrame",
+            Mesh = new BoxMesh { Size = new Vector3(0.18f, 2.15f, 0.95f) },
+            MaterialOverride = timber,
+            Position = new Vector3(0.22f, 1.08f, 0f)
+        });
+        var door = new StaticBody3D
+        {
+            Name = "AlcoveDoor",
+            Position = new Vector3(0f, 1.05f, 0f)
+        };
+        door.AddChild(new MeshInstance3D
+        {
+            Name = "Mesh",
+            Mesh = new BoxMesh { Size = new Vector3(0.12f, 2.05f, 0.82f) },
+            MaterialOverride = brass
+        });
+        door.AddChild(new CollisionShape3D
+        {
+            Name = "Collision",
+            Shape = new BoxShape3D { Size = new Vector3(0.12f, 2.05f, 0.82f) }
+        });
+        alcove.AddChild(door);
+        alcove.AddChild(new Label3D
+        {
+            Name = "AlcoveLabel",
+            Text = "Alcove",
+            Position = new Vector3(-0.15f, 2.28f, 0f),
+            FontSize = 22,
+            PixelSize = 0.0055f,
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            Modulate = new Color(1f, 0.93f, 0.78f),
+            OutlineSize = 8,
+            OutlineModulate = new Color(0.12f, 0.1f, 0.08f)
+        });
+        AddChild(alcove);
+
+        var repel = new StoryInteractable
+        {
+            Name = "RearRailRepel",
+            Position = new Vector3(0f, 2.54f, -70.85f),
+            Prompt = "Repel the boarders",
+            Feedback = "Bramble raises the pulse-shield.",
+            InteractRange = 5.2f,
+            StoryEnabled = false
+        };
+        var railBody = new StaticBody3D { Name = "Body" };
+        railBody.AddChild(new MeshInstance3D
+        {
+            Name = "Mesh",
+            Mesh = new BoxMesh { Size = new Vector3(1.4f, 0.85f, 0.18f) },
+            MaterialOverride = brass,
+            Position = new Vector3(0f, 0.42f, 0f)
+        });
+        railBody.AddChild(new CollisionShape3D
+        {
+            Shape = new BoxShape3D { Size = new Vector3(1.4f, 0.85f, 0.18f) },
+            Position = new Vector3(0f, 0.42f, 0f)
+        });
+        repel.AddChild(railBody);
+        repel.AddChild(new Label3D
+        {
+            Name = "UseLabel",
+            Text = "Rear rail",
+            Position = new Vector3(0f, 1.25f, 0f),
+            FontSize = 24,
+            PixelSize = 0.006f,
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            Modulate = new Color(1f, 0.93f, 0.78f),
+            OutlineSize = 8,
+            OutlineModulate = new Color(0.12f, 0.1f, 0.08f)
+        });
+        AddChild(repel);
+    }
+
+    private static MeshInstance3D MakeRing(string name, float inner, float outer, Material material, Vector3 rotation)
+    {
+        return new MeshInstance3D
+        {
+            Name = name,
+            Mesh = new TorusMesh { InnerRadius = inner, OuterRadius = outer },
+            MaterialOverride = material,
+            RotationDegrees = rotation
+        };
     }
 
     private void AddMooringLock(string name, Vector3 position, int target, int start, string ringName)

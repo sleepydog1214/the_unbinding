@@ -26,6 +26,46 @@ public partial class CompanionFollower : Node3D
         _target ??= GetTree().GetFirstNodeInGroup("player") as Node3D;
     }
 
+    public void BecomeBramble()
+    {
+        CompanionName = "Bramble";
+        FollowOffset = new Vector3(-1.55f, 0f, 0.55f);
+        var porcelain = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(0.93f, 0.9f, 0.84f),
+            Metallic = 0.18f,
+            Roughness = 0.32f
+        };
+        var brass = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(0.78f, 0.6f, 0.26f),
+            Metallic = 0.72f,
+            Roughness = 0.28f
+        };
+
+        ReplaceMesh("BodyMesh", new CapsuleMesh { Radius = 0.3f, Height = 2.15f }, porcelain, new Vector3(0f, 1.08f, 0f));
+        ReplaceMesh("HeadMesh", new SphereMesh { Radius = 0.22f, Height = 0.44f }, porcelain, new Vector3(0f, 2.22f, 0f));
+        if (GetNodeOrNull<MeshInstance3D>("LapelMesh") == null)
+        {
+            AddChild(new MeshInstance3D
+            {
+                Name = "LapelMesh",
+                Mesh = new BoxMesh { Size = new Vector3(0.42f, 0.18f, 0.12f) },
+                MaterialOverride = brass,
+                Position = new Vector3(0f, 1.62f, -0.22f)
+            });
+        }
+
+        var label = GetNodeOrNull<Label3D>("NameLabel");
+        if (label != null)
+        {
+            label.Text = "Bramble";
+            label.Position = new Vector3(0f, 2.58f, 0f);
+        }
+
+        GD.Print("The Unbinding: companion slot is now Bramble.");
+    }
+
     public void SnapToTarget()
     {
         if (_target == null)
@@ -60,6 +100,20 @@ public partial class CompanionFollower : Node3D
         var step = Mathf.Min(1f, FollowSpeed * (float)delta);
         GlobalPosition = GlobalPosition.Lerp(desired, step);
         FaceTarget();
+    }
+
+    private void ReplaceMesh(string name, Mesh mesh, Material material, Vector3 position)
+    {
+        var instance = GetNodeOrNull<MeshInstance3D>(name);
+        if (instance == null)
+        {
+            instance = new MeshInstance3D { Name = name };
+            AddChild(instance);
+        }
+
+        instance.Mesh = mesh;
+        instance.MaterialOverride = material;
+        instance.Position = position;
     }
 
     private void FaceTarget()

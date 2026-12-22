@@ -159,7 +159,7 @@ Both routes lead to Scene 3.
 
 ## Greybox mapping
 
-The starter scene `scenes/chapter_01/sky_port_greybox.tscn` now plays Scene 1, Scene 2, and Scene 3 on the greybox. Scene 4 and later remain future work.
+The starter scene `scenes/chapter_01/sky_port_greybox.tscn` now plays Scene 1, Scene 2, Scene 3, and Scene 4 on the greybox. Scene 5 and the planar gate remain future work.
 
 **Scene 1 in the current build**
 
@@ -181,6 +181,14 @@ The starter scene `scenes/chapter_01/sky_port_greybox.tscn` now plays Scene 1, S
 2. Three bronze mooring locks use visual symbol matching. Each lock shows Star, Wave, or Lantern. One interact press turns the dial one step. No precise timing, dragging, or rapid input. A lock chimes and lights when it matches its hull ring.
 3. An optional hint plaque uses the same interact press. The first hint explains the matching and does not solve a lock. A later ask can name the next symbol, and asking again can turn one lock one gentle step.
 4. Optional flavour never locks progress. The dockmaster’s logbook names The Lantern and a dormant crewman; Curious Explorer also receives a codex note. Direct & Pragmatic can board promptly once the locks release.
-5. The last lock lights the amber deck lanterns and opens the gangplank. The captain boards The Lantern. Vane’s skiff may approach. Scene 3 ends on the deck. The helm, Bramble, and the gate are not built yet.
+5. The last lock lights the amber deck lanterns and opens the gangplank. The captain boards The Lantern. Vane’s skiff may approach. Scene 3 ends on the deck and Scene 4 begins.
 
-A practice plaque near the alley spawn still tests the interact prompt and does not start story beats. Bramble and the gate run remain future work.
+**Scene 4 in the current build**
+
+1. After boarding, walk the compact bridge to the astrolabe helm. One interact press slots the compass key. Star-rings spin up and The Lantern lifts off the drydock cradle. No precise timing.
+2. An alcove opens. Bramble, a tall porcelain-and-brass placeholder, greets the captain. The companion slot becomes Bramble and follows.
+3. The dialogue wheel offers both Scene 4 voices even if Scene 1 used a different voice. Curious Explorer / trusting lets Bramble take navigation and plot a smooth arc. Dashing Swashbuckler / playful braces, then barrel-rolls out of the drydock. Either choice continues. Neither locks progress.
+4. Two Syndicate boarders grapple the rear rail. One interact with Bramble’s pulse-shield sends them safely onto Vane’s skiff. No fail wall, no rapid input, no death.
+5. Scene 4 ends with the ship ready to leave. Scene 5 flight and the gate are not built yet.
+
+A practice plaque near the alley spawn still tests the interact prompt and does not start story beats. The gate run remains future work.

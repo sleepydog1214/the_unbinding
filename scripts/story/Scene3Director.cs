@@ -9,7 +9,7 @@ namespace TheUnbinding.Story;
 
 /// <summary>
 /// Chapter 1 Scene 3: first sight of The Lantern, three mooring locks, optional hint
-/// and flavour, then boarding. Helm, Bramble, and the gate stay out of scope.
+/// and flavour, then boarding. Scene 4 begins on the deck. The gate stays out of scope.
 /// </summary>
 public partial class Scene3Director : Node3D
 {
@@ -186,7 +186,8 @@ public partial class Scene3Director : Node3D
             _gangplankBoard.StoryEnabled = false;
         }
 
-        _verify = OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") == "1";
+        _verify = OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") == "1"
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") == "1";
         if (_verify)
         {
             GD.Print("The Unbinding: Scene 3 verify mode on.");
@@ -579,10 +580,12 @@ public partial class Scene3Director : Node3D
             ? " The log’s dormant crewman can wait below."
             : string.Empty;
         _hud?.ShowFeedback(
-            "The captain stands on The Lantern’s deck. Vane’s skiff approaches. The helm can wait." + explorerNote,
+            "The captain stands on The Lantern’s deck. Vane’s skiff approaches. The helm is ahead." + explorerNote,
             8f);
         GD.Print("The Unbinding: Scene 3 complete. The captain boarded The Lantern.");
-        if (_verify)
+        var scene4 = GetTree().GetFirstNodeInGroup("scene4") as Scene4Director;
+        scene4?.BeginFromDeck();
+        if (_verify && OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") != "1")
         {
             var boarded = _player != null && _player.GlobalPosition.Y >= 2.1f;
             var hinted = _verifyHintDone && _hintLevel >= 1;
