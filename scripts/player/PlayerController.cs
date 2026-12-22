@@ -41,7 +41,7 @@ public partial class PlayerController : CharacterBody3D
     private Vector3 _cameraRestPosition = new(0.35f, 0.7f, 4.8f);
     private float _cameraRestFov = 70f;
     private float _gravity = 9.8f;
-    private const float VaultSeconds = 0.42f;
+    private const float VaultSeconds = PlayerMotionMath.VaultSeconds;
 
     public bool IsSprinting => _sprinting;
     public bool StoryLocked { get; private set; }
@@ -131,7 +131,7 @@ public partial class PlayerController : CharacterBody3D
         {
             Velocity = Vector3.Zero;
             RememberSafeGround();
-            if (GlobalPosition.Y < FallRecoveryY)
+            if (PlayerMotionMath.ShouldRecoverFromFall(GlobalPosition.Y, FallRecoveryY))
             {
                 RecoverFromFall();
             }
@@ -153,7 +153,7 @@ public partial class PlayerController : CharacterBody3D
         {
             UpdateVault(dt);
             RememberSafeGround();
-            if (GlobalPosition.Y < FallRecoveryY)
+            if (PlayerMotionMath.ShouldRecoverFromFall(GlobalPosition.Y, FallRecoveryY))
             {
                 RecoverFromFall();
             }
@@ -175,7 +175,7 @@ public partial class PlayerController : CharacterBody3D
 
         var input = Input.GetVector("move_left", "move_right", "move_forward", "move_back");
         var direction = (GlobalTransform.Basis * new Vector3(input.X, 0f, input.Y)).Normalized();
-        var speed = _sprinting ? SprintSpeed : WalkSpeed;
+        var speed = PlayerMotionMath.Speed(_sprinting, WalkSpeed, SprintSpeed);
 
         if (direction != Vector3.Zero)
         {
@@ -192,7 +192,7 @@ public partial class PlayerController : CharacterBody3D
         MoveAndSlide();
         RememberSafeGround();
 
-        if (GlobalPosition.Y < FallRecoveryY)
+        if (PlayerMotionMath.ShouldRecoverFromFall(GlobalPosition.Y, FallRecoveryY))
         {
             RecoverFromFall();
         }
@@ -221,7 +221,7 @@ public partial class PlayerController : CharacterBody3D
 
     public void RememberSafeGround()
     {
-        if (!IsOnFloor() || GlobalPosition.Y < -1.2f)
+        if (!PlayerMotionMath.ShouldRememberSafeGround(IsOnFloor(), GlobalPosition.Y))
         {
             return;
         }
@@ -257,10 +257,7 @@ public partial class PlayerController : CharacterBody3D
     private void ApplyLook(float yawDelta, float pitchDelta)
     {
         RotateY(yawDelta);
-        _pitch = Mathf.Clamp(
-            _pitch + pitchDelta,
-            Mathf.DegToRad(MinPitchDegrees),
-            Mathf.DegToRad(MaxPitchDegrees));
+        _pitch = PlayerMotionMath.ClampPitchRadians(_pitch + pitchDelta, MinPitchDegrees, MaxPitchDegrees);
         _cameraPivot.Rotation = new Vector3(_pitch, 0f, 0f);
     }
 
@@ -271,7 +268,7 @@ public partial class PlayerController : CharacterBody3D
             return;
         }
 
-        _sprinting = !_sprinting;
+        _sprinting = PlayerMotionMath.ToggleSprint(_sprinting);
         _hud?.SetSprinting(_sprinting);
         GD.Print(_sprinting
             ? "The Unbinding: sprint toggled on."
@@ -470,10 +467,10 @@ public partial class PlayerController : CharacterBody3D
     private void UpdateVault(float dt)
     {
         _vaultElapsed += dt;
-        var t = Mathf.Clamp(_vaultElapsed / VaultSeconds, 0f, 1f);
-        var eased = t * t * (3f - 2f * t);
+        var t = PlayerMotionMath.VaultProgress(_vaultElapsed, VaultSeconds);
+        var eased = PlayerMotionMath.SmoothStep(t);
         var position = _vaultFrom.Lerp(_vaultTo, eased);
-        position.Y += Mathf.Sin(t * Mathf.Pi) * 1.15f;
+        position.Y += PlayerMotionMath.VaultHeightOffset(t);
         GlobalPosition = position;
         Velocity = Vector3.Zero;
 

@@ -6,4 +6,10 @@
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Godot compiles every .cs file under the project folder. Keep tests and tools out of the game assembly. -->
+    <Compile Remove="tests/**/*.cs" />
+    <Compile Remove="tools/**/*.cs" />
+    <None Include="tests/**/*.cs" />
+  </ItemGroup>
 </Project>

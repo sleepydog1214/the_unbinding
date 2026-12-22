@@ -1,5 +1,6 @@
 using Godot;
 using TheUnbinding.Companions;
+using TheUnbinding.Core;
 using TheUnbinding.Player;
 using TheUnbinding.Ui;
 using TheUnbinding.World;
@@ -64,9 +65,7 @@ public partial class Scene2Director : Node3D
         {
             if (_phase == Phase.Complete
                 && _verify
-                && OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") != "1"
-                && OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") != "1"
-                && OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") != "1")
+                && !VerifyOptions.ContinuesPast(OS.GetEnvironment, 2))
             {
                 UpdateVerifySafeArrival(dt);
             }
@@ -147,15 +146,9 @@ public partial class Scene2Director : Node3D
             _winch.Activated += OnWinchUsed;
         }
 
-        _verify = OS.GetEnvironment("UNBINDING_VERIFY_SCENE2") == "1"
-            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") == "1"
-            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") == "1"
-            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") == "1";
-        var route = OS.GetEnvironment("UNBINDING_VERIFY_ROUTE");
-        if (!string.IsNullOrEmpty(route))
-        {
-            _verifyRoute = route;
-        }
+        _verify = VerifyOptions.IsSceneRequested(OS.GetEnvironment, 2)
+            || VerifyOptions.ContinuesPast(OS.GetEnvironment, 2);
+        _verifyRoute = VerifyOptions.ParseRoute(OS.GetEnvironment("UNBINDING_VERIFY_ROUTE"));
     }
 
     private void SpawnChase()
@@ -557,10 +550,7 @@ public partial class Scene2Director : Node3D
         GD.Print("The Unbinding: Scene 2 complete. The captain reached Berth Nine.");
         var scene3 = GetTree().GetFirstNodeInGroup("scene3") as Scene3Director;
         scene3?.BeginFromBerth(route);
-        if (_verify
-            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") != "1"
-            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") != "1"
-            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") != "1")
+        if (_verify && !VerifyOptions.ContinuesPast(OS.GetEnvironment, 2))
         {
             _verifySafeWait = 2.5f;
         }
@@ -568,9 +558,7 @@ public partial class Scene2Director : Node3D
 
     private void UpdateVerifySafeArrival(float dt)
     {
-        if (OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") == "1"
-            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") == "1"
-            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") == "1")
+        if (VerifyOptions.ContinuesPast(OS.GetEnvironment, 2))
         {
             return;
         }
@@ -599,7 +587,7 @@ public partial class Scene2Director : Node3D
         GD.Print(safe
             ? "The Unbinding: verify Berth Nine stayed safe after arrival."
             : "The Unbinding: verify chase crossed onto Berth Nine after arrival.");
-        GetTree().Quit(safe ? 0 : 1);
+        GetTree().Quit(safe ? VerifyOptions.SuccessExitCode : VerifyOptions.MissingBeatExitCode);
         _verify = false;
     }
 
@@ -631,7 +619,7 @@ public partial class Scene2Director : Node3D
             return;
         }
 
-        if (_verifyRoute == "drawbridge")
+        if (VerifyOptions.IsDrawbridgeRoute(_verifyRoute))
         {
             DriveDrawbridgeVerify(position);
             return;

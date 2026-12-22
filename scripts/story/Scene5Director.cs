@@ -1,5 +1,6 @@
 using Godot;
 using TheUnbinding.Companions;
+using TheUnbinding.Core;
 using TheUnbinding.Player;
 using TheUnbinding.Ui;
 using TheUnbinding.World;
@@ -23,7 +24,6 @@ public partial class Scene5Director : Node3D
         BeaconLocked
     }
 
-    private const float ConfirmCooldownSeconds = 0.4f;
     private const float FlightSpeed = 7.4f;
     private const float LaneHalfWidth = 7.2f;
     private const float SteerSpeed = 3.1f;
@@ -70,8 +70,7 @@ public partial class Scene5Director : Node3D
     private float _mouseSteer;
     private float _flightTime;
     private float _jumpElapsed;
-    private float _confirmCooldown;
-    private bool _awaitingConfirmRelease;
+    private readonly ConfirmGate _confirmGate = new();
     private string[] _lines = [];
     private int _lineIndex;
     private bool _chartInspected;
@@ -91,7 +90,7 @@ public partial class Scene5Director : Node3D
     public override void _Process(double delta)
     {
         var dt = (float)delta;
-        _confirmCooldown = Mathf.Max(0f, _confirmCooldown - dt);
+        _confirmGate.Tick(dt);
         RecoverIfOffDeck();
 
         if (_phase == Phase.Flight)
@@ -163,11 +162,8 @@ public partial class Scene5Director : Node3D
             _hudBound = true;
         }
 
-        _verify = OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") == "1";
-        if (int.TryParse(OS.GetEnvironment("UNBINDING_VERIFY_SCENE5_FLAVOUR"), out var flavour))
-        {
-            _verifyFlavour = Mathf.Clamp(flavour, 0, 1);
-        }
+        _verify = VerifyOptions.IsSceneRequested(OS.GetEnvironment, 5);
+        _verifyFlavour = VerifyOptions.ParseScene5Flavour(OS.GetEnvironment("UNBINDING_VERIFY_SCENE5_FLAVOUR"));
 
         if (_verify)
         {
@@ -844,9 +840,9 @@ public partial class Scene5Director : Node3D
         {
             _beacon.StoryEnabled = true;
             _beacon.Rearm();
-            _beacon.Prompt = _scene1?.ChoseDirectPragmatic == true || _beaconRead
-                ? "Lock in the distress beacon"
-                : "Read the distress beacon";
+            _beacon.Prompt = Chapter1StoryRules.BeaconPrompt(
+                _scene1?.ChoseDirectPragmatic == true,
+                _beaconRead);
         }
 
         KeepCrewOnDeck();
@@ -873,23 +869,10 @@ public partial class Scene5Director : Node3D
         _phase = Phase.ChartChat;
         _lineIndex = 0;
         var explorer = _scene1?.ChoseCuriousExplorer == true;
-        _lines = explorer
-            ?
-            [
-                "The Chart Room is small, brass, and still warm from the jump.",
-                "The Unbinding was not a storm, Captain. The old network came apart, and the realms drifted.",
-                "This table can still find a heading. The Sunken Library is calling, if you wish to listen."
-            ]
-            :
-            [
-                "The Chart Table shows a quiet mist and one faint heading.",
-                "Bramble taps the glass. The Sunken Library can wait until you are ready."
-            ];
+        _lines = Chapter1StoryRules.ChartRoomLines(explorer);
         ShowCurrentLine();
         ArmConfirmGate();
-        _hud?.ShowJournalNote(explorer
-            ? "Codex: The Unbinding broke the old network. The Chart Table still finds a heading."
-            : "Chart Room: a faint heading points toward The Sunken Library.");
+        _hud?.ShowJournalNote(Chapter1StoryRules.ChartRoomJournal(explorer));
         GD.Print("The Unbinding: Chart Room inspected. Optional flavour, progress stays open.");
     }
 
@@ -903,7 +886,7 @@ public partial class Scene5Director : Node3D
 
         _beaconSeen = true;
         var pragmatic = _scene1?.ChoseDirectPragmatic == true;
-        if (pragmatic || _beaconRead || (_verify && _verifyFlavour == 1))
+        if (Chapter1StoryRules.BeaconLocksOnUse(pragmatic, _beaconRead, _verify && _verifyFlavour == 1))
         {
             LockBeacon();
             return;
@@ -1029,8 +1012,7 @@ public partial class Scene5Director : Node3D
 
         if (_phase is Phase.AfterJump or Phase.ChartChat)
         {
-            _awaitingConfirmRelease = false;
-            _confirmCooldown = 0f;
+            _confirmGate.ForceReady();
             AdvanceLine();
             _verifyWait = 0.35f;
             return;
@@ -1081,33 +1063,18 @@ public partial class Scene5Director : Node3D
         GD.Print(ready
             ? $"The Unbinding: Scene 5 verify finished after the flight, gate, and beacon. flavour={_verifyFlavour}."
             : "The Unbinding: Scene 5 verify finished with a missing beat.");
-        GetTree().Quit(ready ? 0 : 1);
+        GetTree().Quit(ready ? VerifyOptions.SuccessExitCode : VerifyOptions.MissingBeatExitCode);
     }
 
     private bool WantsConfirm()
     {
         var held = Input.IsActionPressed("confirm") || Input.IsActionPressed("interact");
-        if (_awaitingConfirmRelease)
-        {
-            if (!held)
-            {
-                _awaitingConfirmRelease = false;
-            }
-
-            return false;
-        }
-
-        if (_confirmCooldown > 0f)
-        {
-            return false;
-        }
-
-        return Input.IsActionJustPressed("confirm") || Input.IsActionJustPressed("interact");
+        var justPressed = Input.IsActionJustPressed("confirm") || Input.IsActionJustPressed("interact");
+        return _confirmGate.TryConsume(held, justPressed);
     }
 
     private void ArmConfirmGate()
     {
-        _confirmCooldown = ConfirmCooldownSeconds;
-        _awaitingConfirmRelease = true;
+        _confirmGate.Arm();
     }
 }

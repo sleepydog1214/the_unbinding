@@ -1,5 +1,6 @@
 using Godot;
 using TheUnbinding.Companions;
+using TheUnbinding.Core;
 using TheUnbinding.Player;
 using TheUnbinding.Ui;
 using TheUnbinding.World;
@@ -25,7 +26,6 @@ public partial class Scene4Director : Node3D
         Complete
     }
 
-    private const float ConfirmCooldownSeconds = 0.4f;
     private const float LiftHeight = 2.85f;
     private static readonly Vector3 ShipCenter = new(0f, 2.55f, -67.7f);
     private static readonly string[] ShipPartNames =
@@ -63,8 +63,7 @@ public partial class Scene4Director : Node3D
     private int _lineIndex;
     private int _choiceHighlight;
     private int _scene4Choice = -1;
-    private float _confirmCooldown;
-    private bool _awaitingConfirmRelease;
+    private readonly ConfirmGate _confirmGate = new();
     private bool _navHeld;
     private bool _ringsSpinning;
     private float _ringTime;
@@ -91,7 +90,7 @@ public partial class Scene4Director : Node3D
     public override void _Process(double delta)
     {
         var dt = (float)delta;
-        _confirmCooldown = Mathf.Max(0f, _confirmCooldown - dt);
+        _confirmGate.Tick(dt);
         SpinRings(dt);
         RecoverIfOffRaisedDeck();
 
@@ -198,12 +197,9 @@ public partial class Scene4Director : Node3D
             _hudBound = true;
         }
 
-        _verify = OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") == "1"
-            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") == "1";
-        if (int.TryParse(OS.GetEnvironment("UNBINDING_VERIFY_SCENE4_CHOICE"), out var verifyChoice))
-        {
-            _verifyChoice = Mathf.Clamp(verifyChoice, 0, 1);
-        }
+        _verify = VerifyOptions.IsSceneRequested(OS.GetEnvironment, 4)
+            || VerifyOptions.ContinuesPast(OS.GetEnvironment, 4);
+        _verifyChoice = VerifyOptions.ParseScene4Choice(OS.GetEnvironment("UNBINDING_VERIFY_SCENE4_CHOICE"));
 
         if (_verify)
         {
@@ -474,11 +470,8 @@ public partial class Scene4Director : Node3D
         _choiceHighlight = 0;
         _hud?.ShowDialogueChoices(
             "Captain",
-            "Bramble waits for a heading. Both voices keep the escape moving.",
-            [
-                "Curious Explorer  —  “Glad you’re awake, Bramble—take navigation while I hold the helm.”",
-                "Dashing Swashbuckler  —  “Don’t worry about the varnish—let’s see what this ship can really do.”"
-            ],
+            Chapter1StoryRules.Scene4ChoicePrompt,
+            Chapter1StoryRules.Scene4ChoiceLabels,
             _choiceHighlight);
         _player?.SetMouseCaptured(false);
         _player?.SetStoryLocked(true);
@@ -493,7 +486,7 @@ public partial class Scene4Director : Node3D
             return;
         }
 
-        index = Mathf.Clamp(index, 0, 1);
+        index = (int)Chapter1StoryRules.ClampScene4Choice(index);
         _scene4Choice = index;
         _phase = Phase.Flourish;
         _flourishReady = false;
@@ -509,22 +502,14 @@ public partial class Scene4Director : Node3D
     private void PlayChoiceFlourish(int index)
     {
         _player?.SetStoryLocked(true);
-        if (index == 0)
+        var choice = Chapter1StoryRules.ClampScene4Choice(index);
+        _lines = Chapter1StoryRules.Scene4FlourishLines(choice);
+        if (choice == Chapter1StoryRules.Scene4Choice.CuriousExplorer)
         {
-            _lines =
-            [
-                "“Glad you’re awake, Bramble—take navigation while I hold the helm.”",
-                "Bramble takes navigation and plots a smooth arc toward open sky."
-            ];
             SmoothArc();
         }
         else
         {
-            _lines =
-            [
-                "“Don’t worry about the varnish—let’s see what this ship can really do.”",
-                "Dry brace. The Lantern barrel-rolls out of the drydock, varnish intact."
-            ];
             BarrelRoll();
         }
     }
@@ -831,13 +816,13 @@ public partial class Scene4Director : Node3D
         GD.Print("The Unbinding: Scene 4 complete. The ship is ready to leave.");
         var scene5 = GetTree().GetFirstNodeInGroup("scene5") as Scene5Director;
         scene5?.BeginAfterRepel();
-        if (_verify && OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") != "1")
+        if (_verify && !VerifyOptions.ContinuesPast(OS.GetEnvironment, 4))
         {
             var ready = _player != null && _companion?.CompanionName == "Bramble" && _scene4Choice >= 0;
             GD.Print(ready
                 ? $"The Unbinding: Scene 4 verify finished after choice {_scene4Choice} and the repel."
                 : "The Unbinding: Scene 4 verify finished with a missing beat.");
-            GetTree().Quit(ready ? 0 : 1);
+            GetTree().Quit(ready ? VerifyOptions.SuccessExitCode : VerifyOptions.MissingBeatExitCode);
         }
     }
 
@@ -861,8 +846,7 @@ public partial class Scene4Director : Node3D
 
         if (_phase == Phase.Greeting || (_phase == Phase.Flourish && _flourishReady))
         {
-            _awaitingConfirmRelease = false;
-            _confirmCooldown = 0f;
+            _confirmGate.ForceReady();
             HandleConfirm();
             _verifyWait = 0.45f;
             return;
@@ -946,23 +930,8 @@ public partial class Scene4Director : Node3D
     private bool WantsConfirm()
     {
         var held = Input.IsActionPressed("confirm") || Input.IsActionPressed("interact");
-        if (_awaitingConfirmRelease)
-        {
-            if (!held)
-            {
-                _awaitingConfirmRelease = false;
-            }
-
-            return false;
-        }
-
-        if (_confirmCooldown > 0f)
-        {
-            return false;
-        }
-
         var confirmPressed = Input.IsActionJustPressed("confirm") || Input.IsActionJustPressed("interact");
-        if (!confirmPressed)
+        if (!_confirmGate.TryConsume(held, confirmPressed))
         {
             return false;
         }
@@ -1003,7 +972,6 @@ public partial class Scene4Director : Node3D
 
     private void ArmConfirmGate()
     {
-        _confirmCooldown = ConfirmCooldownSeconds;
-        _awaitingConfirmRelease = true;
+        _confirmGate.Arm();
     }
 }

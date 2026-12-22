@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using TheUnbinding.Core;
 
 namespace TheUnbinding.World;
 
@@ -9,7 +10,7 @@ namespace TheUnbinding.World;
 /// </summary>
 public partial class MooringLock : GreyboxInteractable
 {
-    public static readonly string[] SymbolNames = ["Star", "Wave", "Lantern"];
+    public static readonly string[] SymbolNames = MooringSymbols.Names;
 
     [Export] public int TargetSymbol { get; set; }
     [Export] public int StartSymbol { get; set; } = 1;
@@ -36,7 +37,7 @@ public partial class MooringLock : GreyboxInteractable
     public event Action<MooringLock>? Cycled;
     public event Action<MooringLock>? LockAligned;
 
-    public override bool CanUse => StoryEnabled && !Aligned && !_cycling;
+    public override bool CanUse => InteractableRules.MooringCanUse(StoryEnabled, Aligned, _cycling);
 
     public override void _Ready()
     {
@@ -88,7 +89,7 @@ public partial class MooringLock : GreyboxInteractable
 
         _cycling = true;
         _cycleSettle = 0.38f;
-        _currentSymbol = Wrap(_currentSymbol + 1);
+        _currentSymbol = MooringSymbols.Next(_currentSymbol);
         if (_dial != null)
         {
             var tween = CreateTween();
@@ -100,7 +101,7 @@ public partial class MooringLock : GreyboxInteractable
         RefreshSymbolVisuals();
         Cycled?.Invoke(this);
         GD.Print($"The Unbinding: {Name} turned to {CurrentSymbolName}.");
-        if (_currentSymbol == TargetSymbol)
+        if (MooringSymbols.Matches(_currentSymbol, TargetSymbol))
         {
             Align();
         }
@@ -108,7 +109,7 @@ public partial class MooringLock : GreyboxInteractable
 
     public static string SymbolName(int symbol)
     {
-        return SymbolNames[Wrap(symbol)];
+        return MooringSymbols.Name(symbol);
     }
 
     private void Align()
@@ -345,7 +346,6 @@ public partial class MooringLock : GreyboxInteractable
 
     private static int Wrap(int symbol)
     {
-        var count = SymbolNames.Length;
-        return ((symbol % count) + count) % count;
+        return MooringSymbols.Wrap(symbol);
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using TheUnbinding.Companions;
+using TheUnbinding.Core;
 using TheUnbinding.Player;
 using TheUnbinding.Ui;
 using TheUnbinding.World;
@@ -24,7 +25,6 @@ public partial class Scene3Director : Node3D
     }
 
     private const float RevealSeconds = 4.4f;
-    private const float ConfirmCooldownSeconds = 0.4f;
 
     private Phase _phase = Phase.Waiting;
     private PlayerController? _player;
@@ -51,8 +51,7 @@ public partial class Scene3Director : Node3D
     private Node3D? _skiff;
     private float _revealElapsed;
     private float _humTime;
-    private float _confirmCooldown;
-    private bool _awaitingConfirmRelease;
+    private readonly ConfirmGate _confirmGate = new();
     private int _hintLevel;
     private bool _logRead;
     private bool _unlockStarted;
@@ -71,7 +70,7 @@ public partial class Scene3Director : Node3D
     public override void _Process(double delta)
     {
         var dt = (float)delta;
-        _confirmCooldown = Mathf.Max(0f, _confirmCooldown - dt);
+        _confirmGate.Tick(dt);
         PulseKeyAndHull(dt);
         FlushPendingFeedback();
 
@@ -186,9 +185,8 @@ public partial class Scene3Director : Node3D
             _gangplankBoard.StoryEnabled = false;
         }
 
-        _verify = OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") == "1"
-            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") == "1"
-            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") == "1";
+        _verify = VerifyOptions.IsSceneRequested(OS.GetEnvironment, 3)
+            || VerifyOptions.ContinuesPast(OS.GetEnvironment, 3);
         if (_verify)
         {
             GD.Print("The Unbinding: Scene 3 verify mode on.");
@@ -342,9 +340,7 @@ public partial class Scene3Director : Node3D
         _hintLevel++;
         if (_hintLevel == 1)
         {
-            QueueFeedback(
-                "Hint: each bronze winch must show the same symbol as the glowing ring on the hull beside it. Press E or X once to turn a lock one step.",
-                9f);
+            QueueFeedback(Chapter1StoryRules.HintLevel1, 9f);
             GD.Print("The Unbinding: Scene 3 hint 1 — match lock symbols to the hull rings.");
             return;
         }
@@ -359,7 +355,7 @@ public partial class Scene3Director : Node3D
         if (_hintLevel == 2)
         {
             QueueFeedback(
-                $"Hint: {LockTitle(next)} still shows {next.CurrentSymbolName}. Turn it until it shows {next.TargetSymbolName}, the same as {next.HullRingName}.",
+                Chapter1StoryRules.HintLevel2(LockTitle(next), next.CurrentSymbolName, next.TargetSymbolName, next.HullRingName),
                 9f);
             GD.Print($"The Unbinding: Scene 3 hint 2 — {next.Name} needs {next.TargetSymbolName}.");
             return;
@@ -367,7 +363,7 @@ public partial class Scene3Director : Node3D
 
         next.CycleOnce();
         QueueFeedback(
-            $"A gentle turn: {LockTitle(next)} now shows {next.CurrentSymbolName}. Ask again if you want another step.",
+            Chapter1StoryRules.HintNudge(LockTitle(next), next.CurrentSymbolName),
             8f);
         GD.Print($"The Unbinding: Scene 3 hint {_hintLevel} — nudged {next.Name} to {next.CurrentSymbolName}.");
     }
@@ -377,19 +373,16 @@ public partial class Scene3Director : Node3D
         log.Rearm();
         _logRead = true;
         var explorer = _scene1?.ChoseCuriousExplorer == true;
-        if (explorer)
+        var journal = Chapter1StoryRules.LogbookJournal(explorer);
+        if (journal != null)
         {
-            _hud?.ShowJournalNote("Codex: The sloop is The Lantern. The dockmaster’s log hints at a dormant crewman below.");
-            QueueFeedback(
-                "Dockmaster’s log: She has been asleep for a hundred years. The ship’s name is The Lantern, and a crewman still sleeps below.",
-                9f);
+            _hud?.ShowJournalNote(journal);
+            QueueFeedback(Chapter1StoryRules.LogbookFeedback(true), 9f);
             GD.Print("The Unbinding: Curious Explorer read the dockmaster’s log. The Lantern and a dormant crewman are noted.");
             return;
         }
 
-        QueueFeedback(
-            "Dockmaster’s log: the sleeping sloop is named The Lantern. A later hand mentions a crewman below decks.",
-            8f);
+        QueueFeedback(Chapter1StoryRules.LogbookFeedback(false), 8f);
         GD.Print("The Unbinding: dockmaster’s log inspected. Progress stays open.");
     }
 
@@ -417,11 +410,7 @@ public partial class Scene3Director : Node3D
         LowerGangplank();
         LightDeckLanterns();
         var pragmatic = _scene1?.ChoseDirectPragmatic == true;
-        _hud?.ShowFeedback(
-            pragmatic
-                ? "The last lock releases. Amber lanterns light. Board promptly — Vane’s skiff is closing in."
-                : "The last lock releases. Amber deck-lanterns ignite, and the gangplank settles.",
-            8f);
+        _hud?.ShowFeedback(Chapter1StoryRules.UnlockFeedback(pragmatic), 8f);
         GD.Print("The Unbinding: last mooring lock released. Deck lanterns lighting.");
         GetTree().CreateTimer(1.6).Timeout += FinishUnlock;
     }
@@ -577,25 +566,20 @@ public partial class Scene3Director : Node3D
 
         _phase = Phase.Complete;
         ApproachVaneSkiff();
-        var explorerNote = _logRead && _scene1?.ChoseCuriousExplorer == true
-            ? " The log’s dormant crewman can wait below."
-            : string.Empty;
         _hud?.ShowFeedback(
-            "The captain stands on The Lantern’s deck. Vane’s skiff approaches. The helm is ahead." + explorerNote,
+            Chapter1StoryRules.BoardingCompleteFeedback(_logRead, _scene1?.ChoseCuriousExplorer == true),
             8f);
         GD.Print("The Unbinding: Scene 3 complete. The captain boarded The Lantern.");
         var scene4 = GetTree().GetFirstNodeInGroup("scene4") as Scene4Director;
         scene4?.BeginFromDeck();
-        if (_verify
-            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") != "1"
-            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") != "1")
+        if (_verify && !VerifyOptions.ContinuesPast(OS.GetEnvironment, 3))
         {
             var boarded = _player != null && _player.GlobalPosition.Y >= 2.1f;
             var hinted = _verifyHintDone && _hintLevel >= 1;
             GD.Print(boarded && hinted
                 ? "The Unbinding: Scene 3 verify boarded after testing the hint."
                 : "The Unbinding: Scene 3 verify finished with a missing board or hint.");
-            GetTree().Quit(boarded && hinted ? 0 : 1);
+            GetTree().Quit(boarded && hinted ? VerifyOptions.SuccessExitCode : VerifyOptions.MissingBeatExitCode);
         }
     }
 
@@ -694,7 +678,7 @@ public partial class Scene3Director : Node3D
                 _gangplankBoard.StoryEnabled = true;
             }
 
-            if (_scene1?.ChoseDirectPragmatic == true)
+            if (Chapter1StoryRules.BoardsPromptly(_scene1?.ChoseDirectPragmatic == true))
             {
                 if (!_boardingMove)
                 {
@@ -811,39 +795,19 @@ public partial class Scene3Director : Node3D
 
     private static string LockTitle(MooringLock mooring)
     {
-        return mooring.Name.ToString() switch
-        {
-            "MooringLockA" => "The port winch",
-            "MooringLockB" => "The starboard winch",
-            _ => "The stern winch"
-        };
+        return Chapter1StoryRules.LockTitle(mooring.Name.ToString());
     }
 
     private bool WantsConfirm()
     {
         var held = Input.IsActionPressed("confirm") || Input.IsActionPressed("interact");
-        if (_awaitingConfirmRelease)
-        {
-            if (!held)
-            {
-                _awaitingConfirmRelease = false;
-            }
-
-            return false;
-        }
-
-        if (_confirmCooldown > 0f)
-        {
-            return false;
-        }
-
-        return Input.IsActionJustPressed("confirm") || Input.IsActionJustPressed("interact");
+        var justPressed = Input.IsActionJustPressed("confirm") || Input.IsActionJustPressed("interact");
+        return _confirmGate.TryConsume(held, justPressed);
     }
 
     private void ArmConfirmGate()
     {
-        _confirmCooldown = ConfirmCooldownSeconds;
-        _awaitingConfirmRelease = true;
+        _confirmGate.Arm();
     }
 
     private static void ReleaseMove()
