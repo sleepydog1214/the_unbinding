@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/HudController.cs" id="1_hud"]
 
@@ -13,6 +13,38 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(1, 0.86, 0.52, 0.95)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_dialogue"]
+content_margin_left = 22.0
+content_margin_top = 16.0
+content_margin_right = 22.0
+content_margin_bottom = 16.0
+bg_color = Color(0.07, 0.08, 0.11, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.86, 0.52, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_choice"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.14, 0.13, 0.12, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.86, 0.72, 0.38, 0.95)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -52,7 +84,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.86, 0.76, 1)
 theme_override_font_sizes/font_size = 16
-text = "WASD move   Mouse / right stick look   Shift or L1 sprint toggle   Space jump   E or X interact   Esc free cursor"
+text = "WASD move   Mouse / right stick look   Shift or L1 sprint toggle   Space jump   E or X interact   Space / click / A confirm   Esc free cursor"
 
 [node name="SprintLabel" type="Label" parent="Margin/VBox"]
 unique_name_in_owner = true
@@ -60,6 +92,135 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.78, 0.9, 1, 1)
 theme_override_font_sizes/font_size = 16
 text = "Walking  ·  press Shift or L1 to sprint"
+
+[node name="JournalNote" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 104.0
+offset_right = -20.0
+offset_bottom = 140.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.62, 1)
+theme_override_font_sizes/font_size = 18
+text = ""
+
+[node name="OpeningBeat" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -340.0
+offset_top = -168.0
+offset_right = 340.0
+offset_bottom = -48.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_dialogue")
+
+[node name="OpeningVBox" type="VBoxContainer" parent="OpeningBeat"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="OpeningLine" type="Label" parent="OpeningBeat/OpeningVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.82, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+text = "The compass key hums."
+
+[node name="OpeningSkip" type="Label" parent="OpeningBeat/OpeningVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.9, 0.96, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+text = "Space  /  Click  /  A     Skip"
+
+[node name="DialogueRoot" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = -292.0
+offset_right = -48.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBox_dialogue")
+
+[node name="DialogueVBox" type="VBoxContainer" parent="DialogueRoot"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="DialogueSpeaker" type="Label" parent="DialogueRoot/DialogueVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.52, 1)
+theme_override_font_sizes/font_size = 20
+text = "Captain Vane"
+
+[node name="DialogueLine" type="Label" parent="DialogueRoot/DialogueVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.95, 0.9, 1)
+theme_override_font_sizes/font_size = 22
+autowrap_mode = 3
+text = ""
+
+[node name="DialogueChoices" type="VBoxContainer" parent="DialogueRoot/DialogueVBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Choice0" type="Button" parent="DialogueRoot/DialogueVBox/DialogueChoices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBox_choice")
+theme_override_styles/hover = SubResource("StyleBox_choice")
+theme_override_styles/pressed = SubResource("StyleBox_choice")
+text = "Dashing Swashbuckler"
+
+[node name="Choice1" type="Button" parent="DialogueRoot/DialogueVBox/DialogueChoices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBox_choice")
+theme_override_styles/hover = SubResource("StyleBox_choice")
+theme_override_styles/pressed = SubResource("StyleBox_choice")
+text = "Curious Explorer"
+
+[node name="Choice2" type="Button" parent="DialogueRoot/DialogueVBox/DialogueChoices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBox_choice")
+theme_override_styles/hover = SubResource("StyleBox_choice")
+theme_override_styles/pressed = SubResource("StyleBox_choice")
+text = "Direct & Pragmatic"
+
+[node name="DialogueContinue" type="Label" parent="DialogueRoot/DialogueVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.88, 0.96, 1)
+theme_override_font_sizes/font_size = 16
+text = "Space  /  Click  /  A     Continue"
 
 [node name="InteractPrompt" type="PanelContainer" parent="."]
 unique_name_in_owner = true

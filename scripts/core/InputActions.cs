@@ -34,6 +34,12 @@ public static class InputActions
         AddKey("interact", Key.E);
         AddJoyButton("interact", JoyButton.X);
 
+        // One comfortable confirm for opening skip and dialogue. No double-tap or hold.
+        AddKey("confirm", Key.Space, Key.Enter, Key.E);
+        AddJoyButton("confirm", JoyButton.A);
+        AddJoyButton("confirm", JoyButton.X);
+        AddMouseButton("confirm", MouseButton.Left);
+
         EnsureAction("look_left");
         AddJoyAxis("look_left", JoyAxis.RightX, -1f);
 
@@ -81,6 +87,21 @@ public static class InputActions
 
             InputMap.ActionAddEvent(action, new InputEventKey { PhysicalKeycode = key });
         }
+    }
+
+    private static void AddMouseButton(string action, MouseButton button)
+    {
+        EnsureAction(action);
+
+        foreach (var existing in InputMap.ActionGetEvents(action))
+        {
+            if (existing is InputEventMouseButton mouseButton && mouseButton.ButtonIndex == button)
+            {
+                return;
+            }
+        }
+
+        InputMap.ActionAddEvent(action, new InputEventMouseButton { ButtonIndex = button });
     }
 
     private static void AddJoyButton(string action, JoyButton button)

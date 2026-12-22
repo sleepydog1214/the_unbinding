@@ -1,10 +1,11 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/SkyPortGreybox.cs" id="1_root"]
 [ext_resource type="Script" path="res://scripts/world/GreyboxLevel.cs" id="2_level"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/companions/companion_placeholder.tscn" id="4_companion"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/story/Scene1Director.cs" id="6_scene1"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_port"]
 sky_top_color = Color(0.18, 0.22, 0.42, 1)
@@ -46,3 +47,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 8)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.1, 8.2)
 
 [node name="Hud" parent="." instance=ExtResource("5_hud")]
+
+[node name="Scene1Director" type="Node3D" parent="."]
+script = ExtResource("6_scene1")

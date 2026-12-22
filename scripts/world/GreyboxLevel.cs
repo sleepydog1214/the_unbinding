@@ -39,10 +39,12 @@ public partial class GreyboxLevel : Node3D
         AddLantern("LanternC", new Vector3(-4.4f, 3.2f, -2f), lantern);
         AddLantern("LanternD", new Vector3(4.4f, 3.2f, -8f), lantern);
 
-        // Archway toward the catwalks.
+        // Archway toward the catwalks. The gate starts closed until Scene 1 resolves.
         AddBox("ArchLeft", new Vector3(-2.4f, 2.1f, -13.6f), new Vector3(0.7f, 4.2f, 0.7f), brass);
         AddBox("ArchRight", new Vector3(2.4f, 2.1f, -13.6f), new Vector3(0.7f, 4.2f, 0.7f), brass);
         AddBox("ArchTop", new Vector3(0f, 4.3f, -13.6f), new Vector3(5.5f, 0.5f, 0.7f), brass);
+        AddAlleyGate(brass);
+        AddCompassKey();
 
         // Scene 2 catwalk with forgiving rails.
         AddBox("Catwalk", new Vector3(0f, -0.15f, -24f), new Vector3(3.2f, 0.3f, 20f), timber);
@@ -64,6 +66,80 @@ public partial class GreyboxLevel : Node3D
 
         // Harmless test interactable near spawn so the prompt can be checked without story beats.
         AddPracticePlaque(new Vector3(2.3f, 0f, 8.1f));
+    }
+
+    private void AddAlleyGate(Material material)
+    {
+        var gate = new AlleyGate
+        {
+            Name = "AlleyGate",
+            Position = new Vector3(0f, 0f, -13.55f)
+        };
+        var body = new StaticBody3D { Name = "Body" };
+        var size = new Vector3(4.1f, 3.3f, 0.22f);
+        body.AddChild(new MeshInstance3D
+        {
+            Name = "Mesh",
+            Mesh = new BoxMesh { Size = size },
+            MaterialOverride = material,
+            Position = new Vector3(0f, 1.65f, 0f)
+        });
+        body.AddChild(new CollisionShape3D
+        {
+            Shape = new BoxShape3D { Size = size },
+            Position = new Vector3(0f, 1.65f, 0f)
+        });
+        gate.AddChild(body);
+        gate.AddChild(new Label3D
+        {
+            Name = "GateLabel",
+            Text = "Alley gate",
+            Position = new Vector3(0f, 3.55f, 0.2f),
+            FontSize = 24,
+            PixelSize = 0.006f,
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            Modulate = new Color(1f, 0.93f, 0.78f),
+            OutlineSize = 8,
+            OutlineModulate = new Color(0.12f, 0.1f, 0.08f)
+        });
+        AddChild(gate);
+    }
+
+    private void AddCompassKey()
+    {
+        var key = new Node3D
+        {
+            Name = "CompassKey",
+            Position = new Vector3(-3.2f, 1.52f, 7.5f)
+        };
+        var glow = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(0.86f, 0.68f, 0.28f),
+            Metallic = 0.7f,
+            Roughness = 0.28f,
+            EmissionEnabled = true,
+            Emission = new Color(1f, 0.82f, 0.35f),
+            EmissionEnergyMultiplier = 1.8f
+        };
+        key.AddChild(new MeshInstance3D
+        {
+            Name = "Mesh",
+            Mesh = new BoxMesh { Size = new Vector3(0.18f, 0.08f, 0.42f) },
+            MaterialOverride = glow
+        });
+        key.AddChild(new Label3D
+        {
+            Name = "KeyLabel",
+            Text = "Compass key",
+            Position = new Vector3(0f, 0.38f, 0f),
+            FontSize = 22,
+            PixelSize = 0.005f,
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            Modulate = new Color(1f, 0.9f, 0.55f),
+            OutlineSize = 8,
+            OutlineModulate = new Color(0.12f, 0.1f, 0.08f)
+        });
+        AddChild(key);
     }
 
     private void AddPracticePlaque(Vector3 position)

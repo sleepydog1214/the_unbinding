@@ -159,4 +159,13 @@ Both routes lead to Scene 3.
 
 ## Greybox mapping
 
-The starter scene `scenes/chapter_01/sky_port_greybox.tscn` blockouts Scene 1 (alley), Scene 2 (railed catwalk), and Scene 3 (Berth Nine and a placeholder Lantern). A practice plaque near the alley spawn tests the interact prompt and does not start story beats. Dialogue, chase set pieces, locks, Bramble, and the gate run are future work on this foundation.
+The starter scene `scenes/chapter_01/sky_port_greybox.tscn` now plays Scene 1 on the existing greybox, then leaves the railed catwalk and Berth Nine pad in place for later scenes.
+
+**Scene 1 in the current build**
+
+1. The camera settles behind the captain at the relic stall while the compass key hums. Skip with one confirm: Space, click, Enter, E, or gamepad A / X.
+2. Captain Vane and three Gilded Syndicate placeholders corner the captain. Advance each line with the same single confirm. No rapid input.
+3. The dialogue wheel offers the three script voices. Click a line, or highlight with move / look and confirm. Every choice opens the alley gate toward the catwalks. Curious Explorer adds a short journal note about Berth Nine. Direct & Pragmatic kicks the dye-cask and fills the alley with harmless golden smoke.
+4. After the gate opens, walk through onto the existing catwalk. Scene 2 set pieces are not built yet.
+
+A practice plaque near the alley spawn still tests the interact prompt and does not start story beats. Chase set pieces, locks, Bramble, and the gate run remain future work.
