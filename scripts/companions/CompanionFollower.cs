@@ -26,6 +26,19 @@ public partial class CompanionFollower : Node3D
         _target ??= GetTree().GetFirstNodeInGroup("player") as Node3D;
     }
 
+    public void SnapToTarget()
+    {
+        if (_target == null)
+        {
+            return;
+        }
+
+        var desired = _target.GlobalTransform * FollowOffset;
+        desired.Y = _target.GlobalPosition.Y;
+        GlobalPosition = desired;
+        FaceTarget();
+    }
+
     public override void _PhysicsProcess(double delta)
     {
         if (_target == null)
