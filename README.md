@@ -2,7 +2,7 @@
 
 A fantasy and space adventure in third-person 3D. You travel the severed realms aboard the last Wayfarer ship, **The Lantern**, with companions at your side.
 
-This repository is a **Godot 4 C# starter** for a small, playable Chapter 1 greybox. Scenes 1, 2, 3, and 4 of The Sky-Port Escape are playable on that greybox. It is a foundation, not the finished game.
+This repository is a **Godot 4 C# starter** for a small, playable Chapter 1 greybox. Scenes 1 through 5 of The Sky-Port Escape are playable on that greybox. It is a foundation, not the finished game.
 
 ## Prerequisites
 
@@ -66,6 +66,8 @@ Stick deadzones are generous so small drift does not move the captain. Interacti
 
 During Scene 1, **confirm** advances the opening skip and dialogue. Confirm is a single press: **Space**, **Enter**, **E**, mouse click, or gamepad **A** / **X**. There is no rapid input. On the dialogue wheel, click a line, or highlight with move / look and confirm. Number keys **1**, **2**, and **3** also pick a voice.
 
+During Scene 5 flight, **A/D**, the arrow keys, the left stick, or a gentle mouse nudge steers The Lantern. The ship flies forward on its own. Friendly wind keeps it in a wide lane, and it cannot crash.
+
 A grey **practice plaque** stands just to the right of the alley spawn. Walk up to it, wait for the prompt, then press **E** or **X**. It only shows a short message; it does not start story beats.
 
 If you walk off the greybox, the captain recovers to the last safe footing. Story mode stays forgiving. There are no fall deaths.
@@ -108,9 +110,21 @@ Neither route locks progress. You can look at both sides of the fork before choo
    - **Curious Explorer:** “Glad you’re awake, Bramble—take navigation while I hold the helm.” Bramble plots a smooth arc.
    - **Dashing Swashbuckler:** “Don’t worry about the varnish—let’s see what this ship can really do.” The Lantern barrel-rolls out of the drydock.
 4. Two Syndicate boarders grapple the rear rail. Walk aft and press **E** or **X** once. Bramble’s pulse-shield sends them safely onto Vane’s skiff. There is no fail wall, rapid input, or death.
-5. Scene 4 ends with the ship ready to leave. Scene 5 flight and the gate are not built yet.
+5. Scene 4 ends with the ship ready to leave. Scene 5 begins.
 
 Either Scene 4 choice continues. Neither locks progress.
+
+## Play Scene 5
+
+1. After the Scene 4 repel, The Lantern flies forward on its own. Steer with **A/D**, the arrow keys, the left stick, or a gentle mouse nudge. Friendly wind and a wide lane keep the ship aligned. The ship cannot crash. There is no precise or rapid input.
+2. Fly through the lantern buoys. Vane’s skiff falls behind.
+3. The planar gate shimmers ahead. The Lantern slips through in golden dust. The portal closes, and the Syndicate is left behind.
+4. After the jump, starlit mist settles. Confirm through Bramble’s line. The Chart Table and a distress beacon pointing to Chapter 2, The Sunken Library, appear on deck. Walk and look return.
+5. Optional flavour, never required:
+   - Walk the deck and inspect the Chart Room. Curious Explorer gets a short chat with Bramble about the Unbinding.
+   - Direct & Pragmatic can lock in the distress beacon. Chapter 2 is not built, so this ends Chapter 1 with the beacon locked.
+
+The ship keeps flying even if you do not steer. Fall recovery still returns the captain to the deck after the jump.
 
 ## Folder layout
 
@@ -123,7 +137,7 @@ scenes/ui/                    Greybox HUD
 scripts/player/               Movement, camera look, sprint toggle, and interaction
 scripts/companions/           Follow behaviour for later crew
 scripts/world/                Greybox geometry, alley gate, practice interactable, Scene 2 set pieces, mooring locks, helm, and scene root
-scripts/story/                Scene 1 opening, ambush, dialogue wheel, Scene 2 chase, Scene 3 berth puzzle, and Scene 4 helm
+scripts/story/                Scene 1 opening, ambush, dialogue wheel, Scene 2 chase, Scene 3 berth puzzle, Scene 4 helm, and Scene 5 gate run
 scripts/ui/                   HUD, on-screen prompts, and dialogue
 scripts/core/                 Shared helpers and input defaults
 project.godot                 Godot project
@@ -138,12 +152,13 @@ TheUnbinding.sln              Solution for Rider
 - Scene 2: forgiving chase, auto-vault crates and a small gap, sail-boom pulley, zip-trolley or drawbridge, both routes landing at Berth Nine
 - Scene 3: first sight of The Lantern, three symbol-matching mooring locks, optional hint and logbook, gangplank boarding, and Vane’s approaching skiff
 - Scene 4: compass key in the astrolabe, ship lift, Bramble awakening, two-voice dialogue, and a heroic rear-rail repel
+- Scene 5: forgiving flight through lantern buoys, the closing planar gate, calm starlit mist, Chart Table, and a Chapter 2 distress beacon
 - Third-person captain with walk, toggle sprint, jump, mouse look, and gamepad look
 - A companion slot that trails the player and becomes Bramble after he wakes
 - A practice plaque with a generous interact range and an on-screen prompt
-- Labels for Chapter 1 scenes 1–4 so later set dressing has a clear map
+- Labels for Chapter 1 scenes 1–5 so later set dressing has a clear map
 
-Ship flight, the planar gate, and the rest of the campaign are documented in `docs/` and are not implemented yet.
+Chapter 2 and the rest of the campaign are documented in `docs/` and are not implemented yet.
 
 ## Design docs
 

@@ -150,7 +150,8 @@ public partial class Scene1Director : Node3D
         _verify = OS.GetEnvironment("UNBINDING_VERIFY_SCENE1") == "1"
             || OS.GetEnvironment("UNBINDING_VERIFY_SCENE2") == "1"
             || OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") == "1"
-            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") == "1";
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") == "1"
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") == "1";
         if (int.TryParse(OS.GetEnvironment("UNBINDING_VERIFY_CHOICE"), out var verifyChoice))
         {
             _verifyChoice = Mathf.Clamp(verifyChoice, 0, 2);
@@ -553,7 +554,8 @@ public partial class Scene1Director : Node3D
         if (_verify
             && OS.GetEnvironment("UNBINDING_VERIFY_SCENE2") != "1"
             && OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") != "1"
-            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") != "1")
+            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") != "1"
+            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") != "1")
         {
             _verifyWalking = true;
             _verifyWait = 0.2f;

@@ -8,7 +8,7 @@ namespace TheUnbinding.Story;
 
 /// <summary>
 /// Chapter 1 Scene 4: slot the compass key, wake Bramble, offer two voices, and
-/// heroically repel two boarders. Scene 5 flight and the gate stay out of scope.
+/// heroically repel two boarders. Scene 5 begins after the ship is ready to leave.
 /// </summary>
 public partial class Scene4Director : Node3D
 {
@@ -75,6 +75,12 @@ public partial class Scene4Director : Node3D
     private int _verifyChoice;
     private bool _hudBound;
     private bool _flourishReady;
+    private bool _deckRecoveryEnabled = true;
+
+    public void SetDeckRecoveryEnabled(bool enabled)
+    {
+        _deckRecoveryEnabled = enabled;
+    }
 
     public override void _Ready()
     {
@@ -192,7 +198,8 @@ public partial class Scene4Director : Node3D
             _hudBound = true;
         }
 
-        _verify = OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") == "1";
+        _verify = OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") == "1"
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") == "1";
         if (int.TryParse(OS.GetEnvironment("UNBINDING_VERIFY_SCENE4_CHOICE"), out var verifyChoice))
         {
             _verifyChoice = Mathf.Clamp(verifyChoice, 0, 1);
@@ -820,9 +827,11 @@ public partial class Scene4Director : Node3D
 
         _player?.SetStoryLocked(false);
         _player?.SetMouseCaptured(true);
-        _hud?.ShowFeedback("The boarders are safely away. The Lantern is ready to leave. The closing gate can wait.", 8f);
-        GD.Print("The Unbinding: Scene 4 complete. The ship is ready to leave. Scene 5 is not built yet.");
-        if (_verify)
+        _hud?.ShowFeedback("The boarders are safely away. The Lantern is ready to leave.", 6f);
+        GD.Print("The Unbinding: Scene 4 complete. The ship is ready to leave.");
+        var scene5 = GetTree().GetFirstNodeInGroup("scene5") as Scene5Director;
+        scene5?.BeginAfterRepel();
+        if (_verify && OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") != "1")
         {
             var ready = _player != null && _companion?.CompanionName == "Bramble" && _scene4Choice >= 0;
             GD.Print(ready
@@ -877,7 +886,7 @@ public partial class Scene4Director : Node3D
 
     private void RecoverIfOffRaisedDeck()
     {
-        if (_player == null || _lifted <= 0f || _phase == Phase.Waiting || (_phase == Phase.Flourish && !_flourishReady))
+        if (!_deckRecoveryEnabled || _player == null || _lifted <= 0f || _phase == Phase.Waiting || (_phase == Phase.Flourish && !_flourishReady))
         {
             return;
         }

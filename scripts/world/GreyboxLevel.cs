@@ -4,6 +4,7 @@ namespace TheUnbinding.World;
 
 /// <summary>
 /// Builds a modest Chapter 1 greybox: Cloud-Port Alley, swaying catwalks, Berth Nine, and the Lantern helm.
+/// Scene 5 adds the flight lane, planar gate, Chart Table, and distress beacon at runtime.
 /// Geometry is placeholder so later art can replace it without changing the play space.
 /// </summary>
 public partial class GreyboxLevel : Node3D
