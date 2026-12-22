@@ -54,6 +54,8 @@ public partial class Scene5Director : Node3D
     private WorldEnvironment? _worldEnvironment;
     private DirectionalLight3D? _sun;
     private Node3D? _skiff;
+    private Node3D? _boarderA;
+    private Node3D? _boarderB;
     private Node3D? _gate;
     private MeshInstance3D? _gateRing;
     private MeshInstance3D? _gateGlow;
@@ -74,6 +76,7 @@ public partial class Scene5Director : Node3D
     private int _lineIndex;
     private bool _chartInspected;
     private bool _beaconSeen;
+    private bool _beaconRead;
     private bool _verify;
     private float _verifyWait;
     private int _verifyFlavour;
@@ -153,6 +156,7 @@ public partial class Scene5Director : Node3D
         _worldEnvironment = GetNodeOrNull<WorldEnvironment>("../WorldEnvironment");
         _sun = GetNodeOrNull<DirectionalLight3D>("../Sun");
         _skiff = GetTree().Root.FindChild("VaneSkiff", recursive: true, owned: false) as Node3D;
+        BindBoarders();
 
         if (_hud != null && !_hudBound)
         {
@@ -413,6 +417,10 @@ public partial class Scene5Director : Node3D
 
             _buoyPassed[i] = true;
             GD.Print($"The Unbinding: The Lantern flew through lantern buoy pair {i + 1}.");
+            if (_verify)
+            {
+                LogBoarderSkiffFollow();
+            }
             if (i == 0)
             {
                 _hud?.ShowFeedback("Lantern buoys mark a wide lane. Vane’s skiff is already falling behind.", 5.5f);
@@ -428,10 +436,48 @@ public partial class Scene5Director : Node3D
             return;
         }
 
-        var behind = _skiff.GlobalPosition;
+        var before = _skiff.GlobalPosition;
+        var behind = before;
         behind.Z += 2.4f * dt;
         behind.Y = Mathf.MoveToward(behind.Y, 1.1f, dt * 0.4f);
         _skiff.GlobalPosition = behind;
+        KeepBoardersWithSkiff(behind - before);
+    }
+
+    private void BindBoarders()
+    {
+        _boarderA ??= GetTree().Root.FindChild("BoarderA", recursive: true, owned: false) as Node3D;
+        _boarderB ??= GetTree().Root.FindChild("BoarderB", recursive: true, owned: false) as Node3D;
+    }
+
+    private void LogBoarderSkiffFollow()
+    {
+        BindBoarders();
+        if (_skiff == null || _boarderA == null || _boarderB == null)
+        {
+            GD.Print("The Unbinding: Scene 5 verify could not find the skiff or boarders.");
+            return;
+        }
+
+        var closeA = _boarderA.GlobalPosition.DistanceTo(_skiff.GlobalPosition) < 2.4f;
+        var closeB = _boarderB.GlobalPosition.DistanceTo(_skiff.GlobalPosition) < 2.4f;
+        GD.Print(closeA && closeB
+            ? "The Unbinding: boarders stayed with Vane’s skiff as it fell behind."
+            : $"The Unbinding: boarders detached from the skiff. A={_boarderA.GlobalPosition} B={_boarderB.GlobalPosition} skiff={_skiff.GlobalPosition}");
+    }
+
+    private void KeepBoardersWithSkiff(Vector3 delta)
+    {
+        BindBoarders();
+        if (_boarderA != null && GodotObject.IsInstanceValid(_boarderA))
+        {
+            _boarderA.GlobalPosition += delta;
+        }
+
+        if (_boarderB != null && GodotObject.IsInstanceValid(_boarderB))
+        {
+            _boarderB.GlobalPosition += delta;
+        }
     }
 
     private void SpinGate(float dt)
@@ -496,6 +542,17 @@ public partial class Scene5Director : Node3D
         if (_skiff != null)
         {
             _skiff.Visible = false;
+        }
+
+        BindBoarders();
+        if (_boarderA != null)
+        {
+            _boarderA.Visible = false;
+        }
+
+        if (_boarderB != null)
+        {
+            _boarderB.Visible = false;
         }
 
         ApplyStarlitMist();
@@ -787,7 +844,7 @@ public partial class Scene5Director : Node3D
         {
             _beacon.StoryEnabled = true;
             _beacon.Rearm();
-            _beacon.Prompt = _scene1?.ChoseDirectPragmatic == true
+            _beacon.Prompt = _scene1?.ChoseDirectPragmatic == true || _beaconRead
                 ? "Lock in the distress beacon"
                 : "Read the distress beacon";
         }
@@ -845,29 +902,14 @@ public partial class Scene5Director : Node3D
         }
 
         _beaconSeen = true;
-        if (_verify)
-        {
-            if (_verifyFlavour == 1)
-            {
-                LockBeacon();
-            }
-            else
-            {
-                _beacon?.Rearm();
-                _hud?.ShowJournalNote("Distress beacon: Chapter 2, The Sunken Library. The heading can wait.");
-                GD.Print("The Unbinding: distress beacon read. Chapter 2 is not built. Progress stays open.");
-            }
-
-            return;
-        }
-
         var pragmatic = _scene1?.ChoseDirectPragmatic == true;
-        if (pragmatic)
+        if (pragmatic || _beaconRead || (_verify && _verifyFlavour == 1))
         {
             LockBeacon();
             return;
         }
 
+        _beaconRead = true;
         _beacon?.Rearm();
         _hud?.ShowJournalNote("Distress beacon: Chapter 2, The Sunken Library. The heading can wait.");
         _hud?.ShowFeedback(
@@ -1013,10 +1055,14 @@ public partial class Scene5Director : Node3D
                 {
                     LockBeacon();
                 }
+                else if (!_beaconRead)
+                {
+                    OnBeaconUsed(_beacon);
+                    _verifyWait = 0.35f;
+                }
                 else
                 {
                     OnBeaconUsed(_beacon);
-                    FinishVerify();
                 }
             }
         }
@@ -1030,7 +1076,7 @@ public partial class Scene5Director : Node3D
             flew &= passed;
         }
 
-        var ended = _beaconSeen && _gate is { Visible: false };
+        var ended = _beaconSeen && _phase == Phase.BeaconLocked && _gate is { Visible: false };
         var ready = flew && ended && _companion?.CompanionName == "Bramble";
         GD.Print(ready
             ? $"The Unbinding: Scene 5 verify finished after the flight, gate, and beacon. flavour={_verifyFlavour}."
