@@ -55,7 +55,7 @@ First open generates `.godot/` locally. That folder is gitignored.
 
 ### Windows build
 
-Tom can play a packaged Windows zip without installing Godot. Download `TheUnbinding-chapter1-prealpha-windows.zip` from the Chapter 1 pre-alpha pull request, or from the matching GitHub Release if one is published. Extract the zip, keep the `.exe` next to the exported data folder, and double-click `TheUnbinding.exe`.
+Tom can play a packaged Windows zip without installing Godot. Download [TheUnbinding-chapter1-prealpha-windows.zip](https://github.com/sleepydog1214/the_unbinding/releases/download/chapter-1-prealpha/TheUnbinding-chapter1-prealpha-windows.zip) from the [Chapter 1 pre-alpha release](https://github.com/sleepydog1214/the_unbinding/releases/tag/chapter-1-prealpha). Extract the zip, keep the `.exe` next to the exported data folder, and double-click `TheUnbinding.exe`.
 
 The zip is not committed to git. If the download is missing, run the game from the Godot editor as described above. Full steps, including how to export again, are in [docs/chapter-01-run.md](docs/chapter-01-run.md).
 

@@ -48,7 +48,7 @@ First open generates `.godot/` locally. That folder is gitignored.
 
 The Windows package is a zip. It is **not** stored in git, because the binaries are large.
 
-1. Download `TheUnbinding-chapter1-prealpha-windows.zip` from the Chapter 1 pre-alpha pull request or from the matching GitHub Release, if a release was published.
+1. Download [TheUnbinding-chapter1-prealpha-windows.zip](https://github.com/sleepydog1214/the_unbinding/releases/download/chapter-1-prealpha/TheUnbinding-chapter1-prealpha-windows.zip) from the [Chapter 1 pre-alpha release](https://github.com/sleepydog1214/the_unbinding/releases/tag/chapter-1-prealpha).
 2. Extract the zip to a folder on the PC.
 3. Keep `TheUnbinding.exe` next to the `data_TheUnbinding_windows_x86_64` folder and the other exported files.
 4. Double-click `TheUnbinding.exe`. The game opens in a 1280×720 window.
