@@ -121,7 +121,7 @@ public partial class HudController : CanvasLayer
         }
     }
 
-    public void ShowFeedback(string text)
+    public void ShowFeedback(string text, float seconds = 4f)
     {
         if (_feedback == null)
         {
@@ -130,7 +130,7 @@ public partial class HudController : CanvasLayer
 
         _feedback.Text = text;
         _feedback.Visible = true;
-        _feedbackRemaining = 4f;
+        _feedbackRemaining = Mathf.Max(1.5f, seconds);
         GD.Print($"The Unbinding HUD: {text}");
     }
 

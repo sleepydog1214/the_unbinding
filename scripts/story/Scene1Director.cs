@@ -51,6 +51,10 @@ public partial class Scene1Director : Node3D
     private int _verifyChoice = 1;
     private bool _verifyWalking;
 
+    public bool ChoseCuriousExplorer => _choice == Scene1Choice.CuriousExplorer;
+    public bool ChoseDirectPragmatic => _choice == Scene1Choice.DirectPragmatic;
+    public bool ChoseDashingSwashbuckler => _choice == Scene1Choice.DashingSwashbuckler;
+
     public override void _Ready()
     {
         AddToGroup("scene1");
@@ -144,7 +148,8 @@ public partial class Scene1Director : Node3D
             "The compass key hums.",
             "Space  /  Click  /  A     Skip");
         _verify = OS.GetEnvironment("UNBINDING_VERIFY_SCENE1") == "1"
-            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE2") == "1";
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE2") == "1"
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") == "1";
         if (int.TryParse(OS.GetEnvironment("UNBINDING_VERIFY_CHOICE"), out var verifyChoice))
         {
             _verifyChoice = Mathf.Clamp(verifyChoice, 0, 2);
@@ -544,7 +549,9 @@ public partial class Scene1Director : Node3D
         var scene2 = GetTree().GetFirstNodeInGroup("scene2") as Scene2Director;
         scene2?.BeginFromAlley();
         GD.Print("The Unbinding: Scene 1 complete. The player can walk through the opened gate.");
-        if (_verify && OS.GetEnvironment("UNBINDING_VERIFY_SCENE2") != "1")
+        if (_verify
+            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE2") != "1"
+            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") != "1")
         {
             _verifyWalking = true;
             _verifyWait = 0.2f;
