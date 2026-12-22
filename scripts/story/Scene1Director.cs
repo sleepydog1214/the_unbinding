@@ -149,7 +149,8 @@ public partial class Scene1Director : Node3D
             "Space  /  Click  /  A     Skip");
         _verify = OS.GetEnvironment("UNBINDING_VERIFY_SCENE1") == "1"
             || OS.GetEnvironment("UNBINDING_VERIFY_SCENE2") == "1"
-            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") == "1";
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") == "1"
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") == "1";
         if (int.TryParse(OS.GetEnvironment("UNBINDING_VERIFY_CHOICE"), out var verifyChoice))
         {
             _verifyChoice = Mathf.Clamp(verifyChoice, 0, 2);
@@ -551,7 +552,8 @@ public partial class Scene1Director : Node3D
         GD.Print("The Unbinding: Scene 1 complete. The player can walk through the opened gate.");
         if (_verify
             && OS.GetEnvironment("UNBINDING_VERIFY_SCENE2") != "1"
-            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") != "1")
+            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") != "1"
+            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") != "1")
         {
             _verifyWalking = true;
             _verifyWait = 0.2f;

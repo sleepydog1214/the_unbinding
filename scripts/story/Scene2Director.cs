@@ -149,7 +149,8 @@ public partial class Scene2Director : Node3D
         }
 
         _verify = OS.GetEnvironment("UNBINDING_VERIFY_SCENE2") == "1"
-            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") == "1";
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") == "1"
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") == "1";
         var route = OS.GetEnvironment("UNBINDING_VERIFY_ROUTE");
         if (!string.IsNullOrEmpty(route))
         {
@@ -556,7 +557,9 @@ public partial class Scene2Director : Node3D
         GD.Print("The Unbinding: Scene 2 complete. The captain reached Berth Nine.");
         var scene3 = GetTree().GetFirstNodeInGroup("scene3") as Scene3Director;
         scene3?.BeginFromBerth(route);
-        if (_verify && OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") != "1")
+        if (_verify
+            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") != "1"
+            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") != "1")
         {
             _verifySafeWait = 2.5f;
         }

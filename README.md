@@ -2,7 +2,7 @@
 
 A fantasy and space adventure in third-person 3D. You travel the severed realms aboard the last Wayfarer ship, **The Lantern**, with companions at your side.
 
-This repository is a **Godot 4 C# starter** for a small, playable Chapter 1 greybox. Scenes 1, 2, and 3 of The Sky-Port Escape are playable on that greybox. It is a foundation, not the finished game.
+This repository is a **Godot 4 C# starter** for a small, playable Chapter 1 greybox. Scenes 1, 2, 3, and 4 of The Sky-Port Escape are playable on that greybox. It is a foundation, not the finished game.
 
 ## Prerequisites
 
@@ -98,7 +98,19 @@ Neither route locks progress. You can look at both sides of the fork before choo
 4. Optional flavour, never required:
    - Read the dockmaster’s logbook for the ship’s name, The Lantern, and a dormant crewman below. Curious Explorer also gets a codex note.
    - Direct & Pragmatic can board promptly from the gangplank once the locks release.
-5. When the last lock releases, amber deck lanterns light and the gangplank ramp becomes usable. Walk aboard, or use the gangplank prompt. Vane’s skiff approaches. Scene 3 ends on the deck. The helm, Bramble, and the gate are not built yet.
+5. When the last lock releases, amber deck lanterns light and the gangplank ramp becomes usable. Walk aboard, or use the gangplank prompt. Vane’s skiff approaches. Scene 3 ends on the deck and Scene 4 begins.
+
+## Play Scene 4
+
+1. After boarding, walk the compact bridge to the astrolabe helm. Press **E** or **X** once to slot the compass key. Star-rings spin up and The Lantern lifts off the drydock cradle. There is no precise timing.
+2. An alcove opens. Bramble, a tall porcelain-and-brass placeholder, greets the captain. Confirm through the lines. The companion slot becomes Bramble and follows.
+3. Pick either voice. Both stay available even if Scene 1 used a different voice:
+   - **Curious Explorer:** “Glad you’re awake, Bramble—take navigation while I hold the helm.” Bramble plots a smooth arc.
+   - **Dashing Swashbuckler:** “Don’t worry about the varnish—let’s see what this ship can really do.” The Lantern barrel-rolls out of the drydock.
+4. Two Syndicate boarders grapple the rear rail. Walk aft and press **E** or **X** once. Bramble’s pulse-shield sends them safely onto Vane’s skiff. There is no fail wall, rapid input, or death.
+5. Scene 4 ends with the ship ready to leave. Scene 5 flight and the gate are not built yet.
+
+Either Scene 4 choice continues. Neither locks progress.
 
 ## Folder layout
 
@@ -110,8 +122,8 @@ scenes/companions/            Companion placeholder that follows the player
 scenes/ui/                    Greybox HUD
 scripts/player/               Movement, camera look, sprint toggle, and interaction
 scripts/companions/           Follow behaviour for later crew
-scripts/world/                Greybox geometry, alley gate, practice interactable, Scene 2 set pieces, mooring locks, and scene root
-scripts/story/                Scene 1 opening, ambush, dialogue wheel, Scene 2 chase, and Scene 3 berth puzzle
+scripts/world/                Greybox geometry, alley gate, practice interactable, Scene 2 set pieces, mooring locks, helm, and scene root
+scripts/story/                Scene 1 opening, ambush, dialogue wheel, Scene 2 chase, Scene 3 berth puzzle, and Scene 4 helm
 scripts/ui/                   HUD, on-screen prompts, and dialogue
 scripts/core/                 Shared helpers and input defaults
 project.godot                 Godot project
@@ -121,16 +133,17 @@ TheUnbinding.sln              Solution for Rider
 
 ## What the greybox includes
 
-- Placeholder Cloud-Port Alley, swaying railed catwalks, a crane deck, a forked harbor crossing, and a glass-roofed Berth Nine drydock with a blockout of **The Lantern**
+- Placeholder Cloud-Port Alley, swaying railed catwalks, a crane deck, a forked harbor crossing, a glass-roofed Berth Nine drydock, and a walkable Lantern bridge
 - Scene 1: skippable opening settle, Captain Vane ambush, three-voice dialogue wheel, and an alley gate that opens after every choice
 - Scene 2: forgiving chase, auto-vault crates and a small gap, sail-boom pulley, zip-trolley or drawbridge, both routes landing at Berth Nine
 - Scene 3: first sight of The Lantern, three symbol-matching mooring locks, optional hint and logbook, gangplank boarding, and Vane’s approaching skiff
+- Scene 4: compass key in the astrolabe, ship lift, Bramble awakening, two-voice dialogue, and a heroic rear-rail repel
 - Third-person captain with walk, toggle sprint, jump, mouse look, and gamepad look
-- A companion slot that trails the player (ready to become Bramble)
+- A companion slot that trails the player and becomes Bramble after he wakes
 - A practice plaque with a generous interact range and an on-screen prompt
-- Labels for Chapter 1 scenes 1–3 so later set dressing has a clear map
+- Labels for Chapter 1 scenes 1–4 so later set dressing has a clear map
 
-The helm, Bramble, ship flight, and the rest of the campaign are documented in `docs/` and are not implemented yet.
+Ship flight, the planar gate, and the rest of the campaign are documented in `docs/` and are not implemented yet.
 
 ## Design docs
 
