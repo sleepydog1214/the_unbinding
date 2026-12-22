@@ -8,25 +8,16 @@ EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
-		Debug|x64 = Debug|x64
-		Debug|x86 = Debug|x86
-		Release|Any CPU = Release|Any CPU
-		Release|x64 = Release|x64
-		Release|x86 = Release|x86
+		ExportDebug|Any CPU = ExportDebug|Any CPU
+		ExportRelease|Any CPU = ExportRelease|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{504831DE-A2EB-453B-AA26-04808D2BA7C6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{504831DE-A2EB-453B-AA26-04808D2BA7C6}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{504831DE-A2EB-453B-AA26-04808D2BA7C6}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{504831DE-A2EB-453B-AA26-04808D2BA7C6}.Debug|x64.Build.0 = Debug|Any CPU
-		{504831DE-A2EB-453B-AA26-04808D2BA7C6}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{504831DE-A2EB-453B-AA26-04808D2BA7C6}.Debug|x86.Build.0 = Debug|Any CPU
-		{504831DE-A2EB-453B-AA26-04808D2BA7C6}.Release|Any CPU.ActiveCfg = Debug|Any CPU
-		{504831DE-A2EB-453B-AA26-04808D2BA7C6}.Release|Any CPU.Build.0 = Debug|Any CPU
-		{504831DE-A2EB-453B-AA26-04808D2BA7C6}.Release|x64.ActiveCfg = Debug|Any CPU
-		{504831DE-A2EB-453B-AA26-04808D2BA7C6}.Release|x64.Build.0 = Debug|Any CPU
-		{504831DE-A2EB-453B-AA26-04808D2BA7C6}.Release|x86.ActiveCfg = Debug|Any CPU
-		{504831DE-A2EB-453B-AA26-04808D2BA7C6}.Release|x86.Build.0 = Debug|Any CPU
+		{504831DE-A2EB-453B-AA26-04808D2BA7C6}.ExportDebug|Any CPU.ActiveCfg = ExportDebug|Any CPU
+		{504831DE-A2EB-453B-AA26-04808D2BA7C6}.ExportDebug|Any CPU.Build.0 = ExportDebug|Any CPU
+		{504831DE-A2EB-453B-AA26-04808D2BA7C6}.ExportRelease|Any CPU.ActiveCfg = ExportRelease|Any CPU
+		{504831DE-A2EB-453B-AA26-04808D2BA7C6}.ExportRelease|Any CPU.Build.0 = ExportRelease|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
