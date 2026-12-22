@@ -25,6 +25,9 @@ public partial class GreyboxLevel : Node3D
         var wool = MakeMaterial(new Color(0.86f, 0.82f, 0.72f));
         var cloud = MakeMaterial(new Color(0.78f, 0.8f, 0.86f, 0.55f));
         var sail = MakeMaterial(new Color(0.9f, 0.86f, 0.74f));
+        var vine = MakeMaterial(new Color(0.22f, 0.42f, 0.28f));
+        var glass = MakeMaterial(new Color(0.42f, 0.72f, 0.74f, 0.28f), 0.05f, new Color(0.35f, 0.78f, 0.8f));
+        var deck = MakeMaterial(new Color(0.5f, 0.34f, 0.2f));
 
         // Cloud-Port Alley floor and walls.
         AddBox("AlleyFloor", new Vector3(0f, -0.25f, 0f), new Vector3(10f, 0.5f, 28f), stone);
@@ -50,14 +53,14 @@ public partial class GreyboxLevel : Node3D
         AddCompassKey();
 
         BuildCatwalks(timber, rail, brass, wool, sail, lantern);
-        BuildBerthNine(stone, timber, brass, hull, lantern);
+        BuildBerthNine(stone, timber, brass, hull, lantern, vine, glass, deck, sail);
         BuildClouds(cloud);
 
         AddLabel("LabelAlley", "Scene 1  Cloud-Port Alley", new Vector3(0f, 3.6f, 12.2f));
         AddLabel("LabelCatwalk", "Scene 2  Swaying Catwalks", new Vector3(0f, 2.8f, -16f));
         AddLabel("LabelCrane", "Cargo crane  ·  brass pulley", new Vector3(2.6f, 3.4f, -26.4f));
         AddLabel("LabelFork", "Zip-trolley    or    drawbridge", new Vector3(0f, 3.2f, -42.2f));
-        AddLabel("LabelBerth", "Scene 3  Berth Nine / The Lantern", new Vector3(0f, 4.4f, -62.5f));
+        AddLabel("LabelBerth", "Scene 3  Berth Nine / The Lantern", new Vector3(0f, 5.6f, -62.2f));
 
         // Harmless test interactable near spawn so the prompt can be checked without story beats.
         AddPracticePlaque(new Vector3(2.3f, 0f, 8.1f));
@@ -130,20 +133,203 @@ public partial class GreyboxLevel : Node3D
         AddLantern("LanternFork", new Vector3(0f, 3.2f, -43.4f), lantern);
     }
 
-    private void BuildBerthNine(Material stone, Material timber, Material brass, Material hull, Material lantern)
+    private void BuildBerthNine(
+        Material stone,
+        Material timber,
+        Material brass,
+        Material hull,
+        Material lantern,
+        Material vine,
+        Material glass,
+        Material deck,
+        Material sail)
     {
-        AddBox("BerthNine", new Vector3(0f, -0.2f, -66.4f), new Vector3(16f, 0.4f, 12.4f), stone);
-        AddBox("BerthRailLeft", new Vector3(-8.1f, 0.7f, -66.4f), new Vector3(0.2f, 1.4f, 12.4f), timber);
-        AddBox("BerthRailRight", new Vector3(8.1f, 0.7f, -66.4f), new Vector3(0.2f, 1.4f, 12.4f), timber);
-        AddBox("BerthRailFar", new Vector3(0f, 0.7f, -72.5f), new Vector3(16.2f, 1.4f, 0.2f), timber);
-        AddBox("Gangplank", new Vector3(-3.7f, 0.12f, -62.3f), new Vector3(1.6f, 0.18f, 3.4f), timber);
-        AddBox("LanternHull", new Vector3(0f, 1.3f, -67.6f), new Vector3(3.2f, 2.2f, 7.5f), hull);
-        AddBox("LanternCabin", new Vector3(0f, 2.7f, -66.3f), new Vector3(2.2f, 1.2f, 3.2f), brass);
-        AddCylinder("MooringLockA", new Vector3(-3.4f, 0.6f, -64.4f), 0.4f, 1.2f, brass);
-        AddCylinder("MooringLockB", new Vector3(3.4f, 0.6f, -64.4f), 0.4f, 1.2f, brass);
-        AddCylinder("MooringLockC", new Vector3(0f, 0.6f, -70.6f), 0.4f, 1.2f, brass);
+        AddBox("BerthNine", new Vector3(0f, -0.2f, -66.6f), new Vector3(16.4f, 0.4f, 13.2f), stone);
+        AddBox("BerthRailLeft", new Vector3(-8.3f, 0.7f, -66.6f), new Vector3(0.2f, 1.4f, 13.2f), timber);
+        AddBox("BerthRailRight", new Vector3(8.3f, 0.7f, -66.6f), new Vector3(0.2f, 1.4f, 13.2f), timber);
+        AddBox("BerthRailFar", new Vector3(0f, 0.7f, -73.1f), new Vector3(16.6f, 1.4f, 0.2f), timber);
+
+        AddVisualBox("DomeRibLeft", new Vector3(-7.4f, 4.6f, -66.6f), new Vector3(0.18f, 7.4f, 12.4f), glass);
+        AddVisualBox("DomeRibRight", new Vector3(7.4f, 4.6f, -66.6f), new Vector3(0.18f, 7.4f, 12.4f), glass);
+        AddVisualBox("DomeCrown", new Vector3(0f, 8.3f, -66.6f), new Vector3(14.6f, 0.16f, 12.2f), glass);
+        AddVisualBox("DomeNear", new Vector3(0f, 5.4f, -60.6f), new Vector3(14.8f, 5.2f, 0.12f), glass);
+        AddVisualBox("VineA", new Vector3(-6.6f, 1.6f, -63.4f), new Vector3(0.22f, 3.1f, 0.22f), vine);
+        AddVisualBox("VineB", new Vector3(6.8f, 1.8f, -69.4f), new Vector3(0.2f, 3.4f, 0.2f), vine);
+        AddVisualBox("VineC", new Vector3(-5.9f, 2.2f, -70.6f), new Vector3(1.8f, 0.16f, 0.16f), vine);
+
+        var hullBody = AddBox("LanternHull", new Vector3(0f, 1.25f, -67.7f), new Vector3(3.15f, 2.3f, 7.6f), hull);
+        foreach (var child in hullBody.GetChildren())
+        {
+            if (child is MeshInstance3D hullMesh)
+            {
+                hullMesh.Name = "Mesh";
+            }
+        }
+        AddBox("LanternDeck", new Vector3(0f, 2.46f, -67.7f), new Vector3(3.05f, 0.16f, 7.3f), deck);
+        AddBox("LanternCabin", new Vector3(0f, 3.15f, -66.15f), new Vector3(2.15f, 1.15f, 2.8f), brass);
+        AddBox("LanternMast", new Vector3(0f, 5.15f, -68.5f), new Vector3(0.18f, 4.4f, 0.18f), brass);
+        AddVisualBox("LanternSail", new Vector3(0.08f, 5.35f, -68.5f), new Vector3(0.08f, 2.6f, 2.4f), sail);
+        AddBox("DeckRailLeft", new Vector3(-1.52f, 2.95f, -67.7f), new Vector3(0.1f, 0.85f, 7.1f), timber);
+        AddBox("DeckRailRight", new Vector3(1.52f, 2.95f, -67.7f), new Vector3(0.1f, 0.85f, 7.1f), timber);
+        AddBox("DeckRailStern", new Vector3(0f, 2.95f, -71.25f), new Vector3(3.05f, 0.85f, 0.1f), timber);
+
+        AddHullRing("HullRingA", "Port hull ring", "Star", new Vector3(-1.68f, 1.55f, -65.35f), new Color(1f, 0.9f, 0.42f));
+        AddHullRing("HullRingB", "Starboard hull ring", "Wave", new Vector3(1.68f, 1.55f, -65.35f), new Color(0.42f, 0.82f, 0.92f));
+        AddHullRing("HullRingC", "Stern hull ring", "Lantern", new Vector3(0f, 1.55f, -71.55f), new Color(1f, 0.7f, 0.28f));
+
+        AddMooringLock("MooringLockA", new Vector3(-4.85f, 0f, -64.55f), 0, 1, "Port hull ring");
+        AddMooringLock("MooringLockB", new Vector3(4.85f, 0f, -64.55f), 1, 2, "Starboard hull ring");
+        AddMooringLock("MooringLockC", new Vector3(0f, 0f, -71.55f), 2, 0, "Stern hull ring");
+
+        AddGangplank(timber, brass);
+        AddStoryInteractable(
+            "HintPlaque",
+            new Vector3(6.35f, 0f, -62.85f),
+            "Ask for a hint",
+            "A quiet hint waits if you want one.",
+            brass,
+            new Vector3(0.7f, 1.15f, 0.22f));
+        AddStoryInteractable(
+            "DockmasterLog",
+            new Vector3(-6.35f, 0f, -62.95f),
+            "Read the dockmaster’s log",
+            "The logbook rests on a brass stand.",
+            timber,
+            new Vector3(0.85f, 0.18f, 0.62f));
+        AddStoryInteractable(
+            "GangplankBoard",
+            new Vector3(-1.55f, 0f, -63.15f),
+            "Board The Lantern",
+            "The gangplank is ready.",
+            timber,
+            new Vector3(0.7f, 0.9f, 0.7f));
+
+        AddDeckLantern("DeckLantern1", new Vector3(-1.15f, 3.15f, -65.4f), lantern);
+        AddDeckLantern("DeckLantern2", new Vector3(1.15f, 3.15f, -66.7f), lantern);
+        AddDeckLantern("DeckLantern3", new Vector3(-1.15f, 3.15f, -68.3f), lantern);
+        AddDeckLantern("DeckLantern4", new Vector3(1.15f, 3.15f, -69.8f), lantern);
+
         AddLantern("LanternBerthA", new Vector3(-6.4f, 3.1f, -63.2f), lantern);
         AddLantern("LanternBerthB", new Vector3(6.4f, 3.1f, -63.2f), lantern);
+        var skylight = new OmniLight3D
+        {
+            Name = "BerthSkylight",
+            Position = new Vector3(0f, 7.4f, -66.6f),
+            LightColor = new Color(0.45f, 0.86f, 0.88f),
+            LightEnergy = 1.7f,
+            OmniRange = 16f
+        };
+        AddChild(skylight);
+        AddLabel("CrewHatch", "Hatch below  ·  crew quarters", new Vector3(0f, 2.95f, -70.4f));
+    }
+
+    private void AddMooringLock(string name, Vector3 position, int target, int start, string ringName)
+    {
+        var mooring = new MooringLock
+        {
+            Name = name,
+            Position = position,
+            TargetSymbol = target,
+            StartSymbol = start,
+            HullRingName = ringName,
+            StoryEnabled = false
+        };
+        AddChild(mooring);
+    }
+
+    private void AddHullRing(string name, string title, string symbol, Vector3 position, Color color)
+    {
+        var ring = new Node3D { Name = name, Position = position };
+        var material = new StandardMaterial3D
+        {
+            AlbedoColor = color,
+            Metallic = 0.35f,
+            Roughness = 0.28f,
+            EmissionEnabled = true,
+            Emission = color,
+            EmissionEnergyMultiplier = 1.8f
+        };
+        ring.AddChild(new MeshInstance3D
+        {
+            Name = "Ring",
+            Mesh = new TorusMesh { InnerRadius = 0.16f, OuterRadius = 0.34f },
+            MaterialOverride = material,
+            RotationDegrees = new Vector3(90f, 0f, 0f)
+        });
+        ring.AddChild(new Label3D
+        {
+            Name = "RingLabel",
+            Text = $"{title}: {symbol}",
+            Position = new Vector3(0f, 0.55f, 0f),
+            FontSize = 22,
+            PixelSize = 0.0055f,
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            Modulate = color,
+            OutlineSize = 8,
+            OutlineModulate = new Color(0.08f, 0.1f, 0.1f)
+        });
+        AddChild(ring);
+    }
+
+    private void AddGangplank(Material timber, Material brass)
+    {
+        var plank = new Node3D
+        {
+            Name = "Gangplank",
+            Position = new Vector3(-1.55f, 0.1f, -63.05f)
+        };
+        AddChild(plank);
+
+        var ramp = new StaticBody3D
+        {
+            Name = "GangplankRamp",
+            Position = new Vector3(-0.85f, 1.28f, -64.28f),
+            RotationDegrees = new Vector3(38f, 18f, 0f),
+            CollisionLayer = 0,
+            CollisionMask = 0
+        };
+        var rampSize = new Vector3(1.75f, 0.16f, 3.45f);
+        ramp.AddChild(new MeshInstance3D
+        {
+            Name = "Mesh",
+            Mesh = new BoxMesh { Size = rampSize },
+            MaterialOverride = timber,
+            Visible = false
+        });
+        ramp.AddChild(new CollisionShape3D
+        {
+            Name = "Collision",
+            Shape = new BoxShape3D { Size = rampSize },
+            Disabled = true
+        });
+        AddChild(ramp);
+
+        AddBox("GangplankBarrier", new Vector3(-1.55f, 0.85f, -63.35f), new Vector3(1.9f, 1.5f, 0.18f), brass);
+    }
+
+    private void AddDeckLantern(string name, Vector3 position, Material material)
+    {
+        var dormant = material is StandardMaterial3D source
+            ? (StandardMaterial3D)source.Duplicate()
+            : MakeMaterial(new Color(1f, 0.82f, 0.42f), 0.1f);
+        dormant.EmissionEnabled = true;
+        dormant.Emission = new Color(1f, 0.72f, 0.28f);
+        dormant.EmissionEnergyMultiplier = 0f;
+        AddChild(new MeshInstance3D
+        {
+            Name = name,
+            Mesh = new CylinderMesh { TopRadius = 0.12f, BottomRadius = 0.14f, Height = 0.38f },
+            MaterialOverride = dormant,
+            Position = position
+        });
+        AddChild(new OmniLight3D
+        {
+            Name = name + "Light",
+            Position = position,
+            LightColor = new Color(1f, 0.74f, 0.34f),
+            LightEnergy = 0f,
+            OmniRange = 5.4f
+        });
     }
 
     private void BuildClouds(Material cloud)

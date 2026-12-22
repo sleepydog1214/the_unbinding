@@ -59,7 +59,7 @@ public partial class Scene2Director : Node3D
     public override void _Process(double delta)
     {
         var dt = (float)delta;
-        if (_phase == Phase.Waiting)
+        if (_phase is Phase.Waiting or Phase.Complete)
         {
             return;
         }
@@ -137,7 +137,8 @@ public partial class Scene2Director : Node3D
             _winch.Activated += OnWinchUsed;
         }
 
-        _verify = OS.GetEnvironment("UNBINDING_VERIFY_SCENE2") == "1";
+        _verify = OS.GetEnvironment("UNBINDING_VERIFY_SCENE2") == "1"
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") == "1";
         var route = OS.GetEnvironment("UNBINDING_VERIFY_ROUTE");
         if (!string.IsNullOrEmpty(route))
         {
@@ -426,7 +427,7 @@ public partial class Scene2Director : Node3D
 
         _player.SetStoryLocked(false);
         _player.SetMouseCaptured(true);
-        CompleteAtBerth("The zip-trolley lands beside the gangplank. Berth Nine is quiet for now.");
+        CompleteAtBerth("trolley", "The zip-trolley lands beside the gangplank. Berth Nine waits ahead.");
     }
 
     private void OnWinchUsed(StoryInteractable _)
@@ -521,17 +522,17 @@ public partial class Scene2Director : Node3D
 
         if (_bridgeLowered)
         {
-            CompleteAtBerth("Berth Nine. The Lantern waits. Scene 3 is not built yet.");
+            CompleteAtBerth("drawbridge", "Berth Nine. The Lantern waits in the forgotten drydock.");
             return;
         }
 
         if (position.X <= -1.6f)
         {
-            CompleteAtBerth("Berth Nine. The Lantern waits. Scene 3 is not built yet.");
+            CompleteAtBerth("trolley", "Berth Nine. The Lantern waits in the forgotten drydock.");
         }
     }
 
-    private void CompleteAtBerth(string message)
+    private void CompleteAtBerth(string route, string message)
     {
         if (_phase == Phase.Complete)
         {
@@ -539,10 +540,12 @@ public partial class Scene2Director : Node3D
         }
 
         _phase = Phase.Complete;
-        _player?.SetCatwalkCamera(true);
+        _player?.SetCatwalkCamera(false);
         _hud?.ShowFeedback(message);
         GD.Print("The Unbinding: Scene 2 complete. The captain reached Berth Nine.");
-        if (_verify)
+        var scene3 = GetTree().GetFirstNodeInGroup("scene3") as Scene3Director;
+        scene3?.BeginFromBerth(route);
+        if (_verify && OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") != "1")
         {
             GetTree().Quit(0);
         }
@@ -599,7 +602,7 @@ public partial class Scene2Director : Node3D
             return;
         }
 
-        if (_trolley != null)
+        if (_trolley != null && _phase != Phase.Complete)
         {
             _trolley.StoryEnabled = true;
             OnTrolleyUsed(_trolley);

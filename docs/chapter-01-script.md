@@ -159,7 +159,7 @@ Both routes lead to Scene 3.
 
 ## Greybox mapping
 
-The starter scene `scenes/chapter_01/sky_port_greybox.tscn` now plays Scene 1 and Scene 2 on the greybox, then leaves the Berth Nine pad in place for later scenes.
+The starter scene `scenes/chapter_01/sky_port_greybox.tscn` now plays Scene 1, Scene 2, and Scene 3 on the greybox. Scene 4 and later remain future work.
 
 **Scene 1 in the current build**
 
@@ -173,6 +173,14 @@ The starter scene `scenes/chapter_01/sky_port_greybox.tscn` now plays Scene 1 an
 1. The Syndicate chases across the timber catwalks. The chase never catches the captain and never fails the scene. Guardrails keep the path forgiving. Low crates and the small gap auto-vault when the captain moves into them. No precise timing.
 2. A cargo crane blocks the bridge. One interact on the brass counterweight pulley swings the sail-boom and knocks two scouts harmlessly into wool bales.
 3. The fork offers both routes to Berth Nine. The zip-trolley is one interact, a camera swoop, and a landing beside the gangplank. The drawbridge is one interact to release the counterweight; after the captain reaches the far pier, the bridge rises and Vane is stranded. Berth Nine can be explored unhurried.
-4. Landing at Berth Nine ends Scene 2. The three-lock puzzle and boarding are not built yet. Neither route locks progress.
+4. Landing at Berth Nine ends Scene 2 and starts Scene 3. Neither route locks progress.
 
-A practice plaque near the alley spawn still tests the interact prompt and does not start story beats. Locks, Bramble, and the gate run remain future work.
+**Scene 3 in the current build**
+
+1. From either Scene 2 route, a short low-angle reveal frames The Lantern in the forgotten drydock. The compass key pulses with the hull. Skip with one confirm, or wait.
+2. Three bronze mooring locks use visual symbol matching. Each lock shows Star, Wave, or Lantern. One interact press turns the dial one step. No precise timing, dragging, or rapid input. A lock chimes and lights when it matches its hull ring.
+3. An optional hint plaque uses the same interact press. The first hint explains the matching and does not solve a lock. A later ask can name the next symbol, and asking again can turn one lock one gentle step.
+4. Optional flavour never locks progress. The dockmaster’s logbook names The Lantern and a dormant crewman; Curious Explorer also receives a codex note. Direct & Pragmatic can board promptly once the locks release.
+5. The last lock lights the amber deck lanterns and opens the gangplank. The captain boards The Lantern. Vane’s skiff may approach. Scene 3 ends on the deck. The helm, Bramble, and the gate are not built yet.
+
+A practice plaque near the alley spawn still tests the interact prompt and does not start story beats. Bramble and the gate run remain future work.
