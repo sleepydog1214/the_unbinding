@@ -22,11 +22,16 @@ public partial class GreyboxInteractable : Node3D
         AddToGroup("interactable");
         var mesh = GetNodeOrNull<MeshInstance3D>("Mesh")
             ?? FindChild("Mesh", recursive: true, owned: false) as MeshInstance3D;
-        _material = mesh?.MaterialOverride as StandardMaterial3D
+        var shared = mesh?.MaterialOverride as StandardMaterial3D
             ?? mesh?.GetActiveMaterial(0) as StandardMaterial3D;
-        if (_material != null)
+        if (mesh != null && shared != null)
         {
+            // GreyboxLevel hands the same brass or timber material to many props.
+            // Flash a private copy so using one interactable does not recolor the whole level.
+            _material = (StandardMaterial3D)shared.Duplicate();
+            mesh.MaterialOverride = _material;
             _idleColor = _material.AlbedoColor;
+            _activeColor = _idleColor.Lightened(0.35f);
         }
     }
 

@@ -34,11 +34,13 @@ public partial class PlayerController : CharacterBody3D
     private float _vaultElapsed;
     private Vector3 _vaultFrom;
     private Vector3 _vaultTo;
+    private uint _vaultSavedLayer = 1;
+    private uint _vaultSavedMask = 1;
     private bool _catwalkCamera;
     private float _swayTime;
     private Vector3 _cameraRestPosition = new(0.35f, 0.7f, 4.8f);
     private float _cameraRestFov = 70f;
-    private float Gravity => (float)ProjectSettings.GetSetting("physics/3d/default_gravity");
+    private float _gravity = 9.8f;
     private const float VaultSeconds = 0.42f;
 
     public bool IsSprinting => _sprinting;
@@ -73,6 +75,7 @@ public partial class PlayerController : CharacterBody3D
     public override void _Ready()
     {
         InputActions.EnsureDefaults();
+        _gravity = (float)ProjectSettings.GetSetting("physics/3d/default_gravity");
         _cameraPivot = GetNode<Node3D>(CameraPivotPath);
         _camera = _cameraPivot.GetNodeOrNull<Camera3D>("Camera3D");
         if (_camera != null)
@@ -138,7 +141,7 @@ public partial class PlayerController : CharacterBody3D
 
         if (!IsOnFloor())
         {
-            velocity.Y -= Gravity * dt;
+            velocity.Y -= _gravity * dt;
         }
 
         ApplyGamepadLook(dt);
@@ -228,7 +231,7 @@ public partial class PlayerController : CharacterBody3D
 
     public void PlaceAt(Vector3 position)
     {
-        _vaulting = false;
+        EndVault();
         GlobalPosition = position;
         Velocity = Vector3.Zero;
         _lastSafePosition = position;
@@ -322,7 +325,7 @@ public partial class PlayerController : CharacterBody3D
 
     private void RecoverFromFall()
     {
-        _vaulting = false;
+        EndVault();
         GlobalPosition = _lastSafePosition.Y > FallRecoveryY ? _lastSafePosition : RespawnPosition;
         Velocity = Vector3.Zero;
         GD.Print("The Unbinding: recovered from a fall. Story mode keeps the path forgiving.");
@@ -441,8 +444,27 @@ public partial class PlayerController : CharacterBody3D
         _vaultFrom = GlobalPosition;
         _vaultTo = land;
         Velocity = Vector3.Zero;
+        _vaultSavedLayer = CollisionLayer;
+        _vaultSavedMask = CollisionMask;
         CollisionLayer = 0;
         CollisionMask = 0;
+    }
+
+    /// <summary>
+    /// Stops any vault in progress and gives the body its collision back.
+    /// Story teleports and fall recovery can cut a vault short, and without this
+    /// the captain would keep zero collision and drop through every floor.
+    /// </summary>
+    private void EndVault()
+    {
+        if (!_vaulting)
+        {
+            return;
+        }
+
+        _vaulting = false;
+        CollisionLayer = _vaultSavedLayer;
+        CollisionMask = _vaultSavedMask;
     }
 
     private void UpdateVault(float dt)
@@ -460,9 +482,7 @@ public partial class PlayerController : CharacterBody3D
             return;
         }
 
-        _vaulting = false;
-        CollisionLayer = 1;
-        CollisionMask = 1;
+        EndVault();
         GlobalPosition = _vaultTo;
         Velocity = Vector3.Zero;
         _lastSafePosition = _vaultTo;

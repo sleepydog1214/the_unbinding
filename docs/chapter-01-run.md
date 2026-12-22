@@ -72,6 +72,29 @@ godot --headless --path . --export-release "Windows Desktop" build/windows/TheUn
 
 `export_presets.cfg` is in the repository. `export_credentials.cfg` stays local and gitignored.
 
+## Automated verify runs
+
+Each scene director has a built-in verify mode that plays the chapter by itself and quits with an exit code. Turn it on with environment variables, then launch the game headless:
+
+```bash
+dotnet build TheUnbinding.sln
+UNBINDING_VERIFY_SCENE3=1 godot --headless --path .
+echo $?
+```
+
+`UNBINDING_VERIFY_SCENEn=1` plays Scenes 1 through *n* and stops after Scene *n*. Exit code `0` means every beat happened, `1` means a beat was missing, and `2` means the run did not finish before the watchdog limit.
+
+| Variable | Values | What it does |
+| --- | --- | --- |
+| `UNBINDING_VERIFY_SCENE1` … `UNBINDING_VERIFY_SCENE5` | `1` | Plays through that scene, then quits |
+| `UNBINDING_VERIFY_CHOICE` | `0`, `1`, `2` | Scene 1 voice: Dashing Swashbuckler, Curious Explorer (default), Direct & Pragmatic |
+| `UNBINDING_VERIFY_ROUTE` | `trolley`, `drawbridge` | Scene 2 route (default `trolley`) |
+| `UNBINDING_VERIFY_SCENE4_CHOICE` | `0`, `1` | Scene 4 voice: Curious Explorer (default), Dashing Swashbuckler |
+| `UNBINDING_VERIFY_SCENE5_FLAVOUR` | `0`, `1` | Scene 5 optional beat: inspect the Chart Room (default), or read and lock the beacon |
+| `UNBINDING_VERIFY_TIMEOUT` | seconds | Watchdog limit (default `300`) |
+
+Normal play ignores all of these.
+
 ## Play notes
 
 Controls, scene-by-scene play, and the test checklist:
