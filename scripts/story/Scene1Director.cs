@@ -642,7 +642,46 @@ public partial class Scene1Director : Node3D
             return false;
         }
 
-        return Input.IsActionJustPressed("confirm") || Input.IsActionJustPressed("interact");
+        var confirmPressed = Input.IsActionJustPressed("confirm") || Input.IsActionJustPressed("interact");
+        if (!confirmPressed)
+        {
+            return false;
+        }
+
+        // Choice buttons fire on mouse release. A global mouse confirm on press would
+        // commit the current highlight before the clicked row is known.
+        if (_phase == Phase.Choice && MouseConfirmOnly())
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    private static bool MouseConfirmOnly()
+    {
+        if (!Input.IsMouseButtonPressed(MouseButton.Left))
+        {
+            return false;
+        }
+
+        return !Input.IsPhysicalKeyPressed(Key.Space)
+            && !Input.IsPhysicalKeyPressed(Key.Enter)
+            && !Input.IsPhysicalKeyPressed(Key.E)
+            && !AnyJoyConfirmPressed();
+    }
+
+    private static bool AnyJoyConfirmPressed()
+    {
+        foreach (var device in Input.GetConnectedJoypads())
+        {
+            if (Input.IsJoyButtonPressed(device, JoyButton.A) || Input.IsJoyButtonPressed(device, JoyButton.X))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void ArmConfirmGate()
