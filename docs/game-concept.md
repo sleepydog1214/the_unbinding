@@ -49,4 +49,4 @@ The Chapter 1 greybox includes a **companion slot** that follows the player so B
 
 ## Current milestone
 
-This starter opens a playable greybox of Vespera Sky-Port: walk the alley, cross a short catwalk, and reach Berth Nine. Chapter 1’s ambush, dialogue wheel, mooring puzzle, Bramble’s awakening, and the planar gate are scripted in the docs and still to be built.
+This greybox opens Vespera Sky-Port with comfortable controls: walk the alley, toggle sprint, look with mouse or the right stick, and use a practice plaque with an on-screen interact prompt. Chapter 1’s ambush, dialogue wheel, mooring puzzle, Bramble’s awakening, and the planar gate are scripted in the docs and still to be built.

@@ -61,6 +61,54 @@ public partial class GreyboxLevel : Node3D
         AddLabel("LabelAlley", "Scene 1  Cloud-Port Alley", new Vector3(0f, 3.6f, 12.2f));
         AddLabel("LabelCatwalk", "Scene 2  Swaying Catwalks", new Vector3(0f, 2.8f, -16f));
         AddLabel("LabelBerth", "Scene 3  Berth Nine / The Lantern", new Vector3(0f, 4.4f, -34.5f));
+
+        // Harmless test interactable near spawn so the prompt can be checked without story beats.
+        AddPracticePlaque(new Vector3(2.3f, 0f, 8.1f));
+    }
+
+    private void AddPracticePlaque(Vector3 position)
+    {
+        var plaque = new GreyboxInteractable
+        {
+            Name = "PracticePlaque",
+            Position = position,
+            Prompt = "Inspect plaque",
+            Feedback = "The plaque is blank. Nothing else happens.",
+            InteractRange = 4.5f
+        };
+
+        var material = MakeMaterial(new Color(0.55f, 0.56f, 0.58f), 0.08f);
+        var body = new StaticBody3D { Name = "Body" };
+        var mesh = new MeshInstance3D
+        {
+            Name = "Mesh",
+            Mesh = new BoxMesh { Size = new Vector3(0.7f, 1.15f, 0.18f) },
+            MaterialOverride = material,
+            Position = new Vector3(0f, 0.7f, 0f)
+        };
+        var collision = new CollisionShape3D
+        {
+            Shape = new BoxShape3D { Size = new Vector3(0.7f, 1.15f, 0.18f) },
+            Position = new Vector3(0f, 0.7f, 0f)
+        };
+        body.AddChild(mesh);
+        body.AddChild(collision);
+        plaque.AddChild(body);
+
+        var label = new Label3D
+        {
+            Name = "PlaqueLabel",
+            Text = "Practice plaque",
+            Position = new Vector3(0f, 1.55f, 0f),
+            FontSize = 26,
+            PixelSize = 0.006f,
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            Modulate = new Color(0.92f, 0.93f, 0.95f),
+            OutlineSize = 8,
+            OutlineModulate = new Color(0.12f, 0.1f, 0.08f)
+        };
+        plaque.AddChild(label);
+        AddChild(plaque);
     }
 
     private static StandardMaterial3D MakeMaterial(Color albedo, float metallic = 0.05f, Color? emission = null)
