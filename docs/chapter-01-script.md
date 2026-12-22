@@ -159,4 +159,4 @@ Both routes lead to Scene 3.
 
 ## Greybox mapping
 
-The starter scene `scenes/chapter_01/sky_port_greybox.tscn` blockouts Scene 1 (alley), Scene 2 (railed catwalk), and Scene 3 (Berth Nine and a placeholder Lantern). Dialogue, chase set pieces, locks, Bramble, and the gate run are future work on this foundation.
+The starter scene `scenes/chapter_01/sky_port_greybox.tscn` blockouts Scene 1 (alley), Scene 2 (railed catwalk), and Scene 3 (Berth Nine and a placeholder Lantern). A practice plaque near the alley spawn tests the interact prompt and does not start story beats. Dialogue, chase set pieces, locks, Bramble, and the gate run are future work on this foundation.
