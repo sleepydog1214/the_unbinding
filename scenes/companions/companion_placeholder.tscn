@@ -1,0 +1,38 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/companions/CompanionFollower.cs" id="1_companion"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_companion"]
+radius = 0.28
+height = 1.85
+
+[sub_resource type="StandardMaterial3D" id="Material_companion"]
+albedo_color = Color(0.86, 0.84, 0.78, 1)
+metallic = 0.35
+roughness = 0.4
+
+[sub_resource type="SphereMesh" id="SphereMesh_companion_head"]
+radius = 0.2
+height = 0.4
+
+[node name="CompanionPlaceholder" type="Node3D"]
+script = ExtResource("1_companion")
+CompanionName = "Companion Slot"
+
+[node name="BodyMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
+mesh = SubResource("CapsuleMesh_companion")
+surface_material_override/0 = SubResource("Material_companion")
+
+[node name="HeadMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
+mesh = SubResource("SphereMesh_companion_head")
+surface_material_override/0 = SubResource("Material_companion")
+
+[node name="NameLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
+billboard = 1
+pixel_size = 0.005
+font_size = 28
+outline_size = 6
+text = "Companion Slot"

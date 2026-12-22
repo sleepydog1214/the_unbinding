@@ -1,0 +1,48 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/SkyPortGreybox.cs" id="1_root"]
+[ext_resource type="Script" path="res://scripts/world/GreyboxLevel.cs" id="2_level"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/companions/companion_placeholder.tscn" id="4_companion"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_port"]
+sky_top_color = Color(0.18, 0.22, 0.42, 1)
+sky_horizon_color = Color(0.86, 0.55, 0.32, 1)
+ground_bottom_color = Color(0.16, 0.14, 0.18, 1)
+ground_horizon_color = Color(0.55, 0.38, 0.28, 1)
+
+[sub_resource type="Sky" id="Sky_port"]
+sky_material = SubResource("SkyMaterial_port")
+
+[sub_resource type="Environment" id="Environment_port"]
+background_mode = 2
+sky = SubResource("Sky_port")
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.62, 0.5, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+glow_enabled = true
+
+[node name="SkyPortGreybox" type="Node3D"]
+script = ExtResource("1_root")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_port")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.86, -0.35, 0.37, 0, 0.72, 0.69, -0.51, -0.59, 0.62, 0, 12, 0)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="GreyboxLevel" type="Node3D" parent="."]
+script = ExtResource("2_level")
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 8)
+
+[node name="CompanionPlaceholder" parent="." instance=ExtResource("4_companion")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.1, 8.2)
+
+[node name="Hud" parent="." instance=ExtResource("5_hud")]

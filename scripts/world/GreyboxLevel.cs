@@ -1,0 +1,149 @@
+using Godot;
+
+namespace TheUnbinding.World;
+
+/// <summary>
+/// Builds a modest Chapter 1 greybox: Cloud-Port Alley, a short catwalk, and a Berth Nine pad.
+/// Geometry is placeholder so later art can replace it without changing the play space.
+/// </summary>
+public partial class GreyboxLevel : Node3D
+{
+    public override void _Ready()
+    {
+        BuildSkyPort();
+    }
+
+    private void BuildSkyPort()
+    {
+        var stone = MakeMaterial(new Color(0.42f, 0.38f, 0.34f));
+        var timber = MakeMaterial(new Color(0.45f, 0.30f, 0.18f));
+        var brass = MakeMaterial(new Color(0.72f, 0.55f, 0.24f), 0.35f);
+        var lantern = MakeMaterial(new Color(1f, 0.82f, 0.42f), 0.1f, new Color(1f, 0.72f, 0.28f));
+        var cloth = MakeMaterial(new Color(0.55f, 0.22f, 0.20f));
+        var hull = MakeMaterial(new Color(0.62f, 0.48f, 0.28f), 0.4f);
+        var rail = MakeMaterial(new Color(0.28f, 0.24f, 0.20f));
+
+        // Cloud-Port Alley floor and walls.
+        AddBox("AlleyFloor", new Vector3(0f, -0.25f, 0f), new Vector3(10f, 0.5f, 28f), stone);
+        AddBox("AlleyWallLeft", new Vector3(-5.25f, 2f, 0f), new Vector3(0.5f, 4.5f, 28f), stone);
+        AddBox("AlleyWallRight", new Vector3(5.25f, 2f, 0f), new Vector3(0.5f, 4.5f, 28f), stone);
+        AddBox("AlleyBackWall", new Vector3(0f, 2f, 14.25f), new Vector3(11f, 4.5f, 0.5f), stone);
+
+        // Relic stall and dye cask from Scene 1.
+        AddBox("RelicStall", new Vector3(-3.2f, 0.7f, 7.5f), new Vector3(2.4f, 1.4f, 1.6f), timber);
+        AddBox("StallAwning", new Vector3(-3.2f, 1.7f, 7.5f), new Vector3(2.8f, 0.12f, 2.0f), cloth);
+        AddCylinder("DyeCask", new Vector3(3.1f, 0.55f, 6.2f), 0.45f, 1.1f, brass);
+
+        AddLantern("LanternA", new Vector3(-4.4f, 3.2f, 8f), lantern);
+        AddLantern("LanternB", new Vector3(4.4f, 3.2f, 4f), lantern);
+        AddLantern("LanternC", new Vector3(-4.4f, 3.2f, -2f), lantern);
+        AddLantern("LanternD", new Vector3(4.4f, 3.2f, -8f), lantern);
+
+        // Archway toward the catwalks.
+        AddBox("ArchLeft", new Vector3(-2.4f, 2.1f, -13.6f), new Vector3(0.7f, 4.2f, 0.7f), brass);
+        AddBox("ArchRight", new Vector3(2.4f, 2.1f, -13.6f), new Vector3(0.7f, 4.2f, 0.7f), brass);
+        AddBox("ArchTop", new Vector3(0f, 4.3f, -13.6f), new Vector3(5.5f, 0.5f, 0.7f), brass);
+
+        // Scene 2 catwalk with forgiving rails.
+        AddBox("Catwalk", new Vector3(0f, -0.15f, -24f), new Vector3(3.2f, 0.3f, 20f), timber);
+        AddBox("CatwalkRailLeft", new Vector3(-1.7f, 0.7f, -24f), new Vector3(0.18f, 1.4f, 20f), rail);
+        AddBox("CatwalkRailRight", new Vector3(1.7f, 0.7f, -24f), new Vector3(0.18f, 1.4f, 20f), rail);
+        AddBox("Crate", new Vector3(0.6f, 0.4f, -20f), new Vector3(1.1f, 0.8f, 1.1f), timber);
+
+        // Berth Nine pad and a placeholder Lantern hull.
+        AddBox("BerthNine", new Vector3(0f, -0.2f, -38f), new Vector3(14f, 0.4f, 10f), stone);
+        AddBox("LanternHull", new Vector3(0f, 1.3f, -39.5f), new Vector3(3.2f, 2.2f, 7.5f), hull);
+        AddBox("LanternCabin", new Vector3(0f, 2.7f, -38.2f), new Vector3(2.2f, 1.2f, 3.2f), brass);
+        AddCylinder("MooringLockA", new Vector3(-3.4f, 0.6f, -36.2f), 0.4f, 1.2f, brass);
+        AddCylinder("MooringLockB", new Vector3(3.4f, 0.6f, -36.2f), 0.4f, 1.2f, brass);
+        AddCylinder("MooringLockC", new Vector3(0f, 0.6f, -42.4f), 0.4f, 1.2f, brass);
+
+        AddLabel("LabelAlley", "Scene 1  Cloud-Port Alley", new Vector3(0f, 3.6f, 12.2f));
+        AddLabel("LabelCatwalk", "Scene 2  Swaying Catwalks", new Vector3(0f, 2.8f, -16f));
+        AddLabel("LabelBerth", "Scene 3  Berth Nine / The Lantern", new Vector3(0f, 4.4f, -34.5f));
+    }
+
+    private static StandardMaterial3D MakeMaterial(Color albedo, float metallic = 0.05f, Color? emission = null)
+    {
+        var material = new StandardMaterial3D
+        {
+            AlbedoColor = albedo,
+            Metallic = metallic,
+            Roughness = 0.7f
+        };
+
+        if (emission.HasValue)
+        {
+            material.EmissionEnabled = true;
+            material.Emission = emission.Value;
+            material.EmissionEnergyMultiplier = 2.2f;
+        }
+
+        return material;
+    }
+
+    private void AddBox(string name, Vector3 position, Vector3 size, Material material)
+    {
+        var body = new StaticBody3D { Name = name, Position = position };
+        var mesh = new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = size },
+            MaterialOverride = material
+        };
+        var collision = new CollisionShape3D
+        {
+            Shape = new BoxShape3D { Size = size }
+        };
+        body.AddChild(mesh);
+        body.AddChild(collision);
+        AddChild(body);
+    }
+
+    private void AddCylinder(string name, Vector3 position, float radius, float height, Material material)
+    {
+        var body = new StaticBody3D { Name = name, Position = position };
+        var mesh = new MeshInstance3D
+        {
+            Mesh = new CylinderMesh { TopRadius = radius, BottomRadius = radius, Height = height },
+            MaterialOverride = material
+        };
+        var collision = new CollisionShape3D
+        {
+            Shape = new CylinderShape3D { Radius = radius, Height = height }
+        };
+        body.AddChild(mesh);
+        body.AddChild(collision);
+        AddChild(body);
+    }
+
+    private void AddLantern(string name, Vector3 position, Material material)
+    {
+        AddCylinder(name, position, 0.18f, 0.45f, material);
+        var light = new OmniLight3D
+        {
+            Name = name + "Light",
+            Position = position,
+            LightColor = new Color(1f, 0.78f, 0.42f),
+            LightEnergy = 2.4f,
+            OmniRange = 7.5f
+        };
+        AddChild(light);
+    }
+
+    private void AddLabel(string name, string text, Vector3 position)
+    {
+        var label = new Label3D
+        {
+            Name = name,
+            Text = text,
+            Position = position,
+            FontSize = 28,
+            PixelSize = 0.006f,
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            Modulate = new Color(1f, 0.93f, 0.78f),
+            OutlineSize = 8,
+            OutlineModulate = new Color(0.12f, 0.1f, 0.08f)
+        };
+        AddChild(label);
+    }
+}

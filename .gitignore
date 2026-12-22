@@ -1,0 +1,46 @@
+# Godot 4
+.godot/
+.nomedia
+.import/
+export.cfg
+export_credentials.cfg
+*.tmp
+*.translation
+
+# Godot C# / Mono
+.mono/
+data_*/
+mono_crash.*.json
+
+# .NET
+bin/
+obj/
+artifacts/
+*.user
+*.userosscache
+*.suo
+*.rsuser
+*.sln.docstates
+project.lock.json
+project.fragment.lock.json
+
+# JetBrains Rider / IntelliJ
+.idea/
+*.sln.iml
+*.DotSettings.user
+
+# Visual Studio / VS Code
+.vs/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# OS
+.DS_Store
+Thumbs.db
+*~
+
+# Exports
+*.exe
+*.pck
+*.zip

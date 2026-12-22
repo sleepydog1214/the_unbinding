@@ -1,0 +1,30 @@
+# The Unbinding — Ten-Chapter Story Arc
+
+The campaign is a continuous journey from a sky-port ambush to the Great Astrolabe. Each chapter is a realm or a crisis on the way to rebinding the network.
+
+| Chapter | Title | Story beat |
+| --- | --- | --- |
+| 1 | **Sky-Port Escape** | Ambush in Vespera, find The Lantern, wake Bramble, jump the closing planar gate. |
+| 2 | **Sunken Library** | Follow a distress beacon. Meet **Orin**, the archivist. |
+| 3 | **Twilight Bazaar** | Meet **Vesper**, the duelist. |
+| 4 | **Glass Garden** | A realm of fragile beauty and quiet mechanisms. |
+| 5 | **Clockwork Foundry** | Industry, brass, and the cost of the old network. |
+| 6 | **Mirror Coast** | Reflections, misdirection, and a shore that does not stay still. |
+| 7 | **Syndicate Ambush** | The Gilded Syndicate strikes. The crew is marooned in the Drift. |
+| 8 | **Drift Breakout** | Escape the marooning and recover the ship. |
+| 9 | **Allies Rally** | Gather the people and realms still willing to stand. |
+| 10 | **Great Astrolabe** | Finale at the instrument that once held the network together. |
+
+## Chapter 1 in the arc
+
+Chapter 1 is the vertical slice: movement, camera, a first branching conversation, a gentle Myst-style mechanism, a companion introduction, and the first planar jump. It should play in about 15 to 20 minutes once fully built.
+
+See [chapter-01-script.md](chapter-01-script.md) and [chapter-01-storyboard.md](chapter-01-storyboard.md).
+
+## Crew arrival
+
+- **Bramble** wakes in Chapter 1 aboard The Lantern.
+- **Orin** joins in Chapter 2.
+- **Vesper** joins in Chapter 3.
+
+Captain Vane of the Gilded Syndicate is the Chapter 1 antagonist and returns in Chapter 7.
