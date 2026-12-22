@@ -138,7 +138,7 @@ Both routes lead to Scene 3.
 | Voice | Action | Result |
 | --- | --- | --- |
 | Curious Explorer | Walk The Lantern and inspect the Chart Room | Hub-ship downtime. Chat with Bramble about the Unbinding. |
-| Eager / Pragmatic | Lock in the distress beacon and sail for the Sunken Library | Straight into Chapter 2’s arrival. |
+| Eager / Pragmatic | Lock in the distress beacon | Chapter 1 ends with the heading set. Chapter 2 stays unbuilt. |
 
 ---
 
@@ -159,7 +159,7 @@ Both routes lead to Scene 3.
 
 ## Greybox mapping
 
-The starter scene `scenes/chapter_01/sky_port_greybox.tscn` now plays Scene 1, Scene 2, Scene 3, and Scene 4 on the greybox. Scene 5 and the planar gate remain future work.
+The starter scene `scenes/chapter_01/sky_port_greybox.tscn` now plays Scene 1 through Scene 5 on the greybox. Chapter 2, The Sunken Library, remains future work.
 
 **Scene 1 in the current build**
 
@@ -189,6 +189,14 @@ The starter scene `scenes/chapter_01/sky_port_greybox.tscn` now plays Scene 1, S
 2. An alcove opens. Bramble, a tall porcelain-and-brass placeholder, greets the captain. The companion slot becomes Bramble and follows.
 3. The dialogue wheel offers both Scene 4 voices even if Scene 1 used a different voice. Curious Explorer / trusting lets Bramble take navigation and plot a smooth arc. Dashing Swashbuckler / playful braces, then barrel-rolls out of the drydock. Either choice continues. Neither locks progress.
 4. Two Syndicate boarders grapple the rear rail. One interact with Bramble’s pulse-shield sends them safely onto Vane’s skiff. No fail wall, no rapid input, no death.
-5. Scene 4 ends with the ship ready to leave. Scene 5 flight and the gate are not built yet.
+5. Scene 4 ends with the ship ready to leave. Scene 5 begins.
 
-A practice plaque near the alley spawn still tests the interact prompt and does not start story beats. The gate run remains future work.
+**Scene 5 in the current build**
+
+1. After the Scene 4 repel, The Lantern flies forward on its own. Steer with A/D, arrows, the left stick, or a gentle mouse nudge. Friendly wind and a wide lane keep the ship aligned. The ship cannot crash. No precise or rapid input.
+2. Fly through the lantern buoys while Vane’s skiff falls behind. Placeholder buoys, wind ribbons, and a cyan gate ring are enough.
+3. The Lantern slips through the planar gate in golden dust. The portal closes. The Syndicate is left behind.
+4. After the jump, starlit mist settles. Bramble speaks, the Chart Table appears, and a distress beacon points to Chapter 2, The Sunken Library. Deck control returns.
+5. Optional flavour never locks progress. Curious Explorer can walk the deck and inspect the Chart Room for a short chat about the Unbinding. Direct & Pragmatic can lock in the beacon. Because Chapter 2 is out of scope, locking the beacon ends Chapter 1 with the heading set.
+
+A practice plaque near the alley spawn still tests the interact prompt and does not start story beats.

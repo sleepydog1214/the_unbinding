@@ -139,7 +139,8 @@ public partial class Scene2Director : Node3D
 
         _verify = OS.GetEnvironment("UNBINDING_VERIFY_SCENE2") == "1"
             || OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") == "1"
-            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") == "1";
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") == "1"
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") == "1";
         var route = OS.GetEnvironment("UNBINDING_VERIFY_ROUTE");
         if (!string.IsNullOrEmpty(route))
         {
@@ -548,7 +549,8 @@ public partial class Scene2Director : Node3D
         scene3?.BeginFromBerth(route);
         if (_verify
             && OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") != "1"
-            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") != "1")
+            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") != "1"
+            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") != "1")
         {
             GetTree().Quit(0);
         }
