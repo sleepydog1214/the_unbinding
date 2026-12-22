@@ -49,4 +49,10 @@ The Chapter 1 greybox includes a **companion slot** that follows the player so B
 
 ## Current milestone
 
-This greybox opens Vespera Sky-Port with comfortable controls and now plays Chapter 1 Scene 1 and Scene 2: the alley ambush and dialogue wheel, then the swaying catwalk chase, sail-boom pulley, and zip-trolley or drawbridge into Berth Nine. The mooring puzzle, Bramble’s awakening, and the planar gate are scripted in the docs and still to be built.
+This greybox is the Chapter 1 pre-alpha of **The Sky-Port Escape**. Scenes 1 through 5 play in order: the alley ambush and dialogue wheel, the swaying catwalk chase, the Berth Nine mooring puzzle, Bramble’s awakening and the boarder repel, then the closing-gate flight and Chapter 2 distress beacon. Placeholder art is expected. Chapter 2 is not built.
+
+How to open the project, run it, and test it:
+
+- [README](../README.md)
+- [Run Chapter 1 pre-alpha](chapter-01-run.md)
+- [Chapter 1 pre-alpha test checklist](chapter-01-pre-alpha-checklist.md)
