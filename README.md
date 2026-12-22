@@ -122,7 +122,7 @@ Either Scene 4 choice continues. Neither locks progress.
 4. After the jump, starlit mist settles. Confirm through Bramble’s line. The Chart Table and a distress beacon pointing to Chapter 2, The Sunken Library, appear on deck. Walk and look return.
 5. Optional flavour, never required:
    - Walk the deck and inspect the Chart Room. Curious Explorer gets a short chat with Bramble about the Unbinding.
-   - Direct & Pragmatic can lock in the distress beacon. Chapter 2 is not built, so this ends Chapter 1 with the beacon locked.
+   - Read the distress beacon. Direct & Pragmatic locks it on the first interact. Any other voice can interact again to lock it. Chapter 2 is not built, so locking the beacon ends Chapter 1 with the heading set. Leaving it unlocked never blocks the ending.
 
 The ship keeps flying even if you do not steer. Fall recovery still returns the captain to the deck after the jump.
 
