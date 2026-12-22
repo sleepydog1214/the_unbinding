@@ -62,7 +62,11 @@ public partial class Scene2Director : Node3D
         var dt = (float)delta;
         if (_phase is Phase.Waiting or Phase.Complete)
         {
-            if (_phase == Phase.Complete && _verify)
+            if (_phase == Phase.Complete
+                && _verify
+                && OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") != "1"
+                && OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") != "1"
+                && OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") != "1")
             {
                 UpdateVerifySafeArrival(dt);
             }
@@ -564,7 +568,9 @@ public partial class Scene2Director : Node3D
 
     private void UpdateVerifySafeArrival(float dt)
     {
-        if (OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") == "1")
+        if (OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") == "1"
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") == "1"
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") == "1")
         {
             return;
         }
