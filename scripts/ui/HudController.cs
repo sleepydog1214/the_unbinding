@@ -78,6 +78,14 @@ public partial class HudController : CanvasLayer
         }
     }
 
+    public void SetControlHint(string text)
+    {
+        if (_hint != null)
+        {
+            _hint.Text = text;
+        }
+    }
+
     public override void _Process(double delta)
     {
         if (_feedbackRemaining <= 0f || _feedback == null)

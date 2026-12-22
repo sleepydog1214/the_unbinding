@@ -9,7 +9,7 @@ namespace TheUnbinding.Story;
 
 /// <summary>
 /// Chapter 1 Scene 3: first sight of The Lantern, three mooring locks, optional hint
-/// and flavour, then boarding. Scene 4 begins on the deck. The gate stays out of scope.
+/// and flavour, then boarding. Scene 4 begins on the deck.
 /// </summary>
 public partial class Scene3Director : Node3D
 {
@@ -187,7 +187,8 @@ public partial class Scene3Director : Node3D
         }
 
         _verify = OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") == "1"
-            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") == "1";
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") == "1"
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") == "1";
         if (_verify)
         {
             GD.Print("The Unbinding: Scene 3 verify mode on.");
@@ -585,7 +586,9 @@ public partial class Scene3Director : Node3D
         GD.Print("The Unbinding: Scene 3 complete. The captain boarded The Lantern.");
         var scene4 = GetTree().GetFirstNodeInGroup("scene4") as Scene4Director;
         scene4?.BeginFromDeck();
-        if (_verify && OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") != "1")
+        if (_verify
+            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") != "1"
+            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") != "1")
         {
             var boarded = _player != null && _player.GlobalPosition.Y >= 2.1f;
             var hinted = _verifyHintDone && _hintLevel >= 1;

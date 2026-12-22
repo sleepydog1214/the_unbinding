@@ -62,7 +62,11 @@ public partial class Scene2Director : Node3D
         var dt = (float)delta;
         if (_phase is Phase.Waiting or Phase.Complete)
         {
-            if (_phase == Phase.Complete && _verify)
+            if (_phase == Phase.Complete
+                && _verify
+                && OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") != "1"
+                && OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") != "1"
+                && OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") != "1")
             {
                 UpdateVerifySafeArrival(dt);
             }
@@ -145,7 +149,8 @@ public partial class Scene2Director : Node3D
 
         _verify = OS.GetEnvironment("UNBINDING_VERIFY_SCENE2") == "1"
             || OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") == "1"
-            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") == "1";
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") == "1"
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") == "1";
         var route = OS.GetEnvironment("UNBINDING_VERIFY_ROUTE");
         if (!string.IsNullOrEmpty(route))
         {
@@ -554,7 +559,8 @@ public partial class Scene2Director : Node3D
         scene3?.BeginFromBerth(route);
         if (_verify
             && OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") != "1"
-            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") != "1")
+            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") != "1"
+            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") != "1")
         {
             _verifySafeWait = 2.5f;
         }
@@ -562,7 +568,9 @@ public partial class Scene2Director : Node3D
 
     private void UpdateVerifySafeArrival(float dt)
     {
-        if (OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") == "1")
+        if (OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") == "1"
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") == "1"
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") == "1")
         {
             return;
         }
