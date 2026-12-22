@@ -200,3 +200,5 @@ The starter scene `scenes/chapter_01/sky_port_greybox.tscn` now plays Scene 1 th
 5. Optional flavour never locks progress. Curious Explorer can walk the deck and inspect the Chart Room for a short chat about the Unbinding. Direct & Pragmatic locks the beacon on the first interact. Any other voice can read the beacon, then interact again to lock it. Because Chapter 2 is out of scope, locking the beacon ends Chapter 1 with the heading set. Leaving it unlocked never blocks the ending.
 
 A practice plaque near the alley spawn still tests the interact prompt and does not start story beats.
+
+How to open and run this pre-alpha, including the Windows build, is in [chapter-01-run.md](chapter-01-run.md). The playtest list is [chapter-01-pre-alpha-checklist.md](chapter-01-pre-alpha-checklist.md).

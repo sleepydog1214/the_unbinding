@@ -17,9 +17,9 @@ The campaign is a continuous journey from a sky-port ambush to the Great Astrola
 
 ## Chapter 1 in the arc
 
-Chapter 1 is the vertical slice: movement, camera, a first branching conversation, a gentle Myst-style mechanism, a companion introduction, and the first planar jump. It should play in about 15 to 20 minutes once fully built.
+Chapter 1 is the vertical slice: movement, camera, a first branching conversation, a gentle Myst-style mechanism, a companion introduction, and the first planar jump. The pre-alpha greybox plays all five Chapter 1 scenes in order. Chapter 2 stays unbuilt.
 
-See [chapter-01-script.md](chapter-01-script.md) and [chapter-01-storyboard.md](chapter-01-storyboard.md).
+See [chapter-01-script.md](chapter-01-script.md), [chapter-01-storyboard.md](chapter-01-storyboard.md), [chapter-01-run.md](chapter-01-run.md), and [chapter-01-pre-alpha-checklist.md](chapter-01-pre-alpha-checklist.md).
 
 ## Crew arrival
 

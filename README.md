@@ -2,7 +2,12 @@
 
 A fantasy and space adventure in third-person 3D. You travel the severed realms aboard the last Wayfarer ship, **The Lantern**, with companions at your side.
 
-This repository is a **Godot 4 C# starter** for a small, playable Chapter 1 greybox. Scenes 1 through 5 of The Sky-Port Escape are playable on that greybox. It is a foundation, not the finished game.
+This repository is the **Chapter 1 pre-alpha** of The Unbinding: a Godot 4 C# greybox of **The Sky-Port Escape**. Scenes 1 through 5 play in order. Placeholder art is expected. Chapter 2 is not built.
+
+How to open, run, and test this pre-alpha:
+
+- Open and run: [docs/chapter-01-run.md](docs/chapter-01-run.md)
+- Test checklist: [docs/chapter-01-pre-alpha-checklist.md](docs/chapter-01-pre-alpha-checklist.md)
 
 ## Prerequisites
 
@@ -47,6 +52,12 @@ Use the Godot 4.8 .NET executable name for your install (`godot`, `godot-mono`, 
 Keep Godot open on this project while you edit C# in Rider so the editor can reload assemblies.
 
 First open generates `.godot/` locally. That folder is gitignored.
+
+### Windows build
+
+Tom can play a packaged Windows zip without installing Godot. Download [TheUnbinding-chapter1-prealpha-windows.zip](https://github.com/sleepydog1214/the_unbinding/releases/download/chapter-1-prealpha/TheUnbinding-chapter1-prealpha-windows.zip) from the [Chapter 1 pre-alpha release](https://github.com/sleepydog1214/the_unbinding/releases/tag/chapter-1-prealpha). Extract the zip, keep the `.exe` next to the exported data folder, and double-click `TheUnbinding.exe`.
+
+The zip is not committed to git. If the download is missing, run the game from the Godot editor as described above. Full steps, including how to export again, are in [docs/chapter-01-run.md](docs/chapter-01-run.md).
 
 ## Controls
 
@@ -126,10 +137,20 @@ Either Scene 4 choice continues. Neither locks progress.
 
 The ship keeps flying even if you do not steer. Fall recovery still returns the captain to the deck after the jump.
 
+## Pre-alpha test checklist
+
+Use [docs/chapter-01-pre-alpha-checklist.md](docs/chapter-01-pre-alpha-checklist.md) while playing. It covers the five scenes and these design rules:
+
+- Comfortable controls: toggle sprint, generous interact, single-press confirm, no precise or rapid input
+- No fail walls: forgiving chase, auto-vault, fall recovery, flight that cannot crash
+- Optional hints: Scene 3 hint plaque, never required
+- Three dialogue voices that never lock progress
+- Placeholder art and greybox geometry
+
 ## Folder layout
 
 ```
-docs/                         Game concept, 10-chapter arc, Chapter 1 script and storyboard
+docs/                         Game concept, 10-chapter arc, Chapter 1 script, storyboard, run notes, and test checklist
 scenes/chapter_01/            Chapter 1 greybox (main scene)
 scenes/player/                Third-person player
 scenes/companions/            Companion placeholder that follows the player
@@ -141,6 +162,7 @@ scripts/story/                Scene 1 opening, ambush, dialogue wheel, Scene 2 c
 scripts/ui/                   HUD, on-screen prompts, and dialogue
 scripts/core/                 Shared helpers and input defaults
 project.godot                 Godot project
+export_presets.cfg            Windows Desktop export preset
 TheUnbinding.csproj           C# project (Godot.NET.Sdk 4.8.0, net10.0)
 TheUnbinding.sln              Solution for Rider
 ```
@@ -166,3 +188,5 @@ Chapter 2 and the rest of the campaign are documented in `docs/` and are not imp
 - [Ten-chapter story arc](docs/story-arc.md)
 - [Chapter 1 gameplay script](docs/chapter-01-script.md)
 - [Chapter 1 storyboard](docs/chapter-01-storyboard.md)
+- [Run Chapter 1 pre-alpha](docs/chapter-01-run.md)
+- [Chapter 1 pre-alpha test checklist](docs/chapter-01-pre-alpha-checklist.md)
