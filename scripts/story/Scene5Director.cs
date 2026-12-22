@@ -37,7 +37,7 @@ public partial class Scene5Director : Node3D
         "HullRingA", "HullRingB", "HullRingC",
         "DeckLantern1", "DeckLantern2", "DeckLantern3", "DeckLantern4",
         "DeckLantern1Light", "DeckLantern2Light", "DeckLantern3Light", "DeckLantern4Light",
-        "CabinWallLeft", "CabinWallRight", "CabinWallBow", "CabinFloorGlow",
+        "CabinWallLeft", "CabinWallRight", "CabinWallBowPort", "CabinWallBowStarboard", "CabinFloorGlow",
         "HelmAstrolabe", "StarRings", "AstrolabeGlow", "BrambleAlcove", "RearRailRepel",
         "CrewHatch", "LabelHelm"
     ];

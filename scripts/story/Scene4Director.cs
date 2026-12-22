@@ -35,7 +35,7 @@ public partial class Scene4Director : Node3D
         "HullRingA", "HullRingB", "HullRingC",
         "DeckLantern1", "DeckLantern2", "DeckLantern3", "DeckLantern4",
         "DeckLantern1Light", "DeckLantern2Light", "DeckLantern3Light", "DeckLantern4Light",
-        "CabinWallLeft", "CabinWallRight", "CabinWallBow", "CabinFloorGlow",
+        "CabinWallLeft", "CabinWallRight", "CabinWallBowPort", "CabinWallBowStarboard", "CabinFloorGlow",
         "HelmAstrolabe", "StarRings", "AstrolabeGlow", "BrambleAlcove", "RearRailRepel",
         "CrewHatch", "LabelHelm"
     ];
@@ -56,6 +56,9 @@ public partial class Scene4Director : Node3D
     private MeshInstance3D? _pulseShield;
     private readonly System.Collections.Generic.List<Node3D> _shipParts = [];
     private readonly System.Collections.Generic.Dictionary<Node3D, Transform3D> _liftedPose = [];
+    private Transform3D _playerLiftedPose;
+    private Transform3D _companionLiftedPose;
+    private bool _occupantsSnapshotted;
     private string[] _lines = [];
     private int _lineIndex;
     private int _choiceHighlight;
@@ -342,6 +345,17 @@ public partial class Scene4Director : Node3D
         {
             _liftedPose[part] = part.Transform;
         }
+
+        _occupantsSnapshotted = _player != null;
+        if (_player != null)
+        {
+            _playerLiftedPose = _player.GlobalTransform;
+        }
+
+        if (_companion != null)
+        {
+            _companionLiftedPose = _companion.GlobalTransform;
+        }
     }
 
     private void RestoreLiftedPose()
@@ -352,6 +366,16 @@ public partial class Scene4Director : Node3D
             {
                 pair.Key.Transform = pair.Value;
             }
+        }
+
+        if (_occupantsSnapshotted && _player != null)
+        {
+            _player.GlobalTransform = _playerLiftedPose;
+        }
+
+        if (_occupantsSnapshotted && _companion != null)
+        {
+            _companion.GlobalTransform = _companionLiftedPose;
         }
     }
 
@@ -508,6 +532,11 @@ public partial class Scene4Director : Node3D
     private void SmoothArc()
     {
         SnapshotLiftedPose();
+        if (_companion != null)
+        {
+            _companion.FollowEnabled = false;
+        }
+
         var tween = CreateTween();
         tween.TweenMethod(Callable.From<float>(ApplySmoothArc), 0f, 1f, 1.6f)
             .SetTrans(Tween.TransitionType.Sine)
@@ -536,11 +565,58 @@ public partial class Scene4Director : Node3D
             pair.Key.Position = center + turned;
             pair.Key.Rotation = rest.Basis.GetEuler() + new Vector3(0f, yaw, 0f);
         }
+
+        ApplyOccupantYaw(center, yaw);
+    }
+
+    private void ApplyOccupantYaw(Vector3 center, float yaw)
+    {
+        ApplyOccupantTransform(_player, _playerLiftedPose, center, yaw, 0f);
+        ApplyOccupantTransform(_companion, _companionLiftedPose, center, yaw, 0f);
+    }
+
+    private void ApplyOccupantRoll(Vector3 center, float angle)
+    {
+        ApplyOccupantTransform(_player, _playerLiftedPose, center, 0f, angle);
+        ApplyOccupantTransform(_companion, _companionLiftedPose, center, 0f, angle);
+    }
+
+    private static void ApplyOccupantTransform(Node3D? occupant, Transform3D rest, Vector3 center, float yaw, float roll)
+    {
+        if (occupant == null)
+        {
+            return;
+        }
+
+        var offset = rest.Origin - center;
+        Vector3 moved;
+        if (Mathf.Abs(roll) > 0.0001f)
+        {
+            moved = new Vector3(
+                offset.X * Mathf.Cos(roll) - offset.Y * Mathf.Sin(roll),
+                offset.X * Mathf.Sin(roll) + offset.Y * Mathf.Cos(roll),
+                offset.Z);
+            occupant.GlobalPosition = center + moved;
+            occupant.Rotation = rest.Basis.GetEuler() + new Vector3(0f, 0f, roll);
+            return;
+        }
+
+        moved = new Vector3(
+            offset.X * Mathf.Cos(yaw) + offset.Z * Mathf.Sin(yaw),
+            offset.Y,
+            -offset.X * Mathf.Sin(yaw) + offset.Z * Mathf.Cos(yaw));
+        occupant.GlobalPosition = center + moved;
+        occupant.Rotation = rest.Basis.GetEuler() + new Vector3(0f, yaw, 0f);
     }
 
     private void BarrelRoll()
     {
         SnapshotLiftedPose();
+        if (_companion != null)
+        {
+            _companion.FollowEnabled = false;
+        }
+
         var tween = CreateTween();
         tween.TweenMethod(Callable.From<float>(ApplyBarrelRoll), 0f, 1f, 1.8f)
             .SetTrans(Tween.TransitionType.Sine)
@@ -569,11 +645,18 @@ public partial class Scene4Director : Node3D
             pair.Key.Position = center + rolled;
             pair.Key.Rotation = rest.Basis.GetEuler() + new Vector3(0f, 0f, angle);
         }
+
+        ApplyOccupantRoll(center, angle);
     }
 
     private void FinishFlourish()
     {
         RestoreLiftedPose();
+        if (_companion != null)
+        {
+            _companion.FollowEnabled = true;
+        }
+
         if (_player != null)
         {
             var landed = _player.GlobalPosition;
@@ -803,7 +886,7 @@ public partial class Scene4Director : Node3D
 
     private void RecoverIfOffRaisedDeck()
     {
-        if (!_deckRecoveryEnabled || _player == null || _lifted <= 0f || _phase == Phase.Waiting)
+        if (!_deckRecoveryEnabled || _player == null || _lifted <= 0f || _phase == Phase.Waiting || (_phase == Phase.Flourish && !_flourishReady))
         {
             return;
         }

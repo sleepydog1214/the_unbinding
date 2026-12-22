@@ -66,6 +66,8 @@ public partial class CompanionFollower : Node3D
         GD.Print("The Unbinding: companion slot is now Bramble.");
     }
 
+    public bool FollowEnabled { get; set; } = true;
+
     public void SnapToTarget()
     {
         if (_target == null)
@@ -81,7 +83,7 @@ public partial class CompanionFollower : Node3D
 
     public override void _PhysicsProcess(double delta)
     {
-        if (_target == null)
+        if (_target == null || !FollowEnabled)
         {
             return;
         }
