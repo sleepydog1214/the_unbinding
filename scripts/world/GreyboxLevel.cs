@@ -230,7 +230,9 @@ public partial class GreyboxLevel : Node3D
         // Hollow cabin so the compact bridge stays walkable in third person.
         AddBox("CabinWallLeft", new Vector3(-1.12f, 3.15f, -66.2f), new Vector3(0.12f, 1.25f, 2.7f), brass);
         AddBox("CabinWallRight", new Vector3(1.12f, 3.15f, -66.2f), new Vector3(0.12f, 1.25f, 2.7f), brass);
-        AddBox("CabinWallBow", new Vector3(0f, 3.15f, -64.92f), new Vector3(2.15f, 1.25f, 0.12f), brass);
+        // Leave a player-width doorway so the gangplank walk can reach the helm.
+        AddBox("CabinWallBowPort", new Vector3(-0.81f, 3.15f, -64.92f), new Vector3(0.53f, 1.25f, 0.12f), brass);
+        AddBox("CabinWallBowStarboard", new Vector3(0.81f, 3.15f, -64.92f), new Vector3(0.53f, 1.25f, 0.12f), brass);
         AddVisualBox("CabinFloorGlow", new Vector3(0f, 2.56f, -66.2f), new Vector3(1.9f, 0.02f, 2.4f), deck);
     }
 
