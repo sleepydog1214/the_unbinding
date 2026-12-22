@@ -8,6 +8,7 @@ How to open, run, and test this pre-alpha:
 
 - Open and run: [docs/chapter-01-run.md](docs/chapter-01-run.md)
 - Test checklist: [docs/chapter-01-pre-alpha-checklist.md](docs/chapter-01-pre-alpha-checklist.md)
+- Contribute, including builds, unit tests, and regression: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Prerequisites
 
@@ -165,6 +166,9 @@ project.godot                 Godot project
 export_presets.cfg            Windows Desktop export preset
 TheUnbinding.csproj           C# project (Godot.NET.Sdk 4.8.0, net10.0)
 TheUnbinding.sln              Solution for Rider
+tests/TheUnbinding.Tests/     xUnit tests for Chapter 1 C# rules
+tools/run-chapter1-regression.sh  Headless Chapter 1 regression runner
+.github/workflows/ci.yml      CI: build, unit tests, regression, Windows artifact
 ```
 
 ## What the greybox includes
@@ -190,3 +194,4 @@ Chapter 2 and the rest of the campaign are documented in `docs/` and are not imp
 - [Chapter 1 storyboard](docs/chapter-01-storyboard.md)
 - [Run Chapter 1 pre-alpha](docs/chapter-01-run.md)
 - [Chapter 1 pre-alpha test checklist](docs/chapter-01-pre-alpha-checklist.md)
+- [Contributing](CONTRIBUTING.md)

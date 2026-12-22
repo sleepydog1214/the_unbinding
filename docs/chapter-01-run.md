@@ -95,6 +95,15 @@ echo $?
 
 Normal play ignores all of these.
 
+To replay the supported Chapter 1 variations in one command:
+
+```bash
+dotnet build TheUnbinding.sln
+tools/run-chapter1-regression.sh
+```
+
+Set `GODOT_BIN` if the Godot 4.8 .NET executable is not named `godot` on your `PATH`. Unit tests for the extracted C# rules run with `dotnet test TheUnbinding.sln`. Contributor setup is in [CONTRIBUTING.md](../CONTRIBUTING.md).
+
 ## Play notes
 
 Controls, scene-by-scene play, and the test checklist:

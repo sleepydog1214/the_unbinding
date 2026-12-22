@@ -45,3 +45,7 @@ build/
 *.exe
 *.pck
 *.zip
+
+# Test and CI output
+TestResults/
+.ci-godot/

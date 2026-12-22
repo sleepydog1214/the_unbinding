@@ -1,0 +1,9 @@
+{
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "editor.formatOnSave": false,
+  "dotnet.defaultSolution": "TheUnbinding.sln",
+  "[csharp]": {
+    "editor.tabSize": 4
+  }
+}

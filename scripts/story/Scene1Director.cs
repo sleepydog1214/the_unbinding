@@ -1,4 +1,5 @@
 using Godot;
+using TheUnbinding.Core;
 using TheUnbinding.Player;
 using TheUnbinding.Ui;
 using TheUnbinding.World;
@@ -21,7 +22,6 @@ public partial class Scene1Director : Node3D
         Complete
     }
 
-    private const float ConfirmCooldownSeconds = 0.4f;
     private const float OpeningSettleSeconds = 4.2f;
 
     private Phase _phase = Phase.Opening;
@@ -38,12 +38,11 @@ public partial class Scene1Director : Node3D
     private string[] _lines = [];
     private int _lineIndex;
     private int _choiceHighlight;
-    private float _confirmCooldown;
-    private bool _awaitingConfirmRelease;
+    private readonly ConfirmGate _confirmGate = new();
     private bool _navHeld;
     private float _openingElapsed;
     private float _humTime;
-    private Scene1Choice? _choice;
+    private Chapter1StoryRules.Scene1Choice? _choice;
     private string? _journalNote;
     private bool _smokeSpawned;
     private bool _verify;
@@ -51,9 +50,9 @@ public partial class Scene1Director : Node3D
     private int _verifyChoice = 1;
     private bool _verifyWalking;
 
-    public bool ChoseCuriousExplorer => _choice == Scene1Choice.CuriousExplorer;
-    public bool ChoseDirectPragmatic => _choice == Scene1Choice.DirectPragmatic;
-    public bool ChoseDashingSwashbuckler => _choice == Scene1Choice.DashingSwashbuckler;
+    public bool ChoseCuriousExplorer => _choice == Chapter1StoryRules.Scene1Choice.CuriousExplorer;
+    public bool ChoseDirectPragmatic => _choice == Chapter1StoryRules.Scene1Choice.DirectPragmatic;
+    public bool ChoseDashingSwashbuckler => _choice == Chapter1StoryRules.Scene1Choice.DashingSwashbuckler;
 
     public override void _Ready()
     {
@@ -64,7 +63,7 @@ public partial class Scene1Director : Node3D
     public override void _Process(double delta)
     {
         var dt = (float)delta;
-        _confirmCooldown = Mathf.Max(0f, _confirmCooldown - dt);
+        _confirmGate.Tick(dt);
         PulseCompassKey(dt);
 
         if (_verify)
@@ -147,15 +146,8 @@ public partial class Scene1Director : Node3D
         _hud?.ShowOpeningBeat(
             "The compass key hums.",
             "Space  /  Click  /  A     Skip");
-        _verify = OS.GetEnvironment("UNBINDING_VERIFY_SCENE1") == "1"
-            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE2") == "1"
-            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") == "1"
-            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") == "1"
-            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") == "1";
-        if (int.TryParse(OS.GetEnvironment("UNBINDING_VERIFY_CHOICE"), out var verifyChoice))
-        {
-            _verifyChoice = Mathf.Clamp(verifyChoice, 0, 2);
-        }
+        _verify = VerifyOptions.IsEnabled(ReadEnv);
+        _verifyChoice = VerifyOptions.ParseScene1Choice(OS.GetEnvironment("UNBINDING_VERIFY_CHOICE"));
 
         if (_verify)
         {
@@ -322,27 +314,9 @@ public partial class Scene1Director : Node3D
 
     private string ResultSpeaker()
     {
-        if (_choice == Scene1Choice.CuriousExplorer && _lineIndex == 1)
-        {
-            return "Captain Vane";
-        }
-
-        if (_choice == Scene1Choice.DashingSwashbuckler && _lineIndex == 0)
-        {
-            return "Captain";
-        }
-
-        if (_choice == Scene1Choice.DashingSwashbuckler && _lineIndex == 1)
-        {
-            return "Captain Vane";
-        }
-
-        if (_choice == Scene1Choice.CuriousExplorer && _lineIndex == 0)
-        {
-            return "Captain";
-        }
-
-        return "Cloud-Port Alley";
+        return _choice == null
+            ? "Cloud-Port Alley"
+            : Chapter1StoryRules.Scene1ResultSpeaker(_choice.Value, _lineIndex);
     }
 
     private void HandleConfirm()
@@ -390,12 +364,8 @@ public partial class Scene1Director : Node3D
         _choiceHighlight = 0;
         _hud?.ShowDialogueChoices(
             "Captain",
-            "Pick an opening line. Every choice opens the alley gate.",
-            [
-                "Dashing Swashbuckler  —  Toss the key: “Come take it, Captain.”",
-                "Curious Explorer  —  “Wait—you called this a Wayfarer key? What does it open?”",
-                "Direct & Pragmatic  —  Kick the dye-cask and bolt."
-            ],
+            Chapter1StoryRules.Scene1ChoicePrompt,
+            Chapter1StoryRules.Scene1ChoiceLabels,
             _choiceHighlight);
         _player?.SetMouseCaptured(false);
         ArmConfirmGate();
@@ -409,51 +379,25 @@ public partial class Scene1Director : Node3D
             return;
         }
 
-        index = Mathf.Clamp(index, 0, 2);
-        _choice = (Scene1Choice)index;
+        _choice = Chapter1StoryRules.ClampScene1Choice(index);
         _phase = Phase.Result;
         _lineIndex = 0;
-        _lines = ResultLines(_choice.Value);
+        _lines = Chapter1StoryRules.Scene1ResultLines(_choice.Value);
         ApplyChoiceFlavour(_choice.Value);
         ShowCurrentLine();
         ArmConfirmGate();
         GD.Print($"The Unbinding: Scene 1 choice — {_choice}.");
     }
 
-    private static string[] ResultLines(Scene1Choice choice)
-    {
-        return choice switch
-        {
-            Scene1Choice.DashingSwashbuckler =>
-            [
-                "You toss the compass key, catch it, and grin. “Come take it, Captain.”",
-                "Vane laughs and orders a chase without drawing heavy weapons. The crew stumbles back.",
-                "The alley gate opens toward the catwalks."
-            ],
-            Scene1Choice.CuriousExplorer =>
-            [
-                "“Wait—you called this a Wayfarer key? What does it open?”",
-                "Vane slips and mentions the derelict ship in Berth Nine. The crew hesitates.",
-                "The alley gate opens toward the catwalks."
-            ],
-            _ =>
-            [
-                "You kick the dye-cask into the lantern light. Harmless golden smoke fills the alley.",
-                "Vane’s crew stumbles back, coughing. You have a clean head start.",
-                "The alley gate opens toward the catwalks."
-            ]
-        };
-    }
-
-    private void ApplyChoiceFlavour(Scene1Choice choice)
+    private void ApplyChoiceFlavour(Chapter1StoryRules.Scene1Choice choice)
     {
         switch (choice)
         {
-            case Scene1Choice.CuriousExplorer:
-                _journalNote = "Journal: The Wayfarer key opens the derelict ship in Berth Nine.";
+            case Chapter1StoryRules.Scene1Choice.CuriousExplorer:
+                _journalNote = Chapter1StoryRules.CuriousJournalNote;
                 _hud?.ShowJournalNote(_journalNote);
                 break;
-            case Scene1Choice.DirectPragmatic:
+            case Chapter1StoryRules.Scene1Choice.DirectPragmatic:
                 SpawnGoldenSmoke();
                 KickDyeCask();
                 break;
@@ -551,11 +495,7 @@ public partial class Scene1Director : Node3D
         var scene2 = GetTree().GetFirstNodeInGroup("scene2") as Scene2Director;
         scene2?.BeginFromAlley();
         GD.Print("The Unbinding: Scene 1 complete. The player can walk through the opened gate.");
-        if (_verify
-            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE2") != "1"
-            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE3") != "1"
-            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE4") != "1"
-            && OS.GetEnvironment("UNBINDING_VERIFY_SCENE5") != "1")
+        if (_verify && !VerifyOptions.ContinuesPast(ReadEnv, 1))
         {
             _verifyWalking = true;
             _verifyWait = 0.2f;
@@ -579,7 +519,7 @@ public partial class Scene1Director : Node3D
                 GD.Print(gateOpen
                     ? $"The Unbinding: verify walked onto the catwalk at z={_player.GlobalPosition.Z:0.00}."
                     : "The Unbinding: verify reached the catwalk, but the gate was still closed.");
-                GetTree().Quit(gateOpen ? 0 : 1);
+                GetTree().Quit(gateOpen ? VerifyOptions.SuccessExitCode : VerifyOptions.MissingBeatExitCode);
                 _verifyWalking = false;
             }
 
@@ -598,8 +538,7 @@ public partial class Scene1Director : Node3D
         }
 
         _verifyWait = 0.55f;
-        _awaitingConfirmRelease = false;
-        _confirmCooldown = 0f;
+        _confirmGate.ForceReady();
 
         if (_phase == Phase.Choice)
         {
@@ -614,13 +553,9 @@ public partial class Scene1Director : Node3D
     {
         var axis = Input.GetVector("move_left", "move_right", "move_forward", "move_back");
         var look = Input.GetVector("look_left", "look_right", "look_up", "look_down");
-        var vertical = axis.Y;
-        if (Mathf.Abs(look.Y) > Mathf.Abs(vertical))
-        {
-            vertical = look.Y;
-        }
+        var vertical = ChoiceNavigation.DominantVertical(axis.Y, look.Y);
 
-        if (Mathf.Abs(vertical) < 0.55f)
+        if (!ChoiceNavigation.AxisEngaged(vertical))
         {
             _navHeld = false;
             return;
@@ -632,32 +567,15 @@ public partial class Scene1Director : Node3D
         }
 
         _navHeld = true;
-        _choiceHighlight = vertical < 0f
-            ? (_choiceHighlight + 2) % 3
-            : (_choiceHighlight + 1) % 3;
+        _choiceHighlight = ChoiceNavigation.Step(_choiceHighlight, 3, vertical);
         _hud?.SetDialogueChoiceHighlight(_choiceHighlight);
     }
 
     private bool WantsConfirm()
     {
         var held = Input.IsActionPressed("confirm") || Input.IsActionPressed("interact");
-        if (_awaitingConfirmRelease)
-        {
-            if (!held)
-            {
-                _awaitingConfirmRelease = false;
-            }
-
-            return false;
-        }
-
-        if (_confirmCooldown > 0f)
-        {
-            return false;
-        }
-
         var confirmPressed = Input.IsActionJustPressed("confirm") || Input.IsActionJustPressed("interact");
-        if (!confirmPressed)
+        if (!_confirmGate.TryConsume(held, confirmPressed))
         {
             return false;
         }
@@ -700,8 +618,12 @@ public partial class Scene1Director : Node3D
 
     private void ArmConfirmGate()
     {
-        _confirmCooldown = ConfirmCooldownSeconds;
-        _awaitingConfirmRelease = true;
+        _confirmGate.Arm();
+    }
+
+    private static string? ReadEnv(string name)
+    {
+        return OS.GetEnvironment(name);
     }
 
     private void PulseCompassKey(float dt)
@@ -732,12 +654,5 @@ public partial class Scene1Director : Node3D
         }
 
         node.LookAt(node.GlobalPosition + look, Vector3.Up);
-    }
-
-    private enum Scene1Choice
-    {
-        DashingSwashbuckler = 0,
-        CuriousExplorer = 1,
-        DirectPragmatic = 2
     }
 }

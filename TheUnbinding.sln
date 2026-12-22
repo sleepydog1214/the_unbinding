@@ -5,6 +5,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TheUnbinding", "TheUnbinding.csproj", "{504831DE-A2EB-453B-AA26-04808D2BA7C6}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TheUnbinding.Tests", "tests\TheUnbinding.Tests\TheUnbinding.Tests.csproj", "{8F3C2A91-6B47-4D1E-9C58-2A7E4B91D0F3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -18,6 +20,12 @@ Global
 		{504831DE-A2EB-453B-AA26-04808D2BA7C6}.ExportDebug|Any CPU.Build.0 = ExportDebug|Any CPU
 		{504831DE-A2EB-453B-AA26-04808D2BA7C6}.ExportRelease|Any CPU.ActiveCfg = ExportRelease|Any CPU
 		{504831DE-A2EB-453B-AA26-04808D2BA7C6}.ExportRelease|Any CPU.Build.0 = ExportRelease|Any CPU
+		{8F3C2A91-6B47-4D1E-9C58-2A7E4B91D0F3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8F3C2A91-6B47-4D1E-9C58-2A7E4B91D0F3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8F3C2A91-6B47-4D1E-9C58-2A7E4B91D0F3}.ExportDebug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8F3C2A91-6B47-4D1E-9C58-2A7E4B91D0F3}.ExportDebug|Any CPU.Build.0 = Debug|Any CPU
+		{8F3C2A91-6B47-4D1E-9C58-2A7E4B91D0F3}.ExportRelease|Any CPU.ActiveCfg = Release|Any CPU
+		{8F3C2A91-6B47-4D1E-9C58-2A7E4B91D0F3}.ExportRelease|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

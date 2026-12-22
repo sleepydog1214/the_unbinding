@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using TheUnbinding.Core;
 
 namespace TheUnbinding.World;
 
@@ -13,7 +14,7 @@ public partial class StoryInteractable : GreyboxInteractable
 
     public event Action<StoryInteractable>? Activated;
 
-    public override bool CanUse => StoryEnabled && !Spent;
+    public override bool CanUse => InteractableRules.StoryCanUse(StoryEnabled, Spent);
 
     public override string Interact()
     {
