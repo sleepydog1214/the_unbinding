@@ -31,7 +31,31 @@ public partial class PlayerController : CharacterBody3D
     private float Gravity => (float)ProjectSettings.GetSetting("physics/3d/default_gravity");
 
     public bool IsSprinting => _sprinting;
+    public bool StoryLocked { get; private set; }
     public GreyboxInteractable? NearbyInteractable => _nearbyInteractable;
+
+    public void SetStoryLocked(bool locked)
+    {
+        StoryLocked = locked;
+        if (!locked)
+        {
+            return;
+        }
+
+        Velocity = Vector3.Zero;
+        _sprinting = false;
+        _nearbyInteractable = null;
+        ResolveHud();
+        _hud?.SetSprinting(false);
+        _hud?.HideInteractPrompt();
+    }
+
+    public void SetMouseCaptured(bool captured)
+    {
+        Input.MouseMode = captured
+            ? Input.MouseModeEnum.Captured
+            : Input.MouseModeEnum.Visible;
+    }
 
     public override void _Ready()
     {
@@ -45,6 +69,11 @@ public partial class PlayerController : CharacterBody3D
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (StoryLocked)
+        {
+            return;
+        }
+
         if (@event is InputEventMouseMotion motion && Input.MouseMode == Input.MouseModeEnum.Captured)
         {
             ApplyLook(-motion.Relative.X * MouseSensitivity, -motion.Relative.Y * MouseSensitivity);
@@ -71,9 +100,6 @@ public partial class PlayerController : CharacterBody3D
     {
         var dt = (float)delta;
         ResolveHud();
-        ApplyGamepadLook(dt);
-        UpdateSprintToggle();
-        UpdateInteraction();
 
         var velocity = Velocity;
 
@@ -81,7 +107,26 @@ public partial class PlayerController : CharacterBody3D
         {
             velocity.Y -= Gravity * dt;
         }
-        else if (Input.IsActionJustPressed("jump"))
+
+        if (StoryLocked)
+        {
+            velocity.X = 0f;
+            velocity.Z = 0f;
+            Velocity = velocity;
+            MoveAndSlide();
+            if (GlobalPosition.Y < FallRecoveryY)
+            {
+                RecoverFromFall();
+            }
+
+            return;
+        }
+
+        ApplyGamepadLook(dt);
+        UpdateSprintToggle();
+        UpdateInteraction();
+
+        if (IsOnFloor() && Input.IsActionJustPressed("jump"))
         {
             velocity.Y = JumpVelocity;
         }

@@ -49,4 +49,4 @@ The Chapter 1 greybox includes a **companion slot** that follows the player so B
 
 ## Current milestone
 
-This greybox opens Vespera Sky-Port with comfortable controls: walk the alley, toggle sprint, look with mouse or the right stick, and use a practice plaque with an on-screen interact prompt. Chapter 1’s ambush, dialogue wheel, mooring puzzle, Bramble’s awakening, and the planar gate are scripted in the docs and still to be built.
+This greybox opens Vespera Sky-Port with comfortable controls and now plays Chapter 1 Scene 1: a skippable camera settle at the relic stall, Captain Vane’s ambush, and the first three-voice dialogue wheel. Every choice opens the alley gate toward the catwalks. The mooring puzzle, Bramble’s awakening, and the planar gate are scripted in the docs and still to be built.

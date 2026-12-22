@@ -4,7 +4,7 @@ namespace TheUnbinding.World;
 
 /// <summary>
 /// Harmless greybox interactable used to test the prompt and interact action.
-/// Does not start Chapter 1 story beats.
+/// The practice plaque does not start Chapter 1 story beats. Scene 1 runs on its own.
 /// </summary>
 public partial class GreyboxInteractable : Node3D
 {

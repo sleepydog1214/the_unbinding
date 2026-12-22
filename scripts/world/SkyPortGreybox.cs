@@ -20,7 +20,7 @@ public partial class SkyPortGreybox : Node3D
         string[] actions =
         [
             "move_forward", "move_back", "move_left", "move_right",
-            "jump", "sprint", "interact",
+            "jump", "sprint", "interact", "confirm",
             "look_left", "look_right", "look_up", "look_down"
         ];
 
