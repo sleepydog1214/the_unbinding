@@ -45,6 +45,7 @@ public partial class Scene2Director : Node3D
     private string _verifyRoute = "trolley";
     private bool _craneHintShown;
     private float _bridgeSettle;
+    private float _verifySafeWait;
     private float _rideElapsed;
     private Vector3 _rideFrom;
     private Vector3 _rideTo;
@@ -61,6 +62,16 @@ public partial class Scene2Director : Node3D
         var dt = (float)delta;
         if (_phase == Phase.Waiting)
         {
+            return;
+        }
+
+        if (_phase == Phase.Complete)
+        {
+            if (_verify)
+            {
+                UpdateVerifySafeArrival(dt);
+            }
+
             return;
         }
 
@@ -200,7 +211,7 @@ public partial class Scene2Director : Node3D
 
     private void UpdateChase(float dt)
     {
-        if (_player == null)
+        if (_player == null || _phase == Phase.Complete)
         {
             return;
         }
@@ -241,7 +252,7 @@ public partial class Scene2Director : Node3D
 
     private void TryEnableSetPieces()
     {
-        if (_player == null)
+        if (_player == null || _phase == Phase.Complete)
         {
             return;
         }
@@ -544,8 +555,38 @@ public partial class Scene2Director : Node3D
         GD.Print("The Unbinding: Scene 2 complete. The captain reached Berth Nine.");
         if (_verify)
         {
-            GetTree().Quit(0);
+            _verifySafeWait = 2.5f;
         }
+    }
+
+    private void UpdateVerifySafeArrival(float dt)
+    {
+        _verifySafeWait -= dt;
+        if (_verifySafeWait > 0f)
+        {
+            return;
+        }
+
+        var safe = _player != null && _player.GlobalPosition.Z <= -60.5f;
+        foreach (var figure in _chase)
+        {
+            if (figure == null || !GodotObject.IsInstanceValid(figure))
+            {
+                continue;
+            }
+
+            GD.Print($"The Unbinding: verify chase {figure.Name} at z={figure.GlobalPosition.Z:0.00}.");
+            if (figure.GlobalPosition.Z <= -52f)
+            {
+                safe = false;
+            }
+        }
+
+        GD.Print(safe
+            ? "The Unbinding: verify Berth Nine stayed safe after arrival."
+            : "The Unbinding: verify chase crossed onto Berth Nine after arrival.");
+        GetTree().Quit(safe ? 0 : 1);
+        _verify = false;
     }
 
     private void UpdateVerify()
