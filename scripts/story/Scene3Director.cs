@@ -158,6 +158,12 @@ public partial class Scene3Director : Node3D
             {
                 _deckLights[i]!.LightEnergy = 0f;
             }
+
+            if (_deckLanterns[i]?.MaterialOverride is StandardMaterial3D deckMaterial)
+            {
+                deckMaterial.EmissionEnabled = true;
+                deckMaterial.EmissionEnergyMultiplier = 0f;
+            }
         }
 
         foreach (var mooring in _locks)

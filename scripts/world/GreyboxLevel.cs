@@ -309,11 +309,17 @@ public partial class GreyboxLevel : Node3D
 
     private void AddDeckLantern(string name, Vector3 position, Material material)
     {
+        var dormant = material is StandardMaterial3D source
+            ? (StandardMaterial3D)source.Duplicate()
+            : MakeMaterial(new Color(1f, 0.82f, 0.42f), 0.1f);
+        dormant.EmissionEnabled = true;
+        dormant.Emission = new Color(1f, 0.72f, 0.28f);
+        dormant.EmissionEnergyMultiplier = 0f;
         AddChild(new MeshInstance3D
         {
             Name = name,
             Mesh = new CylinderMesh { TopRadius = 0.12f, BottomRadius = 0.14f, Height = 0.38f },
-            MaterialOverride = material,
+            MaterialOverride = dormant,
             Position = position
         });
         AddChild(new OmniLight3D
