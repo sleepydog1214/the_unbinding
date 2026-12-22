@@ -44,7 +44,9 @@ public partial class GreyboxInteractable : Node3D
         }
     }
 
-    public string Interact()
+    public virtual bool CanUse => true;
+
+    public virtual string Interact()
     {
         if (_material != null)
         {

@@ -2,7 +2,7 @@
 
 A fantasy and space adventure in third-person 3D. You travel the severed realms aboard the last Wayfarer ship, **The Lantern**, with companions at your side.
 
-This repository is a **Godot 4 C# starter** for a small, playable Chapter 1 greybox. Scene 1 of The Sky-Port Escape is playable on that greybox. It is a foundation, not the finished game.
+This repository is a **Godot 4 C# starter** for a small, playable Chapter 1 greybox. Scenes 1 and 2 of The Sky-Port Escape are playable on that greybox. It is a foundation, not the finished game.
 
 ## Prerequisites
 
@@ -66,18 +66,29 @@ Stick deadzones are generous so small drift does not move the captain. Interacti
 
 During Scene 1, **confirm** advances the opening skip and dialogue. Confirm is a single press: **Space**, **Enter**, **E**, mouse click, or gamepad **A** / **X**. There is no rapid input. On the dialogue wheel, click a line, or highlight with move / look and confirm. Number keys **1**, **2**, and **3** also pick a voice.
 
-A grey **practice plaque** stands just to the right of the alley spawn. After Scene 1, walk up to it, wait for the prompt, then press **E** or **X**. It only shows a short message; it does not start story beats.
+A grey **practice plaque** stands just to the right of the alley spawn. Walk up to it, wait for the prompt, then press **E** or **X**. It only shows a short message; it does not start story beats.
 
-If you walk off the greybox, the captain respawns in the alley. Story mode stays forgiving.
+If you walk off the greybox, the captain recovers to the last safe footing. Story mode stays forgiving. There are no fall deaths.
 
 ## Play Scene 1
 
 1. Press Play. The camera settles behind the captain at the relic stall while the compass key hums. Press confirm to skip, or wait for the short settle.
 2. Captain Vane and three Syndicate placeholders corner the captain. Confirm through the lines.
 3. Pick any of the three voices. Every choice opens the alley gate. Curious Explorer adds a journal note about Berth Nine. Direct & Pragmatic kicks the dye-cask and fills the alley with harmless golden smoke.
-4. Walk through the opened gate onto the existing catwalk. Scene 2 set pieces are not built yet.
+4. Walk through the opened gate onto the swaying catwalks. Scene 2 begins.
 
 Toggle sprint, gamepad look, interact, companion follow, and fall recovery stay available after the gate opens.
+
+## Play Scene 2
+
+1. After the alley gate opens, run the timber catwalks. The Syndicate chases without catching the captain. Low crates and the small gap auto-vault when you move into them. Guardrails keep the crossing forgiving.
+2. A cargo crane blocks the bridge. Walk up to the brass pulley and press **E** or **X** once. The sail-boom swings and knocks two scouts harmlessly into wool bales.
+3. At the fork, either route reaches Berth Nine:
+   - **Zip-trolley:** walk to the brass trolley on the left and interact once. The camera swoops across the harbor gap and lands beside the gangplank.
+   - **Drawbridge:** walk to the counterweight on the right and interact once. The drawbridge lowers. Cross at an easy pace. After you reach the far pier, the bridge rises and Vane is stranded. Berth Nine can be explored unhurried.
+4. Landing at Berth Nine finishes Scene 2. The three-lock puzzle and boarding are not built yet.
+
+Neither route locks progress. You can look at both sides of the fork before choosing.
 
 ## Folder layout
 
@@ -89,8 +100,8 @@ scenes/companions/            Companion placeholder that follows the player
 scenes/ui/                    Greybox HUD
 scripts/player/               Movement, camera look, sprint toggle, and interaction
 scripts/companions/           Follow behaviour for later crew
-scripts/world/                Greybox geometry, alley gate, practice interactable, and scene root
-scripts/story/                Scene 1 opening, ambush, and dialogue wheel
+scripts/world/                Greybox geometry, alley gate, practice interactable, Scene 2 set pieces, and scene root
+scripts/story/                Scene 1 opening, ambush, dialogue wheel, and Scene 2 chase
 scripts/ui/                   HUD, on-screen prompts, and dialogue
 scripts/core/                 Shared helpers and input defaults
 project.godot                 Godot project
@@ -100,14 +111,15 @@ TheUnbinding.sln              Solution for Rider
 
 ## What the greybox includes
 
-- Placeholder Cloud-Port Alley, a railed catwalk, and a Berth Nine pad with a blockout of **The Lantern**
+- Placeholder Cloud-Port Alley, swaying railed catwalks, a crane deck, a forked harbor crossing, and a Berth Nine pad with a blockout of **The Lantern**
 - Scene 1: skippable opening settle, Captain Vane ambush, three-voice dialogue wheel, and an alley gate that opens after every choice
+- Scene 2: forgiving chase, auto-vault crates and a small gap, sail-boom pulley, zip-trolley or drawbridge, both routes landing at Berth Nine
 - Third-person captain with walk, toggle sprint, jump, mouse look, and gamepad look
 - A companion slot that trails the player (ready to become Bramble)
 - A practice plaque with a generous interact range and an on-screen prompt
 - Labels for Chapter 1 scenes 1–3 so later set dressing has a clear map
 
-Catwalk chase set pieces, the Berth Nine puzzle, Bramble, ship flight, and the rest of the campaign are documented in `docs/` and are not implemented yet.
+The Berth Nine puzzle, Bramble, ship flight, and the rest of the campaign are documented in `docs/` and are not implemented yet.
 
 ## Design docs
 

@@ -143,7 +143,8 @@ public partial class Scene1Director : Node3D
         _hud?.ShowOpeningBeat(
             "The compass key hums.",
             "Space  /  Click  /  A     Skip");
-        _verify = OS.GetEnvironment("UNBINDING_VERIFY_SCENE1") == "1";
+        _verify = OS.GetEnvironment("UNBINDING_VERIFY_SCENE1") == "1"
+            || OS.GetEnvironment("UNBINDING_VERIFY_SCENE2") == "1";
         if (int.TryParse(OS.GetEnvironment("UNBINDING_VERIFY_CHOICE"), out var verifyChoice))
         {
             _verifyChoice = Mathf.Clamp(verifyChoice, 0, 2);
@@ -540,8 +541,10 @@ public partial class Scene1Director : Node3D
         _hud?.ShowFeedback("The alley gate is open. Walk through to the catwalks.");
         _player?.SetStoryLocked(false);
         _player?.SetMouseCaptured(true);
+        var scene2 = GetTree().GetFirstNodeInGroup("scene2") as Scene2Director;
+        scene2?.BeginFromAlley();
         GD.Print("The Unbinding: Scene 1 complete. The player can walk through the opened gate.");
-        if (_verify)
+        if (_verify && OS.GetEnvironment("UNBINDING_VERIFY_SCENE2") != "1")
         {
             _verifyWalking = true;
             _verifyWait = 0.2f;
@@ -558,7 +561,7 @@ public partial class Scene1Director : Node3D
             }
 
             Input.ActionPress("move_forward");
-            if (_player.GlobalPosition.Z <= -16.5f)
+            if (_player.GlobalPosition.Z <= -15.0f)
             {
                 Input.ActionRelease("move_forward");
                 var gateOpen = _gate?.IsOpen == true;

@@ -159,13 +159,20 @@ Both routes lead to Scene 3.
 
 ## Greybox mapping
 
-The starter scene `scenes/chapter_01/sky_port_greybox.tscn` now plays Scene 1 on the existing greybox, then leaves the railed catwalk and Berth Nine pad in place for later scenes.
+The starter scene `scenes/chapter_01/sky_port_greybox.tscn` now plays Scene 1 and Scene 2 on the greybox, then leaves the Berth Nine pad in place for later scenes.
 
 **Scene 1 in the current build**
 
 1. The camera settles behind the captain at the relic stall while the compass key hums. Skip with one confirm: Space, click, Enter, E, or gamepad A / X.
 2. Captain Vane and three Gilded Syndicate placeholders corner the captain. Advance each line with the same single confirm. No rapid input.
 3. The dialogue wheel offers the three script voices. Click a line, or highlight with move / look and confirm. Every choice opens the alley gate toward the catwalks. Curious Explorer adds a short journal note about Berth Nine. Direct & Pragmatic kicks the dye-cask and fills the alley with harmless golden smoke.
-4. After the gate opens, walk through onto the existing catwalk. Scene 2 set pieces are not built yet.
+4. After the gate opens, walk through onto the swaying catwalks. Scene 2 begins.
 
-A practice plaque near the alley spawn still tests the interact prompt and does not start story beats. Chase set pieces, locks, Bramble, and the gate run remain future work.
+**Scene 2 in the current build**
+
+1. The Syndicate chases across the timber catwalks. The chase never catches the captain and never fails the scene. Guardrails keep the path forgiving. Low crates and the small gap auto-vault when the captain moves into them. No precise timing.
+2. A cargo crane blocks the bridge. One interact on the brass counterweight pulley swings the sail-boom and knocks two scouts harmlessly into wool bales.
+3. The fork offers both routes to Berth Nine. The zip-trolley is one interact, a camera swoop, and a landing beside the gangplank. The drawbridge is one interact to release the counterweight; after the captain reaches the far pier, the bridge rises and Vane is stranded. Berth Nine can be explored unhurried.
+4. Landing at Berth Nine ends Scene 2. The three-lock puzzle and boarding are not built yet. Neither route locks progress.
+
+A practice plaque near the alley spawn still tests the interact prompt and does not start story beats. Locks, Bramble, and the gate run remain future work.

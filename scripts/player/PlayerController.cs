@@ -24,15 +24,28 @@ public partial class PlayerController : CharacterBody3D
     [Export] public Vector3 RespawnPosition { get; set; } = new(0f, 1.1f, 8f);
 
     private Node3D _cameraPivot = null!;
+    private Camera3D? _camera;
     private HudController? _hud;
     private GreyboxInteractable? _nearbyInteractable;
     private float _pitch;
     private bool _sprinting;
+    private Vector3 _lastSafePosition;
+    private bool _vaulting;
+    private float _vaultElapsed;
+    private Vector3 _vaultFrom;
+    private Vector3 _vaultTo;
+    private bool _catwalkCamera;
+    private float _swayTime;
+    private Vector3 _cameraRestPosition = new(0.35f, 0.7f, 4.8f);
+    private float _cameraRestFov = 70f;
     private float Gravity => (float)ProjectSettings.GetSetting("physics/3d/default_gravity");
+    private const float VaultSeconds = 0.42f;
 
     public bool IsSprinting => _sprinting;
     public bool StoryLocked { get; private set; }
+    public bool IsVaulting => _vaulting;
     public GreyboxInteractable? NearbyInteractable => _nearbyInteractable;
+    public Vector3 LastSafePosition => _lastSafePosition;
 
     public void SetStoryLocked(bool locked)
     {
@@ -61,8 +74,16 @@ public partial class PlayerController : CharacterBody3D
     {
         InputActions.EnsureDefaults();
         _cameraPivot = GetNode<Node3D>(CameraPivotPath);
+        _camera = _cameraPivot.GetNodeOrNull<Camera3D>("Camera3D");
+        if (_camera != null)
+        {
+            _cameraRestPosition = _camera.Position;
+            _cameraRestFov = _camera.Fov;
+        }
+
         Input.MouseMode = Input.MouseModeEnum.Captured;
         AddToGroup("player");
+        _lastSafePosition = RespawnPosition;
         ResolveHud();
         _hud?.SetSprinting(_sprinting);
     }
@@ -103,17 +124,10 @@ public partial class PlayerController : CharacterBody3D
 
         var velocity = Velocity;
 
-        if (!IsOnFloor())
-        {
-            velocity.Y -= Gravity * dt;
-        }
-
         if (StoryLocked)
         {
-            velocity.X = 0f;
-            velocity.Z = 0f;
-            Velocity = velocity;
-            MoveAndSlide();
+            Velocity = Vector3.Zero;
+            RememberSafeGround();
             if (GlobalPosition.Y < FallRecoveryY)
             {
                 RecoverFromFall();
@@ -122,9 +136,34 @@ public partial class PlayerController : CharacterBody3D
             return;
         }
 
+        if (!IsOnFloor())
+        {
+            velocity.Y -= Gravity * dt;
+        }
+
         ApplyGamepadLook(dt);
         UpdateSprintToggle();
         UpdateInteraction();
+        UpdateCatwalkCamera(dt);
+
+        if (_vaulting)
+        {
+            UpdateVault(dt);
+            RememberSafeGround();
+            if (GlobalPosition.Y < FallRecoveryY)
+            {
+                RecoverFromFall();
+            }
+
+            return;
+        }
+
+        TryBeginAutoVault();
+        if (_vaulting)
+        {
+            UpdateVault(dt);
+            return;
+        }
 
         if (IsOnFloor() && Input.IsActionJustPressed("jump"))
         {
@@ -148,11 +187,51 @@ public partial class PlayerController : CharacterBody3D
 
         Velocity = velocity;
         MoveAndSlide();
+        RememberSafeGround();
 
         if (GlobalPosition.Y < FallRecoveryY)
         {
             RecoverFromFall();
         }
+    }
+
+    public void SetCatwalkCamera(bool enabled)
+    {
+        _catwalkCamera = enabled;
+        if (_camera == null)
+        {
+            return;
+        }
+
+        if (enabled)
+        {
+            _camera.Fov = 76f;
+            _camera.Position = new Vector3(0.42f, 0.82f, 6.15f);
+        }
+        else
+        {
+            _camera.Fov = _cameraRestFov;
+            _camera.Position = _cameraRestPosition;
+            _cameraPivot.Rotation = new Vector3(_pitch, 0f, 0f);
+        }
+    }
+
+    public void RememberSafeGround()
+    {
+        if (!IsOnFloor() || GlobalPosition.Y < -1.2f)
+        {
+            return;
+        }
+
+        _lastSafePosition = GlobalPosition;
+    }
+
+    public void PlaceAt(Vector3 position)
+    {
+        _vaulting = false;
+        GlobalPosition = position;
+        Velocity = Vector3.Zero;
+        _lastSafePosition = position;
     }
 
     private void ResolveHud()
@@ -222,7 +301,7 @@ public partial class PlayerController : CharacterBody3D
 
         foreach (var node in GetTree().GetNodesInGroup("interactable"))
         {
-            if (node is not GreyboxInteractable interactable)
+            if (node is not GreyboxInteractable interactable || !interactable.CanUse)
             {
                 continue;
             }
@@ -243,8 +322,149 @@ public partial class PlayerController : CharacterBody3D
 
     private void RecoverFromFall()
     {
-        GlobalPosition = RespawnPosition;
+        _vaulting = false;
+        GlobalPosition = _lastSafePosition.Y > FallRecoveryY ? _lastSafePosition : RespawnPosition;
         Velocity = Vector3.Zero;
         GD.Print("The Unbinding: recovered from a fall. Story mode keeps the path forgiving.");
+    }
+
+    private void UpdateCatwalkCamera(float dt)
+    {
+        if (!_catwalkCamera || _camera == null)
+        {
+            return;
+        }
+
+        _swayTime += dt;
+        var sway = Mathf.Sin(_swayTime * 1.15f) * 0.035f;
+        _cameraPivot.Rotation = new Vector3(_pitch, 0f, sway);
+    }
+
+    private void TryBeginAutoVault()
+    {
+        if (!IsOnFloor())
+        {
+            return;
+        }
+
+        var input = Input.GetVector("move_left", "move_right", "move_forward", "move_back");
+        if (input.Length() < 0.28f)
+        {
+            return;
+        }
+
+        var forward = (GlobalTransform.Basis * new Vector3(input.X, 0f, input.Y)).Normalized();
+        if (TryVaultCrate(forward) || TryVaultGap(forward))
+        {
+            return;
+        }
+    }
+
+    private bool TryVaultCrate(Vector3 forward)
+    {
+        var space = GetWorld3D().DirectSpaceState;
+        var from = GlobalPosition + new Vector3(0f, 0.42f, 0f);
+        var to = from + forward * 1.55f;
+        var query = PhysicsRayQueryParameters3D.Create(from, to);
+        query.Exclude = [GetRid()];
+        var hit = space.IntersectRay(query);
+        if (hit.Count == 0)
+        {
+            return false;
+        }
+
+        var collider = hit["collider"].AsGodotObject() as Node3D;
+        if (collider == null || !collider.IsInGroup("vaultable"))
+        {
+            return false;
+        }
+
+        var land = collider.GlobalPosition + forward * 1.85f;
+        land.Y = GlobalPosition.Y;
+        if (!HasFloorNear(land))
+        {
+            land = collider.GlobalPosition + forward * 1.45f;
+            land.Y = GlobalPosition.Y;
+        }
+
+        BeginVault(land);
+        GD.Print("The Unbinding: auto-vaulted a low crate.");
+        return true;
+    }
+
+    private bool TryVaultGap(Vector3 forward)
+    {
+        var ahead = GlobalPosition + forward * 0.85f;
+        if (HasFloorNear(ahead))
+        {
+            return false;
+        }
+
+        for (var distance = 1.35f; distance <= 2.6f; distance += 0.25f)
+        {
+            var land = GlobalPosition + forward * distance;
+            land.Y = GlobalPosition.Y;
+            if (!HasFloorNear(land))
+            {
+                continue;
+            }
+
+            BeginVault(land);
+            GD.Print("The Unbinding: auto-vaulted a small catwalk gap.");
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool HasFloorNear(Vector3 point)
+    {
+        var space = GetWorld3D().DirectSpaceState;
+        var from = point + new Vector3(0f, 1.1f, 0f);
+        var to = point + new Vector3(0f, -1.4f, 0f);
+        var query = PhysicsRayQueryParameters3D.Create(from, to);
+        query.Exclude = [GetRid()];
+        var hit = space.IntersectRay(query);
+        if (hit.Count == 0)
+        {
+            return false;
+        }
+
+        var collider = hit["collider"].AsGodotObject() as Node;
+        return collider == null || !collider.IsInGroup("vaultable");
+    }
+
+    private void BeginVault(Vector3 land)
+    {
+        _vaulting = true;
+        _vaultElapsed = 0f;
+        _vaultFrom = GlobalPosition;
+        _vaultTo = land;
+        Velocity = Vector3.Zero;
+        CollisionLayer = 0;
+        CollisionMask = 0;
+    }
+
+    private void UpdateVault(float dt)
+    {
+        _vaultElapsed += dt;
+        var t = Mathf.Clamp(_vaultElapsed / VaultSeconds, 0f, 1f);
+        var eased = t * t * (3f - 2f * t);
+        var position = _vaultFrom.Lerp(_vaultTo, eased);
+        position.Y += Mathf.Sin(t * Mathf.Pi) * 1.15f;
+        GlobalPosition = position;
+        Velocity = Vector3.Zero;
+
+        if (t < 1f)
+        {
+            return;
+        }
+
+        _vaulting = false;
+        CollisionLayer = 1;
+        CollisionMask = 1;
+        GlobalPosition = _vaultTo;
+        Velocity = Vector3.Zero;
+        _lastSafePosition = _vaultTo;
     }
 }
