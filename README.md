@@ -74,6 +74,8 @@ Sprint is a **toggle**: press once to sprint, press again to walk. You do not ne
 | Confirm (Scene 1 skip and dialogue) | Space, Enter, E, or click | A / Cross or X / Square |
 | Free or recapture cursor | Esc, then click | — |
 
+The third-person camera pulls in front of walls and props so they do not hide the captain. It eases back out when the view is clear. The captain, companions, and triggers do not pull the camera in.
+
 Stick deadzones are generous so small drift does not move the captain. Interaction uses a wide range and a single press. When something can be used, a prompt appears at the bottom of the screen.
 
 During Scene 1, **confirm** advances the opening skip and dialogue. Confirm is a single press: **Space**, **Enter**, **E**, mouse click, or gamepad **A** / **X**. There is no rapid input. On the dialogue wheel, click a line, or highlight with move / look and confirm. Number keys **1**, **2**, and **3** also pick a voice.
