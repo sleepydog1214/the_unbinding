@@ -52,6 +52,8 @@ Use the Godot 4.8 .NET executable name for your install (`godot`, `godot-mono`, 
 
 Keep Godot open on this project while you edit C# in Rider so the editor can reload assemblies.
 
+The shared Rider **Play The Unbinding** configuration builds the solution and launches the game. Choose **Run** to play or **Debug** to debug C# code; choose **Godot Editor** to open the editor. On a fresh checkout, import the project in Godot once and let the initial import finish first. Both configurations use the Godot executable path in `Properties/launchSettings.json`; update it there if Godot 4.8 .NET is installed elsewhere.
+
 First open generates `.godot/` locally. That folder is gitignored.
 
 ### Windows build
