@@ -440,7 +440,7 @@ public partial class PlayerController : CharacterBody3D
             {
                 Shape = probe,
                 Transform = new Transform3D(Basis.Identity, _camera.GlobalPosition),
-                CollisionMask = CollisionMask,
+CollisionMask = _vaulting ? _vaultSavedMask : CollisionMask,
                 Exclude = exclude,
                 CollideWithAreas = false,
                 CollideWithBodies = true,
