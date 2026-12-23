@@ -2,12 +2,12 @@
 
 A fantasy and space adventure in third-person 3D. You travel the severed realms aboard the last Wayfarer ship, **The Lantern**, with companions at your side.
 
-This repository is the **Chapter 1 pre-alpha** of The Unbinding: a Godot 4 C# greybox of **The Sky-Port Escape**. Scenes 1 through 5 play in order. Placeholder art is expected. Chapter 2 is not built.
+This repository is a Godot 4 C# greybox of The Unbinding. **Chapter 1: The Sky-Port Escape** plays Scenes 1 through 5. **Chapter 2: The Sunken Library** is a first playable milestone: arrive from the distress beacon, meet Orin, restore the archive lenses, and take Orin aboard beside Bramble. Placeholder art is expected. Chapter 3 is not built.
 
-How to open, run, and test this pre-alpha:
+How to open, run, and test:
 
-- Open and run: [docs/chapter-01-run.md](docs/chapter-01-run.md)
-- Test checklist: [docs/chapter-01-pre-alpha-checklist.md](docs/chapter-01-pre-alpha-checklist.md)
+- Chapter 1: [docs/chapter-01-run.md](docs/chapter-01-run.md) and [docs/chapter-01-pre-alpha-checklist.md](docs/chapter-01-pre-alpha-checklist.md)
+- Chapter 2: [docs/chapter-02-run.md](docs/chapter-02-run.md) and [docs/chapter-02-pre-alpha-checklist.md](docs/chapter-02-pre-alpha-checklist.md)
 - Contribute, including builds, unit tests, and regression: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Prerequisites
@@ -134,7 +134,7 @@ Either Scene 4 choice continues. Neither locks progress.
 4. After the jump, starlit mist settles. Confirm through Bramble’s line. The Chart Table and a distress beacon pointing to Chapter 2, The Sunken Library, appear on deck. Walk and look return.
 5. Optional flavour, never required:
    - Walk the deck and inspect the Chart Room. Curious Explorer gets a short chat with Bramble about the Unbinding.
-   - Read the distress beacon. Direct & Pragmatic locks it on the first interact. Any other voice can interact again to lock it. Chapter 2 is not built, so locking the beacon ends Chapter 1 with the heading set. Leaving it unlocked never blocks the ending.
+   - Read the distress beacon. Direct & Pragmatic locks it on the first interact. Any other voice can interact again to lock it. Locking the beacon sets course and starts Chapter 2, The Sunken Library. Leaving it unlocked never blocks the Chapter 1 ending.
 
 The ship keeps flying even if you do not steer. Fall recovery still returns the captain to the deck after the jump.
 
@@ -151,23 +151,25 @@ Use [docs/chapter-01-pre-alpha-checklist.md](docs/chapter-01-pre-alpha-checklist
 ## Folder layout
 
 ```
-docs/                         Game concept, 10-chapter arc, Chapter 1 script, storyboard, run notes, and test checklist
+docs/                         Game concept, 10-chapter arc, Chapter 1 and Chapter 2 scripts, run notes, and test checklists
 scenes/chapter_01/            Chapter 1 greybox (main scene)
+scenes/chapter_02/            Chapter 2 Sunken Library greybox
 scenes/player/                Third-person player
 scenes/companions/            Companion placeholder that follows the player
 scenes/ui/                    Greybox HUD
 scripts/player/               Movement, camera look, sprint toggle, and interaction
-scripts/companions/           Follow behaviour for later crew
-scripts/world/                Greybox geometry, alley gate, practice interactable, Scene 2 set pieces, mooring locks, helm, and scene root
-scripts/story/                Scene 1 opening, ambush, dialogue wheel, Scene 2 chase, Scene 3 berth puzzle, Scene 4 helm, and Scene 5 gate run
+scripts/companions/           Follow behaviour for Bramble, Orin, and later crew
+scripts/world/                Greybox geometry, alley gate, practice interactable, Scene 2 set pieces, mooring locks, helm, archive lenses, and scene roots
+scripts/story/                Chapter 1 scene directors and Chapter 2 arrival, Orin, puzzle, and join directors
 scripts/ui/                   HUD, on-screen prompts, and dialogue
-scripts/core/                 Shared helpers and input defaults
+scripts/core/                 Shared helpers, story rules, launch flags, and input defaults
 project.godot                 Godot project
 export_presets.cfg            Windows Desktop export preset
 TheUnbinding.csproj           C# project (Godot.NET.Sdk 4.8.0, net10.0)
 TheUnbinding.sln              Solution for Rider
-tests/TheUnbinding.Tests/     xUnit tests for Chapter 1 C# rules
+tests/TheUnbinding.Tests/     xUnit tests for Chapter 1 and Chapter 2 C# rules
 tools/run-chapter1-regression.sh  Headless Chapter 1 regression runner
+tools/run-chapter2-regression.sh  Headless Chapter 2 regression runner
 .github/workflows/ci.yml      CI: build, unit tests, regression, Windows artifact
 ```
 
@@ -184,7 +186,17 @@ tools/run-chapter1-regression.sh  Headless Chapter 1 regression runner
 - A practice plaque with a generous interact range and an on-screen prompt
 - Labels for Chapter 1 scenes 1–5 so later set dressing has a clear map
 
-Chapter 2 and the rest of the campaign are documented in `docs/` and are not implemented yet.
+## What the Chapter 2 greybox includes
+
+- Arrival dock with The Lantern and Bramble, then a flooded archive hall with railed walkways and water recovery
+- Optional lore plaques, a meeting with Orin, and a three-voice dialogue wheel
+- Three archive lenses matched to waystone rings, with optional escalating hints from Orin
+- Orin joining as a following companion beside Bramble
+- A waystone heading toward Chapter 3, the Twilight Bazaar. Chapter 3 is not built
+
+Launch Chapter 2 from the locked Scene 5 beacon, by opening `scenes/chapter_02/sunken_library_greybox.tscn`, or with `UNBINDING_CHAPTER2=1`.
+
+Chapter 3 and the rest of the campaign are documented in `docs/` and are not implemented yet.
 
 ## Design docs
 
@@ -194,4 +206,7 @@ Chapter 2 and the rest of the campaign are documented in `docs/` and are not imp
 - [Chapter 1 storyboard](docs/chapter-01-storyboard.md)
 - [Run Chapter 1 pre-alpha](docs/chapter-01-run.md)
 - [Chapter 1 pre-alpha test checklist](docs/chapter-01-pre-alpha-checklist.md)
+- [Chapter 2 gameplay script](docs/chapter-02-script.md)
+- [Run Chapter 2 greybox](docs/chapter-02-run.md)
+- [Chapter 2 pre-alpha test checklist](docs/chapter-02-pre-alpha-checklist.md)
 - [Contributing](CONTRIBUTING.md)

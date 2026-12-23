@@ -12,12 +12,13 @@ public partial class CompanionFollower : Node3D
     [Export] public float FollowSpeed { get; set; } = 6.5f;
     [Export] public float StopDistance { get; set; } = 0.35f;
     [Export] public string CompanionName { get; set; } = "Companion Slot";
+    [Export] public string FollowGroup { get; set; } = "companion";
 
     private Node3D? _target;
 
     public override void _Ready()
     {
-        AddToGroup("companion");
+        AddToGroup(string.IsNullOrWhiteSpace(FollowGroup) ? "companion" : FollowGroup);
         if (!TargetPath.IsEmpty)
         {
             _target = GetNodeOrNull<Node3D>(TargetPath);
@@ -66,7 +67,54 @@ public partial class CompanionFollower : Node3D
         GD.Print("The Unbinding: companion slot is now Bramble.");
     }
 
-    public bool FollowEnabled { get; set; } = true;
+    public void BecomeOrin()
+    {
+        CompanionName = "Orin";
+        FollowOffset = new Vector3(1.7f, 0f, 0.65f);
+        FollowSpeed = 6.2f;
+        var robe = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(0.18f, 0.22f, 0.34f),
+            Metallic = 0.08f,
+            Roughness = 0.62f
+        };
+        var ink = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(0.72f, 0.78f, 0.86f),
+            Metallic = 0.12f,
+            Roughness = 0.4f
+        };
+        var brass = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(0.78f, 0.6f, 0.26f),
+            Metallic = 0.72f,
+            Roughness = 0.28f
+        };
+
+        ReplaceMesh("BodyMesh", new CapsuleMesh { Radius = 0.28f, Height = 1.95f }, robe, new Vector3(0f, 0.98f, 0f));
+        ReplaceMesh("HeadMesh", new SphereMesh { Radius = 0.2f, Height = 0.4f }, ink, new Vector3(0f, 2.05f, 0f));
+        if (GetNodeOrNull<MeshInstance3D>("FolioMesh") == null)
+        {
+            AddChild(new MeshInstance3D
+            {
+                Name = "FolioMesh",
+                Mesh = new BoxMesh { Size = new Vector3(0.28f, 0.36f, 0.08f) },
+                MaterialOverride = brass,
+                Position = new Vector3(0.28f, 1.18f, -0.18f)
+            });
+        }
+
+        var label = GetNodeOrNull<Label3D>("NameLabel");
+        if (label != null)
+        {
+            label.Text = "Orin";
+            label.Position = new Vector3(0f, 2.42f, 0f);
+        }
+
+        GD.Print("The Unbinding: companion slot is now Orin.");
+    }
+
+    [Export] public bool FollowEnabled { get; set; } = true;
 
     public void SnapToTarget()
     {

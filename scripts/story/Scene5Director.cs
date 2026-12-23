@@ -848,7 +848,7 @@ public partial class Scene5Director : Node3D
         KeepCrewOnDeck();
         _companion?.SnapToTarget();
         _hud?.ShowFeedback(
-            "Walk the quiet deck. The Chart Room is optional. The distress beacon points to The Sunken Library. Chapter 2 stays ahead.",
+            "Walk the quiet deck. The Chart Room is optional. The distress beacon points to The Sunken Library. Lock it to set course.",
             8.5f);
         GD.Print("The Unbinding: deck control returns. Chart Table and Chapter 2 beacon are ready.");
         if (_verify)
@@ -896,9 +896,9 @@ public partial class Scene5Director : Node3D
         _beacon?.Rearm();
         _hud?.ShowJournalNote("Distress beacon: Chapter 2, The Sunken Library. The heading can wait.");
         _hud?.ShowFeedback(
-            "The faint beacon points to Chapter 2, The Sunken Library. Chapter 1 can rest here. Locking the heading is optional.",
+            "The faint beacon points to Chapter 2, The Sunken Library. Locking the heading is optional. Chapter 1 can rest here.",
             8f);
-        GD.Print("The Unbinding: distress beacon read. Chapter 2 is not built. Progress stays open.");
+        GD.Print("The Unbinding: distress beacon read. Locking it sets course for Chapter 2. Progress stays open.");
         if (_beacon != null)
         {
             _beacon.Prompt = "Lock in the distress beacon";
@@ -914,15 +914,34 @@ public partial class Scene5Director : Node3D
             _beacon.StoryEnabled = false;
         }
 
-        _hud?.ShowJournalNote("Beacon locked: Chapter 2, The Sunken Library. The next chapter is not underway yet.");
-        _hud?.ShowFeedback(
-            "The distress beacon is locked on The Sunken Library. Chapter 1 ends here. Chapter 2 is not built yet.",
-            9f);
-        GD.Print("The Unbinding: distress beacon locked. Chapter 1 ends with the heading set. Chapter 2 is out of scope.");
         if (_verify)
         {
+            _hud?.ShowJournalNote("Beacon locked: Chapter 2, The Sunken Library. The next chapter is not underway yet.");
+            _hud?.ShowFeedback(
+                "The distress beacon is locked on The Sunken Library. Chapter 1 ends here. Chapter 2 is not built yet.",
+                9f);
+            GD.Print("The Unbinding: distress beacon locked. Chapter 1 ends with the heading set. Chapter 2 is out of scope.");
             FinishVerify();
+            return;
         }
+
+        _hud?.ShowJournalNote("Beacon locked: Chapter 2, The Sunken Library. The Lantern sets course.");
+        _hud?.ShowFeedback(
+            "The distress beacon is locked on The Sunken Library. The Lantern sets course.",
+            6f);
+        GD.Print("The Unbinding: distress beacon locked. Chapter 1 ends with the heading set. Entering Chapter 2.");
+        GetTree().CreateTimer(1.6).Timeout += EnterChapter2;
+    }
+
+    private void EnterChapter2()
+    {
+        if (!Chapter1StoryRules.ShouldEnterChapter2AfterBeacon(_phase == Phase.BeaconLocked, _verify))
+        {
+            return;
+        }
+
+        GD.Print("The Unbinding: leaving the quiet deck for Chapter 2, The Sunken Library.");
+        GetTree().ChangeSceneToFile(ChapterLaunch.Chapter2ScenePath);
     }
 
     private void EnableChaseCamera(bool enabled)

@@ -138,7 +138,7 @@ Both routes lead to Scene 3.
 | Voice | Action | Result |
 | --- | --- | --- |
 | Curious Explorer | Walk The Lantern and inspect the Chart Room | Hub-ship downtime. Chat with Bramble about the Unbinding. |
-| Eager / Pragmatic | Lock in the distress beacon | Chapter 1 ends with the heading set. Chapter 2 stays unbuilt. |
+| Eager / Pragmatic | Lock in the distress beacon | Chapter 1 ends with the heading set. Normal play then enters Chapter 2. |
 
 ---
 
@@ -159,7 +159,7 @@ Both routes lead to Scene 3.
 
 ## Greybox mapping
 
-The starter scene `scenes/chapter_01/sky_port_greybox.tscn` now plays Scene 1 through Scene 5 on the greybox. Chapter 2, The Sunken Library, remains future work.
+The starter scene `scenes/chapter_01/sky_port_greybox.tscn` now plays Scene 1 through Scene 5 on the greybox. Locking the distress beacon starts Chapter 2, The Sunken Library.
 
 **Scene 1 in the current build**
 
@@ -197,7 +197,7 @@ The starter scene `scenes/chapter_01/sky_port_greybox.tscn` now plays Scene 1 th
 2. Fly through the lantern buoys while Vane’s skiff falls behind. Placeholder buoys, wind ribbons, and a cyan gate ring are enough.
 3. The Lantern slips through the planar gate in golden dust. The portal closes. The Syndicate is left behind.
 4. After the jump, starlit mist settles. Bramble speaks, the Chart Table appears, and a distress beacon points to Chapter 2, The Sunken Library. Deck control returns.
-5. Optional flavour never locks progress. Curious Explorer can walk the deck and inspect the Chart Room for a short chat about the Unbinding. Direct & Pragmatic locks the beacon on the first interact. Any other voice can read the beacon, then interact again to lock it. Because Chapter 2 is out of scope, locking the beacon ends Chapter 1 with the heading set. Leaving it unlocked never blocks the ending.
+5. Optional flavour never locks progress. Curious Explorer can walk the deck and inspect the Chart Room for a short chat about the Unbinding. Direct & Pragmatic locks the beacon on the first interact. Any other voice can read the beacon, then interact again to lock it. In normal play, locking the beacon starts Chapter 2. Scene 5 headless verify still ends Chapter 1 on the quiet deck. Leaving the beacon unlocked never blocks the Chapter 1 ending.
 
 A practice plaque near the alley spawn still tests the interact prompt and does not start story beats.
 

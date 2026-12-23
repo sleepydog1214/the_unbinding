@@ -1,6 +1,6 @@
 ---
 name: Playtest note or change
-about: Suggest a Chapter 1 fix, comfort tweak, or documentation change
+about: Suggest a Chapter 1 or Chapter 2 fix, comfort tweak, or documentation change
 title: ""
 labels: enhancement
 ---
@@ -11,4 +11,4 @@ labels: enhancement
 
 ## Scene or files involved
 
-Chapter 2 is out of scope for this pre-alpha.
+Chapter 3 is out of scope for this milestone.

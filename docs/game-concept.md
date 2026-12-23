@@ -49,10 +49,12 @@ The Chapter 1 greybox includes a **companion slot** that follows the player so B
 
 ## Current milestone
 
-This greybox is the Chapter 1 pre-alpha of **The Sky-Port Escape**. Scenes 1 through 5 play in order: the alley ambush and dialogue wheel, the swaying catwalk chase, the Berth Nine mooring puzzle, Bramble’s awakening and the boarder repel, then the closing-gate flight and Chapter 2 distress beacon. Placeholder art is expected. Chapter 2 is not built.
+This greybox includes the Chapter 1 pre-alpha of **The Sky-Port Escape** and a first playable Chapter 2 milestone of **The Sunken Library**. Chapter 1 Scenes 1 through 5 play in order, then the locked distress beacon can carry The Lantern to the library quay. Chapter 2 covers arrival, Orin’s three-voice greeting, the archive-lens puzzle, and Orin joining beside Bramble. Placeholder art is expected. Chapter 3 is not built.
 
 How to open the project, run it, and test it:
 
 - [README](../README.md)
 - [Run Chapter 1 pre-alpha](chapter-01-run.md)
 - [Chapter 1 pre-alpha test checklist](chapter-01-pre-alpha-checklist.md)
+- [Run Chapter 2 greybox](chapter-02-run.md)
+- [Chapter 2 pre-alpha test checklist](chapter-02-pre-alpha-checklist.md)

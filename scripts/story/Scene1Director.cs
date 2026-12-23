@@ -49,6 +49,7 @@ public partial class Scene1Director : Node3D
     private float _verifyWait;
     private int _verifyChoice = 1;
     private bool _verifyWalking;
+    private bool _launchingChapter2;
 
     public bool ChoseCuriousExplorer => _choice == Chapter1StoryRules.Scene1Choice.CuriousExplorer;
     public bool ChoseDirectPragmatic => _choice == Chapter1StoryRules.Scene1Choice.DirectPragmatic;
@@ -65,6 +66,11 @@ public partial class Scene1Director : Node3D
         var dt = (float)delta;
         _confirmGate.Tick(dt);
         PulseCompassKey(dt);
+
+        if (_launchingChapter2)
+        {
+            return;
+        }
 
         if (_verify)
         {
@@ -140,6 +146,16 @@ public partial class Scene1Director : Node3D
             _player.SetStoryLocked(true);
             _player.GlobalPosition = new Vector3(-1.15f, 0.1f, 8.15f);
             FaceToward(_player, new Vector3(-3.2f, 0.1f, 7.5f));
+        }
+
+        if (ChapterLaunch.ShouldLaunchChapter2FromMain(ReadEnv, OS.GetCmdlineArgs())
+            || ChapterLaunch.ShouldLaunchChapter2FromMain(ReadEnv, OS.GetCmdlineUserArgs()))
+        {
+            _launchingChapter2 = true;
+            _phase = Phase.Complete;
+            GD.Print("The Unbinding: launching Chapter 2, The Sunken Library.");
+            GetTree().ChangeSceneToFile(ChapterLaunch.Chapter2ScenePath);
+            return;
         }
 
         StartOpeningCamera();

@@ -1,0 +1,74 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/SunkenLibraryGreybox.cs" id="1_root"]
+[ext_resource type="Script" path="res://scripts/world/SunkenLibraryLevel.cs" id="2_level"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/companions/companion_placeholder.tscn" id="4_companion"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/story/Chapter2ArrivalDirector.cs" id="6_arrival"]
+[ext_resource type="Script" path="res://scripts/story/Chapter2OrinDirector.cs" id="7_orin"]
+[ext_resource type="Script" path="res://scripts/story/Chapter2PuzzleDirector.cs" id="8_puzzle"]
+[ext_resource type="Script" path="res://scripts/story/Chapter2JoinDirector.cs" id="9_join"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_library"]
+sky_top_color = Color(0.08, 0.14, 0.22, 1)
+sky_horizon_color = Color(0.28, 0.46, 0.52, 1)
+ground_bottom_color = Color(0.08, 0.12, 0.16, 1)
+ground_horizon_color = Color(0.18, 0.32, 0.36, 1)
+
+[sub_resource type="Sky" id="Sky_library"]
+sky_material = SubResource("SkyMaterial_library")
+
+[sub_resource type="Environment" id="Environment_library"]
+background_mode = 2
+sky = SubResource("Sky_library")
+ambient_light_source = 2
+ambient_light_color = Color(0.42, 0.56, 0.62, 1)
+ambient_light_energy = 0.48
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.22, 0.38, 0.44, 1)
+fog_density = 0.012
+glow_enabled = true
+
+[node name="SunkenLibraryGreybox" type="Node3D"]
+script = ExtResource("1_root")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_library")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.86, -0.35, 0.37, 0, 0.72, 0.69, -0.51, -0.59, 0.62, 0, 12, 0)
+light_color = Color(0.72, 0.84, 0.9, 1)
+light_energy = 0.85
+shadow_enabled = true
+
+[node name="SunkenLibraryLevel" type="Node3D" parent="."]
+script = ExtResource("2_level")
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 8.1)
+
+[node name="CompanionPlaceholder" parent="." instance=ExtResource("4_companion")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.12, 8.3)
+
+[node name="OrinPlaceholder" parent="." instance=ExtResource("4_companion")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.12, -33.2)
+visible = false
+CompanionName = "Orin"
+FollowGroup = "companion_orin"
+FollowEnabled = false
+
+[node name="Hud" parent="." instance=ExtResource("5_hud")]
+
+[node name="Chapter2ArrivalDirector" type="Node3D" parent="."]
+script = ExtResource("6_arrival")
+
+[node name="Chapter2OrinDirector" type="Node3D" parent="."]
+script = ExtResource("7_orin")
+
+[node name="Chapter2PuzzleDirector" type="Node3D" parent="."]
+script = ExtResource("8_puzzle")
+
+[node name="Chapter2JoinDirector" type="Node3D" parent="."]
+script = ExtResource("9_join")
