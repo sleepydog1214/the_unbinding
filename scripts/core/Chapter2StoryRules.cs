@@ -180,9 +180,21 @@ public static class Chapter2StoryRules
         return
         [
             "The waystone turns, slow as a tide. A new heading writes itself in gold: the Twilight Bazaar.",
-            "Orin: “Vesper keeps a stall there, if the stories are still true. Chapter 3 can wait until you are ready.”",
+            "Orin: “Vesper keeps a stall there, if the stories are still true. Lock the heading when you are ready to set course.”",
             "The Sunken Library milestone rests here. The Lantern, Bramble, and Orin are ready for the next realm."
         ];
+    }
+
+    public static bool HeadingLocksOnUse(bool alreadyRead)
+    {
+        return alreadyRead;
+    }
+
+    public static string HeadingPrompt(bool alreadyRead)
+    {
+        return alreadyRead
+            ? "Lock in the Twilight Bazaar heading"
+            : "Read the Twilight heading";
     }
 
     public static bool OptionalFlavourBlocksEnding => false;
@@ -191,5 +203,10 @@ public static class Chapter2StoryRules
 
     public static bool OrinJoinsAfterPuzzle => true;
 
-    public static bool Chapter3StartsFromWaystone => false;
+    public static bool Chapter3StartsFromWaystone => true;
+
+    public static bool ShouldEnterChapter3AfterHeading(bool headingLocked, bool chapter2Verify)
+    {
+        return ChapterLaunch.ShouldEnterChapter3AfterHeading(headingLocked, chapter2Verify);
+    }
 }

@@ -1,0 +1,79 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/TwilightBazaarGreybox.cs" id="1_root"]
+[ext_resource type="Script" path="res://scripts/world/TwilightBazaarLevel.cs" id="2_level"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/companions/companion_placeholder.tscn" id="4_companion"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/story/Chapter3ArrivalDirector.cs" id="6_arrival"]
+[ext_resource type="Script" path="res://scripts/story/Chapter3VesperDirector.cs" id="7_vesper"]
+[ext_resource type="Script" path="res://scripts/story/Chapter3EncounterDirector.cs" id="8_encounter"]
+[ext_resource type="Script" path="res://scripts/story/Chapter3JoinDirector.cs" id="9_join"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_bazaar"]
+sky_top_color = Color(0.12, 0.08, 0.22, 1)
+sky_horizon_color = Color(0.72, 0.38, 0.28, 1)
+ground_bottom_color = Color(0.1, 0.08, 0.12, 1)
+ground_horizon_color = Color(0.38, 0.22, 0.24, 1)
+
+[sub_resource type="Sky" id="Sky_bazaar"]
+sky_material = SubResource("SkyMaterial_bazaar")
+
+[sub_resource type="Environment" id="Environment_bazaar"]
+background_mode = 2
+sky = SubResource("Sky_bazaar")
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.42, 0.38, 1)
+ambient_light_energy = 0.46
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.42, 0.24, 0.28, 1)
+fog_density = 0.01
+glow_enabled = true
+
+[node name="TwilightBazaarGreybox" type="Node3D"]
+script = ExtResource("1_root")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_bazaar")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.86, -0.35, 0.37, 0, 0.72, 0.69, -0.51, -0.59, 0.62, 0, 12, 0)
+light_color = Color(0.95, 0.62, 0.42, 1)
+light_energy = 0.72
+shadow_enabled = true
+
+[node name="TwilightBazaarLevel" type="Node3D" parent="."]
+script = ExtResource("2_level")
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 8.1)
+
+[node name="CompanionPlaceholder" parent="." instance=ExtResource("4_companion")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.12, 8.3)
+
+[node name="OrinPlaceholder" parent="." instance=ExtResource("4_companion")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0.12, 8.4)
+CompanionName = "Orin"
+FollowGroup = "companion_orin"
+
+[node name="VesperPlaceholder" parent="." instance=ExtResource("4_companion")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.12, -33.2)
+visible = false
+CompanionName = "Vesper"
+FollowGroup = "companion_vesper"
+FollowEnabled = false
+
+[node name="Hud" parent="." instance=ExtResource("5_hud")]
+
+[node name="Chapter3ArrivalDirector" type="Node3D" parent="."]
+script = ExtResource("6_arrival")
+
+[node name="Chapter3VesperDirector" type="Node3D" parent="."]
+script = ExtResource("7_vesper")
+
+[node name="Chapter3EncounterDirector" type="Node3D" parent="."]
+script = ExtResource("8_encounter")
+
+[node name="Chapter3JoinDirector" type="Node3D" parent="."]
+script = ExtResource("9_join")

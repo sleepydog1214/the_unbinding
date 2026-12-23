@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="The Unbinding"
-config/description="Fantasy and space adventure. Third-person 3D greybox for Chapter 1: The Sky-Port Escape and Chapter 2: The Sunken Library."
+config/description="Fantasy and space adventure. Third-person 3D greybox for Chapter 1: The Sky-Port Escape, Chapter 2: The Sunken Library, and Chapter 3: The Twilight Bazaar."
 config/version="0.1.0"
 run/main_scene="res://scenes/chapter_01/sky_port_greybox.tscn"
 config/features=PackedStringArray("4.8", "C#", "Forward Plus")
