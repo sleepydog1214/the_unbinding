@@ -4,7 +4,7 @@ Use this list while playing **The Sunken Library** from the arrival dock through
 
 Play from Chapter 1’s locked beacon, or launch `scenes/chapter_02/sunken_library_greybox.tscn` directly. How to run it is in [chapter-02-run.md](chapter-02-run.md).
 
-Chapter 3 is not built. The waystone only points toward the Twilight Bazaar.
+Locking the Twilight heading starts Chapter 3. Leaving it unlocked still lets Chapter 2 rest. Chapter 2 headless verify still ends on the library waystone.
 
 ## Before you start
 
@@ -64,7 +64,7 @@ Chapter 3 is not built. The waystone only points toward the Twilight Bazaar.
 ## Scene 5 — Orin Joins
 
 - [ ] Orin joins and follows beside Bramble.
-- [ ] The waystone points toward Chapter 3, the Twilight Bazaar. Chapter 3 does not start.
+- [ ] The waystone points toward Chapter 3, the Twilight Bazaar. Reading the heading is optional. Locking it starts Chapter 3.
 
 ## After the run
 

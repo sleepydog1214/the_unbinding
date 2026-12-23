@@ -532,13 +532,9 @@ CollisionMask = _vaulting ? _vaultSavedMask : CollisionMask,
             return exclude;
         }
 
-        foreach (var node in tree.GetNodesInGroup("companion"))
-        {
-            if (node is Node companion)
-            {
-                CollectCollisionRids(companion, exclude);
-            }
-        }
+        CollectGroupedCollisionRids(tree, "companion", exclude);
+        CollectGroupedCollisionRids(tree, "companion_orin", exclude);
+        CollectGroupedCollisionRids(tree, "companion_vesper", exclude);
 
         foreach (var node in tree.GetNodesInGroup("camera_ignore"))
         {
@@ -549,6 +545,27 @@ CollisionMask = _vaulting ? _vaultSavedMask : CollisionMask,
         }
 
         return exclude;
+    }
+
+    private static void CollectGroupedCollisionRids(SceneTree tree, string group, Godot.Collections.Array<Rid> exclude)
+    {
+        foreach (var node in tree.GetNodesInGroup(group))
+        {
+            if (node is Node companion)
+            {
+                CollectCollisionRids(companion, exclude);
+            }
+        }
+    }
+
+    private bool IsCompanionNode(Node node)
+    {
+        return node.IsInGroup("companion")
+            || node.IsInGroup("companion_orin")
+            || node.IsInGroup("companion_vesper")
+            || HasGroupedAncestor(node, "companion")
+            || HasGroupedAncestor(node, "companion_orin")
+            || HasGroupedAncestor(node, "companion_vesper");
     }
 
     private static void CollectCollisionRids(Node node, Godot.Collections.Array<Rid> exclude)
@@ -594,7 +611,7 @@ CollisionMask = _vaulting ? _vaultSavedMask : CollisionMask,
         }
 
         var playerOwned = node == this || IsAncestorOf(node) || node.IsInGroup("player") || HasGroupedAncestor(node, "player");
-        var companion = node.IsInGroup("companion") || HasGroupedAncestor(node, "companion");
+        var companion = IsCompanionNode(node);
         var areaOrTrigger = node is Area3D || HasAreaAncestor(node);
         var cameraIgnore = node.IsInGroup("camera_ignore") || HasGroupedAncestor(node, "camera_ignore");
         return CameraOcclusionMath.ShouldOcclude(playerOwned, companion, areaOrTrigger, cameraIgnore);

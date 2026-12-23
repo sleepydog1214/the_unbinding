@@ -1,6 +1,6 @@
 # Contributing to The Unbinding
 
-This repository is the Chapter 1 pre-alpha plus a first playable Chapter 2 greybox. Chapter 3 is not in scope.
+This repository is the Chapter 1 pre-alpha plus first playable Chapter 2 and Chapter 3 greyboxes. Chapter 4 is not in scope.
 
 Changes reach `master` through pull requests. The repository owner reviews those pull requests before merge. Do not push directly to `master`.
 
@@ -87,7 +87,14 @@ dotnet build TheUnbinding.sln -c Debug
 tools/run-chapter2-regression.sh
 ```
 
-Single-scene verify runs are documented in [docs/chapter-01-run.md](docs/chapter-01-run.md) and [docs/chapter-02-run.md](docs/chapter-02-run.md).
+Run Chapter 3 regression the same way:
+
+```bash
+dotnet build TheUnbinding.sln -c Debug
+tools/run-chapter3-regression.sh
+```
+
+Single-scene verify runs are documented in [docs/chapter-01-run.md](docs/chapter-01-run.md), [docs/chapter-02-run.md](docs/chapter-02-run.md), and [docs/chapter-03-run.md](docs/chapter-03-run.md).
 
 ## Godot scene conventions
 
@@ -105,7 +112,7 @@ If two people must edit the same scene, split the work or land the first pull re
 ## Code conventions
 
 - Target Godot 4.8 and .NET 10. Do not retarget the SDK without a dedicated pull request.
-- Keep Chapter 1 and Chapter 2 story rules in `scripts/core/` when the rule can be tested without the Godot runtime.
+- Keep Chapter 1, Chapter 2, and Chapter 3 story rules in `scripts/core/` when the rule can be tested without the Godot runtime.
 - Add or update unit tests when you change those rules.
 - Run regression after changes to scene directors, verify flags, or greybox collision.
 - Do not commit secrets, export credentials, or personal IDE state.
@@ -118,6 +125,7 @@ Pull requests and pushes to `master` run `.github/workflows/ci.yml`:
 - unit tests
 - headless Chapter 1 regression
 - headless Chapter 2 regression
+- headless Chapter 3 regression
 - a Windows Desktop export uploaded as a workflow artifact
 
 CI does not publish or replace GitHub releases.

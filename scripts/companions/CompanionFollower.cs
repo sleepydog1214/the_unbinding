@@ -3,7 +3,7 @@ using Godot;
 namespace TheUnbinding.Companions;
 
 /// <summary>
-/// Placeholder companion that trails the player. Swap the mesh later for Bramble, Orin, or Vesper.
+/// Placeholder companion that trails the player. Swap the mesh later for Bramble, Orin, Vesper, or later crew.
 /// </summary>
 public partial class CompanionFollower : Node3D
 {
@@ -112,6 +112,54 @@ public partial class CompanionFollower : Node3D
         }
 
         GD.Print("The Unbinding: companion slot is now Orin.");
+    }
+
+    public void BecomeVesper()
+    {
+        CompanionName = "Vesper";
+        FollowOffset = new Vector3(0.12f, 0f, 1.95f);
+        FollowSpeed = 6.6f;
+        var coat = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(0.52f, 0.16f, 0.2f),
+            Metallic = 0.12f,
+            Roughness = 0.48f
+        };
+        var dusk = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(0.86f, 0.74f, 0.62f),
+            Metallic = 0.08f,
+            Roughness = 0.42f
+        };
+        var steel = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(0.72f, 0.76f, 0.8f),
+            Metallic = 0.78f,
+            Roughness = 0.22f
+        };
+
+        ReplaceMesh("BodyMesh", new CapsuleMesh { Radius = 0.27f, Height = 1.92f }, coat, new Vector3(0f, 0.96f, 0f));
+        ReplaceMesh("HeadMesh", new SphereMesh { Radius = 0.2f, Height = 0.4f }, dusk, new Vector3(0f, 2.04f, 0f));
+        if (GetNodeOrNull<MeshInstance3D>("BladeMesh") == null)
+        {
+            AddChild(new MeshInstance3D
+            {
+                Name = "BladeMesh",
+                Mesh = new BoxMesh { Size = new Vector3(0.08f, 0.92f, 0.04f) },
+                MaterialOverride = steel,
+                Position = new Vector3(0.32f, 1.12f, -0.08f),
+                RotationDegrees = new Vector3(12f, 0f, 18f)
+            });
+        }
+
+        var label = GetNodeOrNull<Label3D>("NameLabel");
+        if (label != null)
+        {
+            label.Text = "Vesper";
+            label.Position = new Vector3(0f, 2.4f, 0f);
+        }
+
+        GD.Print("The Unbinding: companion slot is now Vesper.");
     }
 
     [Export] public bool FollowEnabled { get; set; } = true;
