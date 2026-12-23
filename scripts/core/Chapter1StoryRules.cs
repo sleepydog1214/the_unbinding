@@ -235,5 +235,14 @@ public static class Chapter1StoryRules
 
     public static bool OptionalFlavourBlocksEnding => false;
 
-    public static bool Chapter2StartsFromBeacon => false;
+    /// <summary>
+    /// Normal play enters Chapter 2 after the distress beacon is locked.
+    /// Scene 5 headless verify still ends Chapter 1 on the quiet deck.
+    /// </summary>
+    public static bool Chapter2StartsFromBeacon => true;
+
+    public static bool ShouldEnterChapter2AfterBeacon(bool beaconLocked, bool scene5Verify)
+    {
+        return ChapterLaunch.ShouldEnterChapter2AfterBeacon(beaconLocked, scene5Verify);
+    }
 }

@@ -17,9 +17,11 @@ The campaign is a continuous journey from a sky-port ambush to the Great Astrola
 
 ## Chapter 1 in the arc
 
-Chapter 1 is the vertical slice: movement, camera, a first branching conversation, a gentle Myst-style mechanism, a companion introduction, and the first planar jump. The pre-alpha greybox plays all five Chapter 1 scenes in order. Chapter 2 stays unbuilt.
+Chapter 1 is the vertical slice: movement, camera, a first branching conversation, a gentle Myst-style mechanism, a companion introduction, and the first planar jump. The pre-alpha greybox plays all five Chapter 1 scenes in order.
 
-See [chapter-01-script.md](chapter-01-script.md), [chapter-01-storyboard.md](chapter-01-storyboard.md), [chapter-01-run.md](chapter-01-run.md), and [chapter-01-pre-alpha-checklist.md](chapter-01-pre-alpha-checklist.md).
+Chapter 2 is a first playable greybox of **The Sunken Library**: arrival from the distress beacon, Orin’s three-voice greeting, archive-lens puzzle, and Orin joining beside Bramble. Chapter 3 stays unbuilt.
+
+See [chapter-01-script.md](chapter-01-script.md), [chapter-01-storyboard.md](chapter-01-storyboard.md), [chapter-01-run.md](chapter-01-run.md), [chapter-01-pre-alpha-checklist.md](chapter-01-pre-alpha-checklist.md), [chapter-02-script.md](chapter-02-script.md), [chapter-02-run.md](chapter-02-run.md), and [chapter-02-pre-alpha-checklist.md](chapter-02-pre-alpha-checklist.md).
 
 ## Crew arrival
 

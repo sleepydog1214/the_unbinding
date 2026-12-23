@@ -1,6 +1,6 @@
 # Run Chapter 1 pre-alpha
 
-The Sky-Port Escape plays Scenes 1 through 5 on the Chapter 1 greybox. Chapter 2 is not built.
+The Sky-Port Escape plays Scenes 1 through 5 on the Chapter 1 greybox. Locking the Scene 5 distress beacon starts Chapter 2. Direct Chapter 2 launch is in [chapter-02-run.md](chapter-02-run.md).
 
 ## What you need
 

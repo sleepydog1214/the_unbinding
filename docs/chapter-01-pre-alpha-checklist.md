@@ -4,7 +4,7 @@ Use this list while playing **The Sky-Port Escape** from the alley through the c
 
 Play from the Godot editor or from the Windows build. How to open and run the project is in the [README](../README.md) and in [chapter-01-run.md](chapter-01-run.md).
 
-Chapter 2 is not built. Locking the distress beacon ends Chapter 1.
+Locking the distress beacon starts Chapter 2. Leaving it unlocked still lets Chapter 1 rest. Scene 5 headless verify still ends on the quiet deck.
 
 ## Before you start
 
@@ -84,8 +84,8 @@ Chapter 2 is not built. Locking the distress beacon ends Chapter 1.
 - [ ] Fly through the lantern buoys. Vane’s skiff falls behind, with the boarders still aboard it.
 - [ ] The Lantern slips through the planar gate. The portal closes.
 - [ ] After the jump, confirm through Bramble’s line. Walk and look return on the quiet deck.
-- [ ] The Chart Table and the Chapter 2 distress beacon are on deck. Chapter 2 does not start.
-- [ ] Leaving the beacon unlocked still lets Chapter 1 rest. Locking it sets the heading and ends the chapter.
+- [ ] The Chart Table and the Chapter 2 distress beacon are on deck.
+- [ ] Leaving the beacon unlocked still lets Chapter 1 rest. Locking it sets the heading and starts Chapter 2 in normal play.
 
 ## After the run
 

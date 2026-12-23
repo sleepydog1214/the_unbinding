@@ -143,12 +143,15 @@ public class Chapter1StoryRulesTests
     }
 
     [Fact]
-    public void Beacon_prompt_and_optional_flavour_never_start_chapter_2()
+    public void Beacon_prompt_and_optional_flavour_never_block_the_ending()
     {
         Assert.Equal("Lock in the distress beacon", BeaconPrompt(true, false));
         Assert.Equal("Lock in the distress beacon", BeaconPrompt(false, true));
         Assert.Equal("Read the distress beacon", BeaconPrompt(false, false));
         Assert.False(OptionalFlavourBlocksEnding);
-        Assert.False(Chapter2StartsFromBeacon);
+        Assert.True(Chapter2StartsFromBeacon);
+        Assert.True(ShouldEnterChapter2AfterBeacon(true, false));
+        Assert.False(ShouldEnterChapter2AfterBeacon(true, true));
+        Assert.False(ShouldEnterChapter2AfterBeacon(false, false));
     }
 }
