@@ -15,6 +15,7 @@ Chapter 2 is not built. Locking the distress beacon ends Chapter 1.
 ## Comfortable controls
 
 - [ ] Walk with WASD or the arrow keys. Look with the mouse.
+- [ ] Looking around does not leave a wall or prop between the camera and the captain. The camera pulls in smoothly and eases back out.
 - [ ] Sprint is a **toggle**: press Shift or L1 once to sprint, press again to walk. You do not hold the key.
 - [ ] Jump is one press of Space or A / Cross.
 - [ ] Interact is one press of E or X / Square. A prompt appears when something can be used. The range is generous.

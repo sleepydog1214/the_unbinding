@@ -38,8 +38,18 @@ public partial class PlayerController : CharacterBody3D
     private uint _vaultSavedMask = 1;
     private bool _catwalkCamera;
     private float _swayTime;
-    private Vector3 _cameraRestPosition = new(0.35f, 0.7f, 4.8f);
+    private Vector3 _cameraRestPosition = new(
+        CameraOcclusionMath.DefaultRestX,
+        CameraOcclusionMath.DefaultRestY,
+        CameraOcclusionMath.DefaultRestZ);
+    private Vector3 _cameraDesiredLocal = new(
+        CameraOcclusionMath.DefaultRestX,
+        CameraOcclusionMath.DefaultRestY,
+        CameraOcclusionMath.DefaultRestZ);
+    private float _cameraDistance = CameraOcclusionMath.DefaultRestDistance();
     private float _cameraRestFov = 70f;
+    private Vector3 _cameraRestRotation;
+    private SphereShape3D? _cameraProbe;
     private float _gravity = 9.8f;
     private const float VaultSeconds = PlayerMotionMath.VaultSeconds;
 
@@ -81,7 +91,10 @@ public partial class PlayerController : CharacterBody3D
         if (_camera != null)
         {
             _cameraRestPosition = _camera.Position;
+            _cameraDesiredLocal = _cameraRestPosition;
+            _cameraDistance = _cameraRestPosition.Length();
             _cameraRestFov = _camera.Fov;
+            _cameraRestRotation = _camera.Rotation;
         }
 
         Input.MouseMode = Input.MouseModeEnum.Captured;
@@ -136,6 +149,7 @@ public partial class PlayerController : CharacterBody3D
                 RecoverFromFall();
             }
 
+            UpdateCameraOcclusion(dt);
             return;
         }
 
@@ -158,6 +172,7 @@ public partial class PlayerController : CharacterBody3D
                 RecoverFromFall();
             }
 
+            UpdateCameraOcclusion(dt);
             return;
         }
 
@@ -165,6 +180,7 @@ public partial class PlayerController : CharacterBody3D
         if (_vaulting)
         {
             UpdateVault(dt);
+            UpdateCameraOcclusion(dt);
             return;
         }
 
@@ -196,6 +212,8 @@ public partial class PlayerController : CharacterBody3D
         {
             RecoverFromFall();
         }
+
+        UpdateCameraOcclusion(dt);
     }
 
     public void SetCatwalkCamera(bool enabled)
@@ -209,14 +227,19 @@ public partial class PlayerController : CharacterBody3D
         if (enabled)
         {
             _camera.Fov = 76f;
-            _camera.Position = new Vector3(0.42f, 0.82f, 6.15f);
+            _cameraDesiredLocal = new Vector3(
+                CameraOcclusionMath.CatwalkRestX,
+                CameraOcclusionMath.CatwalkRestY,
+                CameraOcclusionMath.CatwalkRestZ);
         }
         else
         {
             _camera.Fov = _cameraRestFov;
-            _camera.Position = _cameraRestPosition;
+            _cameraDesiredLocal = _cameraRestPosition;
             _cameraPivot.Rotation = new Vector3(_pitch, 0f, 0f);
         }
+
+        UpdateCameraOcclusion(0f);
     }
 
     public void RememberSafeGround()
@@ -338,6 +361,275 @@ public partial class PlayerController : CharacterBody3D
         _swayTime += dt;
         var sway = Mathf.Sin(_swayTime * 1.15f) * 0.035f;
         _cameraPivot.Rotation = new Vector3(_pitch, 0f, sway);
+    }
+
+    /// <summary>
+    /// Sphere-casts from the look pivot toward the desired camera seat.
+    /// Walls and props pull the camera in; the captain, companions, and areas do not.
+    /// </summary>
+    private void UpdateCameraOcclusion(float dt)
+    {
+        if (_camera == null)
+        {
+            return;
+        }
+
+        var desiredDistance = _cameraDesiredLocal.Length();
+        var obstructed = false;
+        var hitDistance = desiredDistance;
+        ProbeCameraOcclusion(desiredDistance, ref obstructed, ref hitDistance);
+
+        var target = CameraOcclusionMath.TargetDistance(desiredDistance, obstructed, hitDistance);
+        _cameraDistance = CameraOcclusionMath.SmoothDistance(_cameraDistance, target, dt);
+        ApplyCameraDistance();
+        ResolveCameraOverlap();
+    }
+
+    private void ApplyCameraDistance()
+    {
+        if (_camera == null)
+        {
+            return;
+        }
+
+        CameraOcclusionMath.LocalOffset(
+            _cameraDesiredLocal.X,
+            _cameraDesiredLocal.Y,
+            _cameraDesiredLocal.Z,
+            _cameraDistance,
+            out var x,
+            out var y,
+            out var z);
+
+        if (CameraOcclusionMath.ShouldReframe(_cameraDistance))
+        {
+            y = CameraOcclusionMath.CloseCameraHeight(y);
+            _camera.Position = new Vector3(x, y, z);
+            var lookAt = GlobalPosition + Vector3.Up * 1.25f - GlobalTransform.Basis.Z * 1.6f;
+            _camera.LookAt(lookAt, Vector3.Up);
+            return;
+        }
+
+        _camera.Position = new Vector3(x, y, z);
+        _camera.Rotation = _cameraRestRotation;
+    }
+
+    /// <summary>
+    /// If the seated camera still overlaps a wall, step in until the lens is clear.
+    /// </summary>
+    private void ResolveCameraOverlap()
+    {
+        if (_camera == null)
+        {
+            return;
+        }
+
+        var world = GetWorld3D();
+        if (world == null)
+        {
+            return;
+        }
+
+        var space = world.DirectSpaceState;
+        var probe = _cameraProbe ??= new SphereShape3D { Radius = CameraOcclusionMath.ProbeRadius };
+        var exclude = BuildCameraExclude();
+
+        for (var step = 0; step < 8; step++)
+        {
+            var query = new PhysicsShapeQueryParameters3D
+            {
+                Shape = probe,
+                Transform = new Transform3D(Basis.Identity, _camera.GlobalPosition),
+                CollisionMask = CollisionMask,
+                Exclude = exclude,
+                CollideWithAreas = false,
+                CollideWithBodies = true,
+                Margin = 0.02f
+            };
+
+            if (!HasBlockingOverlap(space.IntersectShape(query, 8)))
+            {
+                return;
+            }
+
+            var next = Mathf.Max(CameraOcclusionMath.MinDistance, _cameraDistance - 0.12f);
+            if (next >= _cameraDistance - 0.0001f)
+            {
+                return;
+            }
+
+            _cameraDistance = next;
+            ApplyCameraDistance();
+        }
+    }
+
+    private void ProbeCameraOcclusion(float desiredDistance, ref bool obstructed, ref float hitDistance)
+    {
+        if (desiredDistance <= 0.001f)
+        {
+            return;
+        }
+
+        var world = GetWorld3D();
+        if (world == null)
+        {
+            return;
+        }
+
+        var space = world.DirectSpaceState;
+        var from = _cameraPivot.GlobalPosition;
+        var to = _cameraPivot.ToGlobal(_cameraDesiredLocal);
+        var motion = to - from;
+        var exclude = BuildCameraExclude();
+        var probe = _cameraProbe ??= new SphereShape3D { Radius = CameraOcclusionMath.ProbeRadius };
+
+        var startQuery = new PhysicsShapeQueryParameters3D
+        {
+            Shape = probe,
+            Transform = new Transform3D(Basis.Identity, from),
+            CollisionMask = CollisionMask,
+            Exclude = exclude,
+            CollideWithAreas = false,
+            CollideWithBodies = true,
+            Margin = 0.02f
+        };
+
+        if (HasBlockingOverlap(space.IntersectShape(startQuery, 8)))
+        {
+            obstructed = true;
+            hitDistance = 0f;
+            return;
+        }
+
+        var castQuery = new PhysicsShapeQueryParameters3D
+        {
+            Shape = probe,
+            Transform = new Transform3D(Basis.Identity, from),
+            Motion = motion,
+            CollisionMask = CollisionMask,
+            Exclude = exclude,
+            CollideWithAreas = false,
+            CollideWithBodies = true,
+            Margin = 0.02f
+        };
+
+        var fractions = space.CastMotion(castQuery);
+        if (fractions.Length > 0 && fractions[0] < 0.999f)
+        {
+            obstructed = true;
+            hitDistance = desiredDistance * fractions[0];
+        }
+    }
+
+    private Godot.Collections.Array<Rid> BuildCameraExclude()
+    {
+        var exclude = new Godot.Collections.Array<Rid> { GetRid() };
+        CollectCollisionRids(this, exclude);
+
+        var tree = GetTree();
+        if (tree == null)
+        {
+            return exclude;
+        }
+
+        foreach (var node in tree.GetNodesInGroup("companion"))
+        {
+            if (node is Node companion)
+            {
+                CollectCollisionRids(companion, exclude);
+            }
+        }
+
+        foreach (var node in tree.GetNodesInGroup("camera_ignore"))
+        {
+            if (node is Node ignored)
+            {
+                CollectCollisionRids(ignored, exclude);
+            }
+        }
+
+        return exclude;
+    }
+
+    private static void CollectCollisionRids(Node node, Godot.Collections.Array<Rid> exclude)
+    {
+        if (node is CollisionObject3D body)
+        {
+            var rid = body.GetRid();
+            if (!exclude.Contains(rid))
+            {
+                exclude.Add(rid);
+            }
+        }
+
+        foreach (var child in node.GetChildren())
+        {
+            CollectCollisionRids(child, exclude);
+        }
+    }
+
+    private bool HasBlockingOverlap(Godot.Collections.Array<Godot.Collections.Dictionary> hits)
+    {
+        foreach (var hit in hits)
+        {
+            if (!hit.ContainsKey("collider"))
+            {
+                continue;
+            }
+
+            if (ColliderOccludesCamera(hit["collider"].AsGodotObject()))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool ColliderOccludesCamera(GodotObject? collider)
+    {
+        if (collider is not Node node)
+        {
+            return collider != null;
+        }
+
+        var playerOwned = node == this || IsAncestorOf(node) || node.IsInGroup("player") || HasGroupedAncestor(node, "player");
+        var companion = node.IsInGroup("companion") || HasGroupedAncestor(node, "companion");
+        var areaOrTrigger = node is Area3D || HasAreaAncestor(node);
+        var cameraIgnore = node.IsInGroup("camera_ignore") || HasGroupedAncestor(node, "camera_ignore");
+        return CameraOcclusionMath.ShouldOcclude(playerOwned, companion, areaOrTrigger, cameraIgnore);
+    }
+
+    private static bool HasGroupedAncestor(Node node, string group)
+    {
+        var current = node.GetParent();
+        while (current != null)
+        {
+            if (current.IsInGroup(group))
+            {
+                return true;
+            }
+
+            current = current.GetParent();
+        }
+
+        return false;
+    }
+
+    private static bool HasAreaAncestor(Node node)
+    {
+        var current = node.GetParent();
+        while (current != null)
+        {
+            if (current is Area3D)
+            {
+                return true;
+            }
+
+            current = current.GetParent();
+        }
+
+        return false;
     }
 
     private void TryBeginAutoVault()
