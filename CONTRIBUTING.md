@@ -94,6 +94,14 @@ dotnet build TheUnbinding.sln -c Debug
 tools/run-chapter3-regression.sh
 ```
 
+Play Chapter 2 into Chapter 3 with key presses only:
+
+```bash
+tools/run-playthrough.sh
+```
+
+The regressions place the captain at each beat. The playthrough walks there, locks the Twilight heading, and crosses into the bazaar. Run it after changes to level geometry, interactables, or the chapter handoff. Set `PLAY_SHOTS` to a folder and run the script in `tools/playthrough/` without `--headless` to save screenshots.
+
 Single-scene verify runs are documented in [docs/chapter-01-run.md](docs/chapter-01-run.md), [docs/chapter-02-run.md](docs/chapter-02-run.md), and [docs/chapter-03-run.md](docs/chapter-03-run.md).
 
 ## Godot scene conventions

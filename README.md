@@ -176,6 +176,7 @@ TheUnbinding.sln              Solution for Rider
 tests/TheUnbinding.Tests/     xUnit tests for Chapter 1, Chapter 2, and Chapter 3 C# rules
 tools/run-chapter1-regression.sh  Headless Chapter 1 regression runner
 tools/run-chapter2-regression.sh  Headless Chapter 2 regression runner
+tools/run-playthrough.sh      Key-press playthrough from Chapter 2 into Chapter 3
 tools/run-chapter3-regression.sh  Headless Chapter 3 regression runner
 .github/workflows/ci.yml      CI: build, unit tests, regression, Windows artifact
 ```
