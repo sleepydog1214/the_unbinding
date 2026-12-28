@@ -117,7 +117,8 @@ public partial class CompanionFollower : Node3D
     public void BecomeVesper()
     {
         CompanionName = "Vesper";
-        FollowOffset = new Vector3(0.12f, 0f, 1.95f);
+        // Walks behind, in the gap between Bramble and the captain, so the captain stays visible to the camera.
+        FollowOffset = new Vector3(-0.6f, 0f, 1.2f);
         FollowSpeed = 6.6f;
         var coat = new StandardMaterial3D
         {

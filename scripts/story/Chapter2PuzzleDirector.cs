@@ -224,7 +224,7 @@ public partial class Chapter2PuzzleDirector : SceneDirector
 
         DisableBody(_archiveGate);
         var fade = CreateTween();
-        fade.TweenProperty(_archiveGate, "position:y", _archiveGate.Position.Y - 2.4f, 0.8f);
+        fade.TweenProperty(_archiveGate, "position:y", _archiveGate.Position.Y - 3.4f, 0.8f);
         var label = LevelNode<Node3D>("ArchiveGateLabel");
         if (label != null)
         {
