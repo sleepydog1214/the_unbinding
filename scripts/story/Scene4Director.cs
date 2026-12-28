@@ -1,8 +1,5 @@
 using Godot;
-using TheUnbinding.Companions;
 using TheUnbinding.Core;
-using TheUnbinding.Player;
-using TheUnbinding.Ui;
 using TheUnbinding.World;
 
 namespace TheUnbinding.Story;
@@ -11,7 +8,7 @@ namespace TheUnbinding.Story;
 /// Chapter 1 Scene 4: slot the compass key, wake Bramble, offer two voices, and
 /// heroically repel two boarders. Scene 5 begins after the ship is ready to leave.
 /// </summary>
-public partial class Scene4Director : Node3D
+public partial class Scene4Director : Chapter1Director
 {
     private enum Phase
     {
@@ -27,6 +24,7 @@ public partial class Scene4Director : Node3D
     }
 
     private const float LiftHeight = 2.85f;
+    private static readonly Color BoarderColor = new(0.34f, 0.26f, 0.22f);
     private static readonly Vector3 ShipCenter = new(0f, 2.55f, -67.7f);
     private static readonly string[] ShipPartNames =
     [
@@ -41,9 +39,6 @@ public partial class Scene4Director : Node3D
     ];
 
     private Phase _phase = Phase.Waiting;
-    private PlayerController? _player;
-    private HudController? _hud;
-    private CompanionFollower? _companion;
     private StoryInteractable? _helm;
     private StoryInteractable? _repel;
     private Node3D? _starRings;
@@ -62,9 +57,6 @@ public partial class Scene4Director : Node3D
     private string[] _lines = [];
     private int _lineIndex;
     private int _choiceHighlight;
-    private int _scene4Choice = -1;
-    private readonly ConfirmGate _confirmGate = new();
-    private bool _navHeld;
     private bool _ringsSpinning;
     private float _ringTime;
     private float _lifted;
@@ -72,7 +64,6 @@ public partial class Scene4Director : Node3D
     private bool _verify;
     private float _verifyWait;
     private int _verifyChoice;
-    private bool _hudBound;
     private bool _flourishReady;
     private bool _deckRecoveryEnabled = true;
 
@@ -90,7 +81,7 @@ public partial class Scene4Director : Node3D
     public override void _Process(double delta)
     {
         var dt = (float)delta;
-        _confirmGate.Tick(dt);
+        TickConfirm(dt);
         SpinRings(dt);
         RecoverIfOffRaisedDeck();
 
@@ -101,12 +92,12 @@ public partial class Scene4Director : Node3D
 
         if (_phase == Phase.Choice)
         {
-            UpdateChoiceNavigation();
+            UpdateChoiceHighlight(ref _choiceHighlight, Chapter1StoryRules.Scene4ChoiceLabels.Length);
         }
 
         if (_phase is Phase.Greeting or Phase.Choice || (_phase == Phase.Flourish && _flourishReady))
         {
-            if (WantsConfirm())
+            if (WantsConfirm(choosing: _phase == Phase.Choice))
             {
                 HandleConfirm();
             }
@@ -125,18 +116,10 @@ public partial class Scene4Director : Node3D
             return;
         }
 
-        if (@event is InputEventKey { Pressed: true, Echo: false } key)
+        if (TryReadChoiceKey(@event, 2, out var index))
         {
-            if (key.PhysicalKeycode is Key.Key1 or Key.Kp1)
-            {
-                Choose(0);
-                GetViewport().SetInputAsHandled();
-            }
-            else if (key.PhysicalKeycode is Key.Key2 or Key.Kp2)
-            {
-                Choose(1);
-                GetViewport().SetInputAsHandled();
-            }
+            Choose(index);
+            GetViewport().SetInputAsHandled();
         }
     }
 
@@ -157,7 +140,7 @@ public partial class Scene4Director : Node3D
             _helm.Rearm();
         }
 
-        _hud?.ShowFeedback("The Lantern’s helm waits. Slot the compass key into the astrolabe.", 7.5f);
+        Hud?.ShowFeedback("The Lantern’s helm waits. Slot the compass key into the astrolabe.", 7.5f);
         GD.Print("The Unbinding: Scene 4 begins on The Lantern’s deck. The helm is ready.");
         if (_verify)
         {
@@ -167,35 +150,19 @@ public partial class Scene4Director : Node3D
 
     private void BindWorld()
     {
-        _player = GetTree().GetFirstNodeInGroup("player") as PlayerController;
-        _hud = GetTree().GetFirstNodeInGroup("hud") as HudController;
-        _companion = GetTree().GetFirstNodeInGroup("companion") as CompanionFollower;
-        _helm = GetNodeOrNull<StoryInteractable>("../GreyboxLevel/HelmAstrolabe");
-        _repel = GetNodeOrNull<StoryInteractable>("../GreyboxLevel/RearRailRepel");
-        _starRings = GetNodeOrNull<Node3D>("../GreyboxLevel/StarRings");
-        _alcove = GetNodeOrNull<Node3D>("../GreyboxLevel/BrambleAlcove");
+        BindCast();
+        _helm = LevelNode<StoryInteractable>("HelmAstrolabe");
+        _repel = LevelNode<StoryInteractable>("RearRailRepel");
+        _starRings = LevelNode<Node3D>("StarRings");
+        _alcove = LevelNode<Node3D>("BrambleAlcove");
         _alcoveDoor = _alcove?.GetNodeOrNull<StaticBody3D>("AlcoveDoor");
-        _astrolabeGlow = GetNodeOrNull<OmniLight3D>("../GreyboxLevel/AstrolabeGlow");
+        _astrolabeGlow = LevelNode<OmniLight3D>("AstrolabeGlow");
         _skiff = GetTree().Root.FindChild("VaneSkiff", recursive: true, owned: false) as Node3D;
 
-        if (_helm != null)
-        {
-            _helm.Activated -= OnHelmUsed;
-            _helm.Activated += OnHelmUsed;
-        }
-
-        if (_repel != null)
-        {
-            _repel.Activated -= OnRepelUsed;
-            _repel.Activated += OnRepelUsed;
-            _repel.StoryEnabled = false;
-        }
-
-        if (_hud != null && !_hudBound)
-        {
-            _hud.DialogueChoicePressed += Choose;
-            _hudBound = true;
-        }
+        Rebind(_helm, OnHelmUsed);
+        Rebind(_repel, OnRepelUsed);
+        SetStoryEnabled(_repel, false);
+        BindChoices(Choose);
 
         _verify = VerifyOptions.IsSceneRequested(OS.GetEnvironment, 4)
             || VerifyOptions.ContinuesPast(OS.GetEnvironment, 4);
@@ -230,7 +197,7 @@ public partial class Scene4Director : Node3D
     {
         foreach (var name in new[] { "HintPlaque", "DockmasterLog", "GangplankBoard" })
         {
-            var piece = GetNodeOrNull<StoryInteractable>("../GreyboxLevel/" + name);
+            var piece = LevelNode<StoryInteractable>(name);
             if (piece != null)
             {
                 piece.StoryEnabled = false;
@@ -270,15 +237,15 @@ public partial class Scene4Director : Node3D
             glow.TweenProperty(_astrolabeGlow, "light_energy", 3.6f, 0.8f);
         }
 
-        _player?.SetStoryLocked(true);
-        _hud?.ShowFeedback("The compass key seats. Star-rings spin up, and The Lantern lifts from the cradle.", 7f);
+        Captain?.SetStoryLocked(true, carried: true);
+        Hud?.ShowFeedback("The compass key seats. Star-rings spin up, and The Lantern lifts from the cradle.", 7f);
         GD.Print("The Unbinding: compass key slotted. Star-rings spinning. The Lantern lifts.");
         LiftShip();
     }
 
     private void HideHeldKey()
     {
-        var held = _player?.GetNodeOrNull<Node3D>("HeldCompassKey");
+        var held = Captain?.GetNodeOrNull<Node3D>("HeldCompassKey");
         if (held != null)
         {
             held.Visible = false;
@@ -296,16 +263,16 @@ public partial class Scene4Director : Node3D
                 .SetEase(Tween.EaseType.InOut);
         }
 
-        if (_player != null)
+        if (Captain != null)
         {
-            tween.TweenProperty(_player, "global_position:y", _player.GlobalPosition.Y + LiftHeight, 2.1f)
+            tween.TweenProperty(Captain, "global_position:y", Captain.GlobalPosition.Y + LiftHeight, 2.1f)
                 .SetTrans(Tween.TransitionType.Sine)
                 .SetEase(Tween.EaseType.InOut);
         }
 
-        if (_companion != null)
+        if (Companion != null)
         {
-            tween.TweenProperty(_companion, "global_position:y", _companion.GlobalPosition.Y + LiftHeight, 2.1f)
+            tween.TweenProperty(Companion, "global_position:y", Companion.GlobalPosition.Y + LiftHeight, 2.1f)
                 .SetTrans(Tween.TransitionType.Sine)
                 .SetEase(Tween.EaseType.InOut);
         }
@@ -322,14 +289,14 @@ public partial class Scene4Director : Node3D
 
         _lifted = LiftHeight;
         _deckY = 2.55f + LiftHeight;
-        if (_player != null)
+        if (Captain != null)
         {
-            var landed = _player.GlobalPosition;
+            var landed = Captain.GlobalPosition;
             landed.Y = _deckY;
-            _player.PlaceAt(landed);
+            Captain.PlaceAt(landed);
         }
 
-        _companion?.SnapToTarget();
+        Companion?.SnapToTarget();
         SnapshotLiftedPose();
         OpenAlcoveAndWakeBramble();
     }
@@ -342,15 +309,15 @@ public partial class Scene4Director : Node3D
             _liftedPose[part] = part.Transform;
         }
 
-        _occupantsSnapshotted = _player != null;
-        if (_player != null)
+        _occupantsSnapshotted = Captain != null;
+        if (Captain != null)
         {
-            _playerLiftedPose = _player.GlobalTransform;
+            _playerLiftedPose = Captain.GlobalTransform;
         }
 
-        if (_companion != null)
+        if (Companion != null)
         {
-            _companionLiftedPose = _companion.GlobalTransform;
+            _companionLiftedPose = Companion.GlobalTransform;
         }
     }
 
@@ -364,14 +331,14 @@ public partial class Scene4Director : Node3D
             }
         }
 
-        if (_occupantsSnapshotted && _player != null)
+        if (_occupantsSnapshotted && Captain != null)
         {
-            _player.GlobalTransform = _playerLiftedPose;
+            Captain.GlobalTransform = _playerLiftedPose;
         }
 
-        if (_occupantsSnapshotted && _companion != null)
+        if (_occupantsSnapshotted && Companion != null)
         {
-            _companion.GlobalTransform = _companionLiftedPose;
+            Companion.GlobalTransform = _companionLiftedPose;
         }
     }
 
@@ -379,27 +346,18 @@ public partial class Scene4Director : Node3D
     {
         if (_alcoveDoor != null)
         {
-            _alcoveDoor.CollisionLayer = 0;
-            _alcoveDoor.CollisionMask = 0;
-            foreach (var child in _alcoveDoor.GetChildren())
-            {
-                if (child is CollisionShape3D shape)
-                {
-                    shape.Disabled = true;
-                }
-            }
-
+            DisableBody(_alcoveDoor);
             var doorTween = CreateTween();
             doorTween.TweenProperty(_alcoveDoor, "position:x", _alcoveDoor.Position.X + 0.85f, 0.7f)
                 .SetTrans(Tween.TransitionType.Sine)
                 .SetEase(Tween.EaseType.Out);
         }
 
-        _companion?.BecomeBramble();
-        if (_companion != null && _player != null)
+        Companion?.BecomeBramble();
+        if (Companion != null && Captain != null)
         {
-            _companion.GlobalPosition = new Vector3(0.85f, _deckY, -67.45f);
-            _companion.SnapToTarget();
+            Companion.GlobalPosition = new Vector3(0.85f, _deckY, -67.45f);
+            Companion.SnapToTarget();
         }
 
         _phase = Phase.Greeting;
@@ -410,7 +368,7 @@ public partial class Scene4Director : Node3D
             "Good evening, Captain. We appear to be one hundred and twelve years behind schedule, and there are uninvited gentlemen scraping the varnish."
         ];
         ShowCurrentLine();
-        ArmConfirmGate();
+        ArmConfirm();
         GD.Print("The Unbinding: Bramble awakens from the alcove and greets the captain.");
     }
 
@@ -426,9 +384,9 @@ public partial class Scene4Director : Node3D
             : _phase == Phase.Flourish
                 ? "The Lantern"
                 : "Bramble";
-        _hud?.ShowDialogueLine(speaker, _lines[_lineIndex], "Space  /  Click  /  A     Continue");
-        _player?.SetMouseCaptured(false);
-        _player?.SetStoryLocked(true);
+        Hud?.ShowDialogueLine(speaker, _lines[_lineIndex], ContinueHint);
+        Captain?.SetMouseCaptured(false);
+        Captain?.SetStoryLocked(true);
     }
 
     private void HandleConfirm()
@@ -445,7 +403,7 @@ public partial class Scene4Director : Node3D
     private void AdvanceLine()
     {
         _lineIndex++;
-        ArmConfirmGate();
+        ArmConfirm();
         if (_lineIndex < _lines.Length)
         {
             ShowCurrentLine();
@@ -468,14 +426,14 @@ public partial class Scene4Director : Node3D
     {
         _phase = Phase.Choice;
         _choiceHighlight = 0;
-        _hud?.ShowDialogueChoices(
+        Hud?.ShowDialogueChoices(
             "Captain",
             Chapter1StoryRules.Scene4ChoicePrompt,
             Chapter1StoryRules.Scene4ChoiceLabels,
             _choiceHighlight);
-        _player?.SetMouseCaptured(false);
-        _player?.SetStoryLocked(true);
-        ArmConfirmGate();
+        Captain?.SetMouseCaptured(false);
+        Captain?.SetStoryLocked(true);
+        ArmConfirm();
         GD.Print("The Unbinding: Scene 4 dialogue wheel ready. Both voices are offered.");
     }
 
@@ -486,23 +444,22 @@ public partial class Scene4Director : Node3D
             return;
         }
 
-        index = (int)Chapter1StoryRules.ClampScene4Choice(index);
-        _scene4Choice = index;
+        var choice = Chapter1StoryRules.ClampScene4Choice(index);
+        Story.Scene4Choice = choice;
         _phase = Phase.Flourish;
         _flourishReady = false;
         _lineIndex = 0;
-        _hud?.HideDialogue();
-        PlayChoiceFlourish(index);
-        ArmConfirmGate();
-        GD.Print(index == 0
+        Hud?.HideDialogue();
+        PlayChoiceFlourish(choice);
+        ArmConfirm();
+        GD.Print(choice == Chapter1StoryRules.Scene4Choice.CuriousExplorer
             ? "The Unbinding: Scene 4 choice — Curious Explorer. Bramble plots a smooth arc."
             : "The Unbinding: Scene 4 choice — Dashing Swashbuckler. Barrel-roll out of the drydock.");
     }
 
-    private void PlayChoiceFlourish(int index)
+    private void PlayChoiceFlourish(Chapter1StoryRules.Scene4Choice choice)
     {
-        _player?.SetStoryLocked(true);
-        var choice = Chapter1StoryRules.ClampScene4Choice(index);
+        Captain?.SetStoryLocked(true, carried: true);
         _lines = Chapter1StoryRules.Scene4FlourishLines(choice);
         if (choice == Chapter1StoryRules.Scene4Choice.CuriousExplorer)
         {
@@ -517,9 +474,9 @@ public partial class Scene4Director : Node3D
     private void SmoothArc()
     {
         SnapshotLiftedPose();
-        if (_companion != null)
+        if (Companion != null)
         {
-            _companion.FollowEnabled = false;
+            Companion.FollowEnabled = false;
         }
 
         var tween = CreateTween();
@@ -527,7 +484,7 @@ public partial class Scene4Director : Node3D
             .SetTrans(Tween.TransitionType.Sine)
             .SetEase(Tween.EaseType.InOut);
         tween.Finished += FinishFlourish;
-        _hud?.ShowFeedback("Bramble plots a smooth arc. The Lantern eases off the cradle.", 5f);
+        Hud?.ShowFeedback("Bramble plots a smooth arc. The Lantern eases off the cradle.", 5f);
     }
 
     private void ApplySmoothArc(float t)
@@ -556,14 +513,14 @@ public partial class Scene4Director : Node3D
 
     private void ApplyOccupantYaw(Vector3 center, float yaw)
     {
-        ApplyOccupantTransform(_player, _playerLiftedPose, center, yaw, 0f);
-        ApplyOccupantTransform(_companion, _companionLiftedPose, center, yaw, 0f);
+        ApplyOccupantTransform(Captain, _playerLiftedPose, center, yaw, 0f);
+        ApplyOccupantTransform(Companion, _companionLiftedPose, center, yaw, 0f);
     }
 
     private void ApplyOccupantRoll(Vector3 center, float angle)
     {
-        ApplyOccupantTransform(_player, _playerLiftedPose, center, 0f, angle);
-        ApplyOccupantTransform(_companion, _companionLiftedPose, center, 0f, angle);
+        ApplyOccupantTransform(Captain, _playerLiftedPose, center, 0f, angle);
+        ApplyOccupantTransform(Companion, _companionLiftedPose, center, 0f, angle);
     }
 
     private static void ApplyOccupantTransform(Node3D? occupant, Transform3D rest, Vector3 center, float yaw, float roll)
@@ -597,9 +554,9 @@ public partial class Scene4Director : Node3D
     private void BarrelRoll()
     {
         SnapshotLiftedPose();
-        if (_companion != null)
+        if (Companion != null)
         {
-            _companion.FollowEnabled = false;
+            Companion.FollowEnabled = false;
         }
 
         var tween = CreateTween();
@@ -607,7 +564,7 @@ public partial class Scene4Director : Node3D
             .SetTrans(Tween.TransitionType.Sine)
             .SetEase(Tween.EaseType.InOut);
         tween.Finished += FinishFlourish;
-        _hud?.ShowFeedback("A dramatic barrel-roll. The Lantern clears the drydock with a flourish.", 5f);
+        Hud?.ShowFeedback("A dramatic barrel-roll. The Lantern clears the drydock with a flourish.", 5f);
     }
 
     private void ApplyBarrelRoll(float t)
@@ -637,31 +594,31 @@ public partial class Scene4Director : Node3D
     private void FinishFlourish()
     {
         RestoreLiftedPose();
-        if (_companion != null)
+        if (Companion != null)
         {
-            _companion.FollowEnabled = true;
+            Companion.FollowEnabled = true;
         }
 
-        if (_player != null)
+        if (Captain != null)
         {
-            var landed = _player.GlobalPosition;
+            var landed = Captain.GlobalPosition;
             landed.Y = _deckY;
-            _player.PlaceAt(landed);
+            Captain.PlaceAt(landed);
         }
 
-        _companion?.SnapToTarget();
+        Companion?.SnapToTarget();
         _flourishReady = true;
         _lineIndex = 0;
         ShowCurrentLine();
-        ArmConfirmGate();
+        ArmConfirm();
     }
 
     private void BeginBoarders()
     {
         _phase = Phase.Boarders;
-        _hud?.HideDialogue();
-        _player?.SetStoryLocked(false);
-        _player?.SetMouseCaptured(true);
+        Hud?.HideDialogue();
+        Captain?.SetStoryLocked(false);
+        Captain?.SetMouseCaptured(true);
         SpawnBoarders();
         if (_repel != null)
         {
@@ -669,7 +626,7 @@ public partial class Scene4Director : Node3D
             _repel.Rearm();
         }
 
-        _hud?.ShowFeedback("Two Syndicate boarders grapple the rear rail. One repel with Bramble’s pulse-shield will send them safely off.", 8f);
+        Hud?.ShowFeedback("Two Syndicate boarders grapple the rear rail. One repel with Bramble’s pulse-shield will send them safely off.", 8f);
         GD.Print("The Unbinding: two Syndicate boarders at the rear rail.");
         if (_verify)
         {
@@ -679,47 +636,8 @@ public partial class Scene4Director : Node3D
 
     private void SpawnBoarders()
     {
-        _boarderA = SpawnBoarder("BoarderA", "Syndicate Boarder", new Vector3(-0.7f, _deckY, -71.05f));
-        _boarderB = SpawnBoarder("BoarderB", "Syndicate Boarder", new Vector3(0.7f, _deckY, -71.05f));
-    }
-
-    private Node3D SpawnBoarder(string name, string label, Vector3 position)
-    {
-        var figure = new Node3D { Name = name, Position = position };
-        var material = new StandardMaterial3D
-        {
-            AlbedoColor = new Color(0.34f, 0.26f, 0.22f),
-            Roughness = 0.55f,
-            Metallic = 0.12f
-        };
-        figure.AddChild(new MeshInstance3D
-        {
-            Name = "Body",
-            Mesh = new CapsuleMesh { Radius = 0.28f, Height = 1.55f },
-            MaterialOverride = material,
-            Position = new Vector3(0f, 0.78f, 0f)
-        });
-        figure.AddChild(new MeshInstance3D
-        {
-            Name = "Head",
-            Mesh = new SphereMesh { Radius = 0.18f, Height = 0.36f },
-            MaterialOverride = material,
-            Position = new Vector3(0f, 1.62f, 0f)
-        });
-        figure.AddChild(new Label3D
-        {
-            Name = "NameLabel",
-            Text = label,
-            Position = new Vector3(0f, 2.05f, 0f),
-            FontSize = 22,
-            PixelSize = 0.0055f,
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            Modulate = new Color(1f, 0.93f, 0.78f),
-            OutlineSize = 8,
-            OutlineModulate = new Color(0.12f, 0.1f, 0.08f)
-        });
-        AddChild(figure);
-        return figure;
+        _boarderA = SpawnFigure("BoarderA", "Syndicate Boarder", new Vector3(-0.7f, _deckY, -71.05f), BoarderColor, 1.55f, 0.28f);
+        _boarderB = SpawnFigure("BoarderB", "Syndicate Boarder", new Vector3(0.7f, _deckY, -71.05f), BoarderColor, 1.55f, 0.28f);
     }
 
     private void OnRepelUsed(StoryInteractable _)
@@ -746,10 +664,10 @@ public partial class Scene4Director : Node3D
             _repel.StoryEnabled = false;
         }
 
-        _player?.SetStoryLocked(true);
+        Captain?.SetStoryLocked(true);
         RaisePulseShield();
         FloatBoardersToSkiff();
-        _hud?.ShowFeedback("Bramble’s pulse-shield blooms. The boarders float safely onto Vane’s skiff.", 7f);
+        Hud?.ShowFeedback("Bramble’s pulse-shield blooms. The boarders float safely onto Vane’s skiff.", 7f);
         GD.Print("The Unbinding: heroic repel. Boarders float onto Vane’s skiff. No fail wall.");
         GetTree().CreateTimer(2.3).Timeout += CompleteScene;
     }
@@ -810,17 +728,17 @@ public partial class Scene4Director : Node3D
             _pulseShield.Visible = false;
         }
 
-        _player?.SetStoryLocked(false);
-        _player?.SetMouseCaptured(true);
-        _hud?.ShowFeedback("The boarders are safely away. The Lantern is ready to leave.", 6f);
+        Captain?.SetStoryLocked(false);
+        Captain?.SetMouseCaptured(true);
+        Hud?.ShowFeedback("The boarders are safely away. The Lantern is ready to leave.", 6f);
         GD.Print("The Unbinding: Scene 4 complete. The ship is ready to leave.");
-        var scene5 = GetTree().GetFirstNodeInGroup("scene5") as Scene5Director;
+        var scene5 = FirstInGroup<Scene5Director>("scene5");
         scene5?.BeginAfterRepel();
         if (_verify && !VerifyOptions.ContinuesPast(OS.GetEnvironment, 4))
         {
-            var ready = _player != null && _companion?.CompanionName == "Bramble" && _scene4Choice >= 0;
+            var ready = Captain != null && Companion?.CompanionName == "Bramble" && Story.Scene4Choice != null;
             GD.Print(ready
-                ? $"The Unbinding: Scene 4 verify finished after choice {_scene4Choice} and the repel."
+                ? $"The Unbinding: Scene 4 verify finished after choice {Story.Scene4Choice} and the repel."
                 : "The Unbinding: Scene 4 verify finished with a missing beat.");
             GetTree().Quit(ready ? VerifyOptions.SuccessExitCode : VerifyOptions.MissingBeatExitCode);
         }
@@ -834,10 +752,10 @@ public partial class Scene4Director : Node3D
             return;
         }
 
-        if (_phase == Phase.Helm && _player != null && _helm != null)
+        if (_phase == Phase.Helm && Captain != null && _helm != null)
         {
-            _player.PlaceAt(new Vector3(0f, 2.55f, -66.55f));
-            _companion?.SnapToTarget();
+            Captain.PlaceAt(new Vector3(0f, 2.55f, -66.55f));
+            Companion?.SnapToTarget();
             _helm.StoryEnabled = true;
             SlotKeyAndLift();
             _verifyWait = 0.4f;
@@ -846,7 +764,7 @@ public partial class Scene4Director : Node3D
 
         if (_phase == Phase.Greeting || (_phase == Phase.Flourish && _flourishReady))
         {
-            _confirmGate.ForceReady();
+            ForceConfirmReady();
             HandleConfirm();
             _verifyWait = 0.45f;
             return;
@@ -859,10 +777,10 @@ public partial class Scene4Director : Node3D
             return;
         }
 
-        if (_phase == Phase.Boarders && _player != null)
+        if (_phase == Phase.Boarders && Captain != null)
         {
-            _player.PlaceAt(new Vector3(0f, _deckY, -70.35f));
-            _companion?.SnapToTarget();
+            Captain.PlaceAt(new Vector3(0f, _deckY, -70.35f));
+            Companion?.SnapToTarget();
             RepelBoarders();
             _verifyWait = 0.4f;
         }
@@ -870,18 +788,18 @@ public partial class Scene4Director : Node3D
 
     private void RecoverIfOffRaisedDeck()
     {
-        if (!_deckRecoveryEnabled || _player == null || _lifted <= 0f || _phase == Phase.Waiting || (_phase == Phase.Flourish && !_flourishReady))
+        if (!_deckRecoveryEnabled || Captain == null || _lifted <= 0f || _phase == Phase.Waiting || (_phase == Phase.Flourish && !_flourishReady))
         {
             return;
         }
 
-        if (_player.GlobalPosition.Y >= _deckY - 1.15f)
+        if (Captain.GlobalPosition.Y >= _deckY - 1.15f)
         {
             return;
         }
 
-        _player.PlaceAt(new Vector3(0f, _deckY, -67.4f));
-        _companion?.SnapToTarget();
+        Captain.PlaceAt(new Vector3(0f, _deckY, -67.4f));
+        Companion?.SnapToTarget();
         GD.Print("The Unbinding: recovered the captain to The Lantern’s raised deck.");
     }
 
@@ -899,79 +817,5 @@ public partial class Scene4Director : Node3D
         ringA?.RotateY(dt * 1.8f);
         ringB?.RotateX(dt * 1.35f);
         ringC?.RotateZ(dt * 1.55f);
-    }
-
-    private void UpdateChoiceNavigation()
-    {
-        var axis = Input.GetVector("move_left", "move_right", "move_forward", "move_back");
-        var look = Input.GetVector("look_left", "look_right", "look_up", "look_down");
-        var vertical = axis.Y;
-        if (Mathf.Abs(look.Y) > Mathf.Abs(vertical))
-        {
-            vertical = look.Y;
-        }
-
-        if (Mathf.Abs(vertical) < 0.55f)
-        {
-            _navHeld = false;
-            return;
-        }
-
-        if (_navHeld)
-        {
-            return;
-        }
-
-        _navHeld = true;
-        _choiceHighlight = (_choiceHighlight + 1) % 2;
-        _hud?.SetDialogueChoiceHighlight(_choiceHighlight);
-    }
-
-    private bool WantsConfirm()
-    {
-        var held = Input.IsActionPressed("confirm") || Input.IsActionPressed("interact");
-        var confirmPressed = Input.IsActionJustPressed("confirm") || Input.IsActionJustPressed("interact");
-        if (!_confirmGate.TryConsume(held, confirmPressed))
-        {
-            return false;
-        }
-
-        if (_phase == Phase.Choice && MouseConfirmOnly())
-        {
-            return false;
-        }
-
-        return true;
-    }
-
-    private static bool MouseConfirmOnly()
-    {
-        if (!Input.IsMouseButtonPressed(MouseButton.Left))
-        {
-            return false;
-        }
-
-        return !Input.IsPhysicalKeyPressed(Key.Space)
-            && !Input.IsPhysicalKeyPressed(Key.Enter)
-            && !Input.IsPhysicalKeyPressed(Key.E)
-            && !AnyJoyConfirmPressed();
-    }
-
-    private static bool AnyJoyConfirmPressed()
-    {
-        foreach (var device in Input.GetConnectedJoypads())
-        {
-            if (Input.IsJoyButtonPressed(device, JoyButton.A) || Input.IsJoyButtonPressed(device, JoyButton.X))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private void ArmConfirmGate()
-    {
-        _confirmGate.Arm();
     }
 }

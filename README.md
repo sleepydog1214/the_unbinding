@@ -166,7 +166,7 @@ scenes/ui/                    Greybox HUD
 scripts/player/               Movement, camera look, sprint toggle, and interaction
 scripts/companions/           Follow behaviour for Bramble, Orin, Vesper, and later crew
 scripts/world/                Greybox geometry, alley gate, practice interactable, Scene 2 set pieces, mooring locks, helm, archive lenses, bazaar shutters, and scene roots
-scripts/story/                Chapter 1 scene directors, Chapter 2 library directors, and Chapter 3 bazaar directors
+scripts/story/                Shared SceneDirector base, Chapter 1 scene directors, Chapter 2 library directors, and Chapter 3 bazaar directors
 scripts/ui/                   HUD, on-screen prompts, and dialogue
 scripts/core/                 Shared helpers, story rules, launch flags, and input defaults
 project.godot                 Godot project
@@ -176,6 +176,7 @@ TheUnbinding.sln              Solution for Rider
 tests/TheUnbinding.Tests/     xUnit tests for Chapter 1, Chapter 2, and Chapter 3 C# rules
 tools/run-chapter1-regression.sh  Headless Chapter 1 regression runner
 tools/run-chapter2-regression.sh  Headless Chapter 2 regression runner
+tools/run-playthrough.sh      Key-press playthrough from Chapter 2 into Chapter 3
 tools/run-chapter3-regression.sh  Headless Chapter 3 regression runner
 .github/workflows/ci.yml      CI: build, unit tests, regression, Windows artifact
 ```

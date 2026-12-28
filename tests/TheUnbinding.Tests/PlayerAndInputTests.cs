@@ -53,6 +53,20 @@ public class PlayerAndInputTests
     }
 
     [Fact]
+    public void Story_lock_settles_a_mid_air_captain_but_never_fights_a_carried_one()
+    {
+        const float gravity = 9.8f;
+        const float dt = 0.1f;
+
+        Assert.Equal(-0.98f, PlayerMotionMath.StoryLockedFallSpeed(0f, false, false, gravity, dt), 3);
+        Assert.Equal(-2.98f, PlayerMotionMath.StoryLockedFallSpeed(-2f, false, false, gravity, dt), 3);
+        // A jump cut short by dialogue stops rising at once.
+        Assert.Equal(-0.98f, PlayerMotionMath.StoryLockedFallSpeed(4.6f, false, false, gravity, dt), 3);
+        Assert.Equal(0f, PlayerMotionMath.StoryLockedFallSpeed(-2f, true, false, gravity, dt));
+        Assert.Equal(0f, PlayerMotionMath.StoryLockedFallSpeed(-2f, false, true, gravity, dt));
+    }
+
+    [Fact]
     public void Story_and_mooring_prompts_stay_quiet_until_enabled()
     {
         Assert.False(InteractableRules.StoryCanUse(false, false));

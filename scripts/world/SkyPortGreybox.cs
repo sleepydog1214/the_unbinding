@@ -8,6 +8,9 @@ namespace TheUnbinding.World;
 /// </summary>
 public partial class SkyPortGreybox : Node3D
 {
+    /// <summary>Choices and progress shared by the Chapter 1 directors. Reloading the scene starts fresh.</summary>
+    public Chapter1State Story { get; } = new();
+
     public override void _Ready()
     {
         InputActions.EnsureDefaults();

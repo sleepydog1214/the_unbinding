@@ -65,6 +65,7 @@ FollowGroup = "companion_vesper"
 FollowEnabled = false
 
 [node name="Hud" parent="." instance=ExtResource("5_hud")]
+ChapterTitle = "Chapter 3 Greybox"
 
 [node name="Chapter3ArrivalDirector" type="Node3D" parent="."]
 script = ExtResource("6_arrival")

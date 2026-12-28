@@ -94,6 +94,14 @@ dotnet build TheUnbinding.sln -c Debug
 tools/run-chapter3-regression.sh
 ```
 
+Play Chapter 2 into Chapter 3 with key presses only:
+
+```bash
+tools/run-playthrough.sh
+```
+
+The regressions place the captain at each beat. The playthrough walks there, locks the Twilight heading, and crosses into the bazaar. Run it after changes to level geometry, interactables, or the chapter handoff. Set `PLAY_SHOTS` to a folder and run the script in `tools/playthrough/` without `--headless` to save screenshots.
+
 Single-scene verify runs are documented in [docs/chapter-01-run.md](docs/chapter-01-run.md), [docs/chapter-02-run.md](docs/chapter-02-run.md), and [docs/chapter-03-run.md](docs/chapter-03-run.md).
 
 ## Godot scene conventions
@@ -114,6 +122,9 @@ If two people must edit the same scene, split the work or land the first pull re
 - Target Godot 4.8 and .NET 10. Do not retarget the SDK without a dedicated pull request.
 - Keep Chapter 1, Chapter 2, and Chapter 3 story rules in `scripts/core/` when the rule can be tested without the Godot runtime.
 - Add or update unit tests when you change those rules.
+- Derive scene directors from `SceneDirector` (Chapter 1 scenes from `Chapter1Director`). It holds the shared confirm, dialogue-wheel, cutscene-camera, and set-piece helpers.
+- Record choices and progress that a later Chapter 1 scene reads in `Chapter1State`, not in a public property on a director.
+- Use `SetStoryLocked(true)` for dialogue; the captain still settles to the floor. Add `carried: true` when the director moves the captain itself.
 - Run regression after changes to scene directors, verify flags, or greybox collision.
 - Do not commit secrets, export credentials, or personal IDE state.
 

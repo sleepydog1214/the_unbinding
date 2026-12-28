@@ -1,8 +1,6 @@
 using Godot;
 using TheUnbinding.Companions;
 using TheUnbinding.Core;
-using TheUnbinding.Player;
-using TheUnbinding.Ui;
 using TheUnbinding.World;
 
 namespace TheUnbinding.Story;
@@ -12,7 +10,7 @@ namespace TheUnbinding.Story;
 /// then three broker shutters match their stall rings. Optional escalating hints
 /// from Orin. No fail state.
 /// </summary>
-public partial class Chapter3EncounterDirector : Node3D
+public partial class Chapter3EncounterDirector : SceneDirector
 {
     private enum Phase
     {
@@ -24,9 +22,6 @@ public partial class Chapter3EncounterDirector : Node3D
     }
 
     private Phase _phase = Phase.Waiting;
-    private PlayerController? _player;
-    private HudController? _hud;
-    private CompanionFollower? _bramble;
     private CompanionFollower? _orin;
     private BazaarShutter[] _shutters = [];
     private StoryInteractable? _flourish;
@@ -38,8 +33,6 @@ public partial class Chapter3EncounterDirector : Node3D
     private Node3D? _ruffianA;
     private Node3D? _ruffianB;
     private Node3D? _ruffianC;
-    private string? _pendingFeedback;
-    private float _pendingFeedbackSeconds = 4f;
     private int _hintLevel;
     private bool _ruffiansDrivenOff;
     private bool _unlockStarted;
@@ -54,6 +47,8 @@ public partial class Chapter3EncounterDirector : Node3D
     public int HintLevel => _hintLevel;
     public bool RuffiansDrivenOff => _ruffiansDrivenOff;
     public bool PuzzleSolved => _phase is Phase.Unlocking or Phase.Complete;
+
+    protected override string LevelName => "TwilightBazaarLevel";
 
     public override void _Ready()
     {
@@ -82,13 +77,9 @@ public partial class Chapter3EncounterDirector : Node3D
         _directPragmatic = directPragmatic;
         _dashingSwashbuckler = dashingSwashbuckler;
         _phase = Phase.Ruffians;
-        if (_flourish != null)
-        {
-            _flourish.StoryEnabled = true;
-            _flourish.Rearm();
-        }
+        SetStoryEnabled(_flourish, true);
 
-        _hud?.ShowFeedback(
+        Hud?.ShowFeedback(
             directPragmatic
                 ? "Ruffians hold the vault lane. Call Vesper’s flourish, then match the three shutters. Ask Orin if you want a hint."
                 : "Bazaar ruffians block the broker vault. Call Vesper’s flourish with one press, then match each shutter to its stall ring.",
@@ -103,27 +94,25 @@ public partial class Chapter3EncounterDirector : Node3D
 
     private void BindWorld()
     {
-        _player = GetTree().GetFirstNodeInGroup("player") as PlayerController;
-        _hud = GetTree().GetFirstNodeInGroup("hud") as HudController;
-        _bramble = GetTree().GetFirstNodeInGroup("companion") as CompanionFollower;
-        _orin = GetTree().GetFirstNodeInGroup("companion_orin") as CompanionFollower;
+        BindCast();
+        _orin = FirstInGroup<CompanionFollower>("companion_orin");
         _shutters =
         [
-            GetNodeOrNull<BazaarShutter>("../TwilightBazaarLevel/BazaarShutterA")!,
-            GetNodeOrNull<BazaarShutter>("../TwilightBazaarLevel/BazaarShutterB")!,
-            GetNodeOrNull<BazaarShutter>("../TwilightBazaarLevel/BazaarShutterC")!
+            LevelNode<BazaarShutter>("BazaarShutterA")!,
+            LevelNode<BazaarShutter>("BazaarShutterB")!,
+            LevelNode<BazaarShutter>("BazaarShutterC")!
         ];
-        _flourish = GetNodeOrNull<StoryInteractable>("../TwilightBazaarLevel/VesperFlourish");
-        _hintLectern = GetNodeOrNull<StoryInteractable>("../TwilightBazaarLevel/OrinHintLectern");
-        _vaultGate = GetNodeOrNull<StaticBody3D>("../TwilightBazaarLevel/VaultGate");
-        _archGlow = GetNodeOrNull<OmniLight3D>("../TwilightBazaarLevel/ArchGlow");
-        var arch = GetNodeOrNull<Node3D>("../TwilightBazaarLevel/SignalArch");
+        _flourish = LevelNode<StoryInteractable>("VesperFlourish");
+        _hintLectern = LevelNode<StoryInteractable>("OrinHintLectern");
+        _vaultGate = LevelNode<StaticBody3D>("VaultGate");
+        _archGlow = LevelNode<OmniLight3D>("ArchGlow");
+        var arch = LevelNode<Node3D>("SignalArch");
         _archMesh = arch?.GetNodeOrNull<MeshInstance3D>("Mesh")
             ?? arch?.FindChild("Mesh", recursive: true, owned: false) as MeshInstance3D;
         _archMaterial = _archMesh?.MaterialOverride as StandardMaterial3D;
-        _ruffianA = GetNodeOrNull<Node3D>("../TwilightBazaarLevel/RuffianA");
-        _ruffianB = GetNodeOrNull<Node3D>("../TwilightBazaarLevel/RuffianB");
-        _ruffianC = GetNodeOrNull<Node3D>("../TwilightBazaarLevel/RuffianC");
+        _ruffianA = LevelNode<Node3D>("RuffianA");
+        _ruffianB = LevelNode<Node3D>("RuffianB");
+        _ruffianC = LevelNode<Node3D>("RuffianC");
 
         foreach (var shutter in _shutters)
         {
@@ -136,19 +125,10 @@ public partial class Chapter3EncounterDirector : Node3D
             shutter.ShutterAligned += OnShutterAligned;
         }
 
-        if (_flourish != null)
-        {
-            _flourish.Activated -= OnFlourishUsed;
-            _flourish.Activated += OnFlourishUsed;
-            _flourish.StoryEnabled = false;
-        }
-
-        if (_hintLectern != null)
-        {
-            _hintLectern.Activated -= OnHintAsked;
-            _hintLectern.Activated += OnHintAsked;
-            _hintLectern.StoryEnabled = false;
-        }
+        Rebind(_flourish, OnFlourishUsed);
+        Rebind(_hintLectern, OnHintAsked);
+        SetStoryEnabled(_flourish, false);
+        SetStoryEnabled(_hintLectern, false);
 
         _verify = ChapterLaunch.IsChapter3VerifyRequested(OS.GetEnvironment);
         _verifyWantsHint = ChapterLaunch.ParseChapter3Hint(OS.GetEnvironment(ChapterLaunch.Chapter3HintEnvVar)) == 1;
@@ -203,20 +183,7 @@ public partial class Chapter3EncounterDirector : Node3D
             return;
         }
 
-        if (ruffian is CollisionObject3D body)
-        {
-            body.CollisionLayer = 0;
-            body.CollisionMask = 0;
-        }
-
-        foreach (var child in ruffian.GetChildren())
-        {
-            if (child is CollisionShape3D shape)
-            {
-                shape.Disabled = true;
-            }
-        }
-
+        DisableBody(ruffian as StaticBody3D);
         var tween = CreateTween();
         tween.TweenProperty(ruffian, "global_position", destination, 0.55f)
             .SetTrans(Tween.TransitionType.Sine)
@@ -234,14 +201,7 @@ public partial class Chapter3EncounterDirector : Node3D
             }
         }
 
-        if (_hintLectern != null)
-        {
-            _hintLectern.StoryEnabled = enabled;
-            if (enabled)
-            {
-                _hintLectern.Rearm();
-            }
-        }
+        SetStoryEnabled(_hintLectern, enabled);
     }
 
     private void OnHintAsked(StoryInteractable lectern)
@@ -309,7 +269,7 @@ public partial class Chapter3EncounterDirector : Node3D
         _phase = Phase.Unlocking;
         EnablePuzzle(false);
         LightArch();
-        _hud?.ShowFeedback(Chapter3StoryRules.UnlockFeedback(_directPragmatic), 8f);
+        Hud?.ShowFeedback(Chapter3StoryRules.UnlockFeedback(_directPragmatic), 8f);
         GD.Print("The Unbinding: last broker shutter aligned. The signal arch wakes.");
         GetTree().CreateTimer(1.4).Timeout += FinishUnlock;
     }
@@ -322,7 +282,7 @@ public partial class Chapter3EncounterDirector : Node3D
         }
 
         _phase = Phase.Complete;
-        var join = GetTree().GetFirstNodeInGroup("chapter3_join") as Chapter3JoinDirector;
+        var join = FirstInGroup<Chapter3JoinDirector>("chapter3_join");
         join?.BeginAfterEncounter(_curiousExplorer);
         GD.Print("The Unbinding: broker vault is open. Vesper can join the party.");
     }
@@ -334,19 +294,10 @@ public partial class Chapter3EncounterDirector : Node3D
             return;
         }
 
-        _vaultGate.CollisionLayer = 0;
-        _vaultGate.CollisionMask = 0;
-        foreach (var child in _vaultGate.GetChildren())
-        {
-            if (child is CollisionShape3D shape)
-            {
-                shape.Disabled = true;
-            }
-        }
-
+        DisableBody(_vaultGate);
         var fade = CreateTween();
-        fade.TweenProperty(_vaultGate, "position:y", _vaultGate.Position.Y - 2.4f, 0.8f);
-        var label = GetNodeOrNull<Node3D>("../TwilightBazaarLevel/VaultGateLabel");
+        fade.TweenProperty(_vaultGate, "position:y", _vaultGate.Position.Y - 3.4f, 0.8f);
+        var label = LevelNode<Node3D>("VaultGateLabel");
         if (label != null)
         {
             label.Visible = false;
@@ -371,7 +322,7 @@ public partial class Chapter3EncounterDirector : Node3D
 
     private void UpdateVerify(float dt)
     {
-        if (_player == null)
+        if (Captain == null)
         {
             return;
         }
@@ -384,7 +335,7 @@ public partial class Chapter3EncounterDirector : Node3D
 
         if (_phase == Phase.Ruffians && _flourish != null)
         {
-            _player.PlaceAt(_flourish.GlobalPosition + new Vector3(0f, 0.12f, 1.15f));
+            Captain.PlaceAt(_flourish.GlobalPosition + new Vector3(0f, 0.12f, 1.15f));
             SnapCrew();
             OnFlourishUsed(_flourish);
             _verifyWait = 0.4f;
@@ -421,7 +372,7 @@ public partial class Chapter3EncounterDirector : Node3D
             return;
         }
 
-        _player.PlaceAt(next.GlobalPosition + new Vector3(0f, 0.12f, 1.15f));
+        Captain.PlaceAt(next.GlobalPosition + new Vector3(0f, 0.12f, 1.15f));
         SnapCrew();
         next.StoryEnabled = true;
         next.CycleOnce();
@@ -430,25 +381,8 @@ public partial class Chapter3EncounterDirector : Node3D
 
     private void SnapCrew()
     {
-        _bramble?.SnapToTarget();
+        Companion?.SnapToTarget();
         _orin?.SnapToTarget();
-    }
-
-    private void QueueFeedback(string text, float seconds)
-    {
-        _pendingFeedback = text;
-        _pendingFeedbackSeconds = seconds;
-    }
-
-    private void FlushPendingFeedback()
-    {
-        if (string.IsNullOrEmpty(_pendingFeedback))
-        {
-            return;
-        }
-
-        _hud?.ShowFeedback(_pendingFeedback, _pendingFeedbackSeconds);
-        _pendingFeedback = null;
     }
 
     private BazaarShutter? FirstUnsolvedShutter()

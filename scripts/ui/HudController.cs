@@ -7,6 +7,9 @@ public partial class HudController : CanvasLayer
     private const string HintText =
         "WASD move   Mouse / right stick look   Shift or L1 sprint toggle   Space jump   E or X interact   Space / click / A confirm   Esc free cursor";
 
+    /// <summary>Shown in the banner. Each chapter scene sets its own.</summary>
+    [Export] public string ChapterTitle { get; set; } = "Chapter 1 Greybox";
+
     private Label? _hint;
     private Label? _sprint;
     private Control? _promptRoot;
@@ -48,6 +51,12 @@ public partial class HudController : CanvasLayer
         _choices[1] = GetNodeOrNull<Button>("%Choice1")!;
         _choices[2] = GetNodeOrNull<Button>("%Choice2")!;
         _journal = GetNodeOrNull<Label>("%JournalNote");
+
+        var title = GetNodeOrNull<Label>("Margin/VBox/TitleLabel");
+        if (title != null)
+        {
+            title.Text = $"The Unbinding  ·  {ChapterTitle}";
+        }
 
         if (_hint != null)
         {

@@ -1,7 +1,5 @@
 using Godot;
 using TheUnbinding.Core;
-using TheUnbinding.Player;
-using TheUnbinding.Ui;
 
 namespace TheUnbinding.Story;
 
@@ -9,7 +7,7 @@ namespace TheUnbinding.Story;
 /// Chapter 2 meeting with Orin. Three voices, every choice continues, then the
 /// archive-lens puzzle begins.
 /// </summary>
-public partial class Chapter2OrinDirector : Node3D
+public partial class Chapter2OrinDirector : SceneDirector
 {
     private enum Phase
     {
@@ -21,24 +19,21 @@ public partial class Chapter2OrinDirector : Node3D
     }
 
     private Phase _phase = Phase.Waiting;
-    private PlayerController? _player;
-    private HudController? _hud;
     private string[] _lines = [];
     private int _lineIndex;
     private int _choiceHighlight;
-    private readonly ConfirmGate _confirmGate = new();
-    private bool _navHeld;
     private Chapter2StoryRules.OrinChoice? _choice;
     private bool _verify;
     private float _verifyWait;
     private int _verifyChoice = 1;
-    private bool _hudBound;
     private bool _curiousFromArrival;
 
     public bool ChoseCuriousExplorer => _choice == Chapter2StoryRules.OrinChoice.CuriousExplorer;
     public bool ChoseDirectPragmatic => _choice == Chapter2StoryRules.OrinChoice.DirectPragmatic;
     public bool ChoseDashingSwashbuckler => _choice == Chapter2StoryRules.OrinChoice.DashingSwashbuckler;
     public Chapter2StoryRules.OrinChoice? Choice => _choice;
+
+    protected override string LevelName => "SunkenLibraryLevel";
 
     public override void _Ready()
     {
@@ -49,7 +44,7 @@ public partial class Chapter2OrinDirector : Node3D
     public override void _Process(double delta)
     {
         var dt = (float)delta;
-        _confirmGate.Tick(dt);
+        TickConfirm(dt);
 
         if (_phase is Phase.Waiting or Phase.Complete)
         {
@@ -58,10 +53,10 @@ public partial class Chapter2OrinDirector : Node3D
 
         if (_phase == Phase.Choice)
         {
-            UpdateChoiceNavigation();
+            UpdateChoiceHighlight(ref _choiceHighlight, Chapter2StoryRules.OrinChoiceLabels.Length);
         }
 
-        if (WantsConfirm())
+        if (WantsConfirm(choosing: _phase == Phase.Choice))
         {
             HandleConfirm();
         }
@@ -79,23 +74,10 @@ public partial class Chapter2OrinDirector : Node3D
             return;
         }
 
-        if (@event is InputEventKey { Pressed: true, Echo: false } key)
+        if (TryReadChoiceKey(@event, 3, out var index))
         {
-            if (key.PhysicalKeycode is Key.Key1 or Key.Kp1)
-            {
-                Choose(0);
-                GetViewport().SetInputAsHandled();
-            }
-            else if (key.PhysicalKeycode is Key.Key2 or Key.Kp2)
-            {
-                Choose(1);
-                GetViewport().SetInputAsHandled();
-            }
-            else if (key.PhysicalKeycode is Key.Key3 or Key.Kp3)
-            {
-                Choose(2);
-                GetViewport().SetInputAsHandled();
-            }
+            Choose(index);
+            GetViewport().SetInputAsHandled();
         }
     }
 
@@ -111,9 +93,9 @@ public partial class Chapter2OrinDirector : Node3D
         _phase = Phase.Greeting;
         _lineIndex = 0;
         _lines = Chapter2StoryRules.OrinGreetingLines();
-        _player?.SetStoryLocked(true);
+        Captain?.SetStoryLocked(true);
         ShowCurrentLine();
-        ArmConfirmGate();
+        ArmConfirm();
         GD.Print("The Unbinding: Orin greets the captain in the Sunken Library.");
         if (_verify)
         {
@@ -123,13 +105,8 @@ public partial class Chapter2OrinDirector : Node3D
 
     private void BindWorld()
     {
-        _player = GetTree().GetFirstNodeInGroup("player") as PlayerController;
-        _hud = GetTree().GetFirstNodeInGroup("hud") as HudController;
-        if (_hud != null && !_hudBound)
-        {
-            _hud.DialogueChoicePressed += Choose;
-            _hudBound = true;
-        }
+        BindCast();
+        BindChoices(Choose);
 
         _verify = ChapterLaunch.IsChapter2VerifyRequested(OS.GetEnvironment);
         _verifyChoice = ChapterLaunch.ParseChapter2Choice(OS.GetEnvironment(ChapterLaunch.Chapter2ChoiceEnvVar));
@@ -151,9 +128,9 @@ public partial class Chapter2OrinDirector : Node3D
             : _choice == null
                 ? "Sunken Library"
                 : Chapter2StoryRules.OrinResultSpeaker(_choice.Value, _lineIndex);
-        _hud?.ShowDialogueLine(speaker, _lines[_lineIndex], "Space  /  Click  /  A     Continue");
-        _player?.SetMouseCaptured(false);
-        _player?.SetStoryLocked(true);
+        Hud?.ShowDialogueLine(speaker, _lines[_lineIndex], ContinueHint);
+        Captain?.SetMouseCaptured(false);
+        Captain?.SetStoryLocked(true);
     }
 
     private void HandleConfirm()
@@ -170,7 +147,7 @@ public partial class Chapter2OrinDirector : Node3D
     private void AdvanceLine()
     {
         _lineIndex++;
-        ArmConfirmGate();
+        ArmConfirm();
         if (_lineIndex < _lines.Length)
         {
             ShowCurrentLine();
@@ -193,13 +170,13 @@ public partial class Chapter2OrinDirector : Node3D
     {
         _phase = Phase.Choice;
         _choiceHighlight = 0;
-        _hud?.ShowDialogueChoices(
+        Hud?.ShowDialogueChoices(
             "Captain",
             Chapter2StoryRules.OrinChoicePrompt,
             Chapter2StoryRules.OrinChoiceLabels,
             _choiceHighlight);
-        _player?.SetMouseCaptured(false);
-        ArmConfirmGate();
+        Captain?.SetMouseCaptured(false);
+        ArmConfirm();
         GD.Print("The Unbinding: Chapter 2 dialogue wheel ready.");
     }
 
@@ -216,13 +193,13 @@ public partial class Chapter2OrinDirector : Node3D
         _lines = Chapter2StoryRules.OrinResultLines(_choice.Value);
         if (Chapter2StoryRules.OrinAddsJournal(_choice.Value) || _curiousFromArrival)
         {
-            _hud?.ShowJournalNote(Chapter2StoryRules.CuriousJournalNote);
+            Hud?.ShowJournalNote(Chapter2StoryRules.CuriousJournalNote);
         }
 
-        var arrival = GetTree().GetFirstNodeInGroup("chapter2_arrival") as Chapter2ArrivalDirector;
+        var arrival = FirstInGroup<Chapter2ArrivalDirector>("chapter2_arrival");
         arrival?.MarkCuriousExplorer(ChoseCuriousExplorer || _curiousFromArrival);
         ShowCurrentLine();
-        ArmConfirmGate();
+        ArmConfirm();
         GD.Print($"The Unbinding: Chapter 2 choice — {_choice}.");
     }
 
@@ -234,10 +211,10 @@ public partial class Chapter2OrinDirector : Node3D
         }
 
         _phase = Phase.Complete;
-        _hud?.HideDialogue();
-        _player?.SetStoryLocked(false);
-        _player?.SetMouseCaptured(true);
-        var puzzle = GetTree().GetFirstNodeInGroup("chapter2_puzzle") as Chapter2PuzzleDirector;
+        Hud?.HideDialogue();
+        Captain?.SetStoryLocked(false);
+        Captain?.SetMouseCaptured(true);
+        var puzzle = FirstInGroup<Chapter2PuzzleDirector>("chapter2_puzzle");
         puzzle?.BeginFromOrin(ChoseCuriousExplorer || _curiousFromArrival, ChoseDirectPragmatic);
         GD.Print("The Unbinding: Orin’s greeting is done. The archive lenses are ready.");
     }
@@ -251,7 +228,7 @@ public partial class Chapter2OrinDirector : Node3D
         }
 
         _verifyWait = 0.4f;
-        _confirmGate.ForceReady();
+        ForceConfirmReady();
         if (_phase == Phase.Choice)
         {
             Choose(_verifyChoice);
@@ -259,74 +236,5 @@ public partial class Chapter2OrinDirector : Node3D
         }
 
         HandleConfirm();
-    }
-
-    private void UpdateChoiceNavigation()
-    {
-        var axis = Input.GetVector("move_left", "move_right", "move_forward", "move_back");
-        var look = Input.GetVector("look_left", "look_right", "look_up", "look_down");
-        var vertical = ChoiceNavigation.DominantVertical(axis.Y, look.Y);
-        if (!ChoiceNavigation.AxisEngaged(vertical))
-        {
-            _navHeld = false;
-            return;
-        }
-
-        if (_navHeld)
-        {
-            return;
-        }
-
-        _navHeld = true;
-        _choiceHighlight = ChoiceNavigation.Step(_choiceHighlight, 3, vertical);
-        _hud?.SetDialogueChoiceHighlight(_choiceHighlight);
-    }
-
-    private bool WantsConfirm()
-    {
-        var held = Input.IsActionPressed("confirm") || Input.IsActionPressed("interact");
-        var confirmPressed = Input.IsActionJustPressed("confirm") || Input.IsActionJustPressed("interact");
-        if (!_confirmGate.TryConsume(held, confirmPressed))
-        {
-            return false;
-        }
-
-        if (_phase == Phase.Choice && MouseConfirmOnly())
-        {
-            return false;
-        }
-
-        return true;
-    }
-
-    private static bool MouseConfirmOnly()
-    {
-        if (!Input.IsMouseButtonPressed(MouseButton.Left))
-        {
-            return false;
-        }
-
-        return !Input.IsPhysicalKeyPressed(Key.Space)
-            && !Input.IsPhysicalKeyPressed(Key.Enter)
-            && !Input.IsPhysicalKeyPressed(Key.E)
-            && !AnyJoyConfirmPressed();
-    }
-
-    private static bool AnyJoyConfirmPressed()
-    {
-        foreach (var device in Input.GetConnectedJoypads())
-        {
-            if (Input.IsJoyButtonPressed(device, JoyButton.A) || Input.IsJoyButtonPressed(device, JoyButton.X))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private void ArmConfirmGate()
-    {
-        _confirmGate.Arm();
     }
 }

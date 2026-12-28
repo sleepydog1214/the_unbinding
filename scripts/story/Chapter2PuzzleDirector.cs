@@ -1,9 +1,5 @@
-using System;
 using Godot;
-using TheUnbinding.Companions;
 using TheUnbinding.Core;
-using TheUnbinding.Player;
-using TheUnbinding.Ui;
 using TheUnbinding.World;
 
 namespace TheUnbinding.Story;
@@ -12,7 +8,7 @@ namespace TheUnbinding.Story;
 /// Chapter 2 archive-lens puzzle. Match each lens to its waystone ring.
 /// Optional escalating hints from Orin. No fail state.
 /// </summary>
-public partial class Chapter2PuzzleDirector : Node3D
+public partial class Chapter2PuzzleDirector : SceneDirector
 {
     private enum Phase
     {
@@ -23,17 +19,12 @@ public partial class Chapter2PuzzleDirector : Node3D
     }
 
     private Phase _phase = Phase.Waiting;
-    private PlayerController? _player;
-    private HudController? _hud;
-    private CompanionFollower? _bramble;
     private ArchiveLens[] _lenses = [];
     private StoryInteractable? _hintLectern;
     private StaticBody3D? _archiveGate;
     private OmniLight3D? _waystoneGlow;
     private MeshInstance3D? _waystoneMesh;
     private StandardMaterial3D? _waystoneMaterial;
-    private string? _pendingFeedback;
-    private float _pendingFeedbackSeconds = 4f;
     private int _hintLevel;
     private bool _unlockStarted;
     private bool _curiousExplorer;
@@ -45,6 +36,8 @@ public partial class Chapter2PuzzleDirector : Node3D
 
     public int HintLevel => _hintLevel;
     public bool PuzzleSolved => _phase is Phase.Unlocking or Phase.Complete;
+
+    protected override string LevelName => "SunkenLibraryLevel";
 
     public override void _Ready()
     {
@@ -73,7 +66,7 @@ public partial class Chapter2PuzzleDirector : Node3D
         _directPragmatic = directPragmatic;
         _phase = Phase.Puzzle;
         EnablePuzzle(true);
-        _hud?.ShowFeedback(
+        Hud?.ShowFeedback(
             directPragmatic
                 ? "Align the three archive lenses. The waystone will do the rest. Ask Orin if you want a hint."
                 : "Match each archive lens to the glowing ring beside it. Ask Orin if you want a hint.",
@@ -88,19 +81,17 @@ public partial class Chapter2PuzzleDirector : Node3D
 
     private void BindWorld()
     {
-        _player = GetTree().GetFirstNodeInGroup("player") as PlayerController;
-        _hud = GetTree().GetFirstNodeInGroup("hud") as HudController;
-        _bramble = GetTree().GetFirstNodeInGroup("companion") as CompanionFollower;
+        BindCast();
         _lenses =
         [
-            GetNodeOrNull<ArchiveLens>("../SunkenLibraryLevel/ArchiveLensA")!,
-            GetNodeOrNull<ArchiveLens>("../SunkenLibraryLevel/ArchiveLensB")!,
-            GetNodeOrNull<ArchiveLens>("../SunkenLibraryLevel/ArchiveLensC")!
+            LevelNode<ArchiveLens>("ArchiveLensA")!,
+            LevelNode<ArchiveLens>("ArchiveLensB")!,
+            LevelNode<ArchiveLens>("ArchiveLensC")!
         ];
-        _hintLectern = GetNodeOrNull<StoryInteractable>("../SunkenLibraryLevel/OrinHintLectern");
-        _archiveGate = GetNodeOrNull<StaticBody3D>("../SunkenLibraryLevel/ArchiveGate");
-        _waystoneGlow = GetNodeOrNull<OmniLight3D>("../SunkenLibraryLevel/WaystoneGlow");
-        var waystone = GetNodeOrNull<Node3D>("../SunkenLibraryLevel/ArchiveWaystone");
+        _hintLectern = LevelNode<StoryInteractable>("OrinHintLectern");
+        _archiveGate = LevelNode<StaticBody3D>("ArchiveGate");
+        _waystoneGlow = LevelNode<OmniLight3D>("WaystoneGlow");
+        var waystone = LevelNode<Node3D>("ArchiveWaystone");
         _waystoneMesh = waystone?.GetNodeOrNull<MeshInstance3D>("Mesh")
             ?? waystone?.FindChild("Mesh", recursive: true, owned: false) as MeshInstance3D;
         _waystoneMaterial = _waystoneMesh?.MaterialOverride as StandardMaterial3D;
@@ -116,12 +107,8 @@ public partial class Chapter2PuzzleDirector : Node3D
             lens.LensAligned += OnLensAligned;
         }
 
-        if (_hintLectern != null)
-        {
-            _hintLectern.Activated -= OnHintAsked;
-            _hintLectern.Activated += OnHintAsked;
-            _hintLectern.StoryEnabled = false;
-        }
+        Rebind(_hintLectern, OnHintAsked);
+        SetStoryEnabled(_hintLectern, false);
 
         _verify = ChapterLaunch.IsChapter2VerifyRequested(OS.GetEnvironment);
         _verifyWantsHint = ChapterLaunch.ParseChapter2Hint(OS.GetEnvironment(ChapterLaunch.Chapter2HintEnvVar)) == 1;
@@ -141,14 +128,7 @@ public partial class Chapter2PuzzleDirector : Node3D
             }
         }
 
-        if (_hintLectern != null)
-        {
-            _hintLectern.StoryEnabled = enabled;
-            if (enabled)
-            {
-                _hintLectern.Rearm();
-            }
-        }
+        SetStoryEnabled(_hintLectern, enabled);
     }
 
     private void OnHintAsked(StoryInteractable lectern)
@@ -217,7 +197,7 @@ public partial class Chapter2PuzzleDirector : Node3D
         EnablePuzzle(false);
         OpenArchiveGate();
         LightWaystone();
-        _hud?.ShowFeedback(Chapter2StoryRules.UnlockFeedback(_directPragmatic), 8f);
+        Hud?.ShowFeedback(Chapter2StoryRules.UnlockFeedback(_directPragmatic), 8f);
         GD.Print("The Unbinding: last archive lens aligned. The waystone wakes.");
         GetTree().CreateTimer(1.4).Timeout += FinishUnlock;
     }
@@ -230,7 +210,7 @@ public partial class Chapter2PuzzleDirector : Node3D
         }
 
         _phase = Phase.Complete;
-        var join = GetTree().GetFirstNodeInGroup("chapter2_join") as Chapter2JoinDirector;
+        var join = FirstInGroup<Chapter2JoinDirector>("chapter2_join");
         join?.BeginAfterPuzzle(_curiousExplorer);
         GD.Print("The Unbinding: archive gallery gate is open. Orin can join the party.");
     }
@@ -242,19 +222,10 @@ public partial class Chapter2PuzzleDirector : Node3D
             return;
         }
 
-        _archiveGate.CollisionLayer = 0;
-        _archiveGate.CollisionMask = 0;
-        foreach (var child in _archiveGate.GetChildren())
-        {
-            if (child is CollisionShape3D shape)
-            {
-                shape.Disabled = true;
-            }
-        }
-
+        DisableBody(_archiveGate);
         var fade = CreateTween();
-        fade.TweenProperty(_archiveGate, "position:y", _archiveGate.Position.Y - 2.4f, 0.8f);
-        var label = GetNodeOrNull<Node3D>("../SunkenLibraryLevel/ArchiveGateLabel");
+        fade.TweenProperty(_archiveGate, "position:y", _archiveGate.Position.Y - 3.4f, 0.8f);
+        var label = LevelNode<Node3D>("ArchiveGateLabel");
         if (label != null)
         {
             label.Visible = false;
@@ -279,7 +250,7 @@ public partial class Chapter2PuzzleDirector : Node3D
 
     private void UpdateVerify(float dt)
     {
-        if (_player == null || _phase != Phase.Puzzle)
+        if (Captain == null || _phase != Phase.Puzzle)
         {
             return;
         }
@@ -315,28 +286,11 @@ public partial class Chapter2PuzzleDirector : Node3D
             return;
         }
 
-        _player.PlaceAt(next.GlobalPosition + new Vector3(0f, 0.12f, 1.15f));
-        _bramble?.SnapToTarget();
+        Captain.PlaceAt(next.GlobalPosition + new Vector3(0f, 0.12f, 1.15f));
+        Companion?.SnapToTarget();
         next.StoryEnabled = true;
         next.CycleOnce();
         _verifyWait = 0.42f;
-    }
-
-    private void QueueFeedback(string text, float seconds)
-    {
-        _pendingFeedback = text;
-        _pendingFeedbackSeconds = seconds;
-    }
-
-    private void FlushPendingFeedback()
-    {
-        if (string.IsNullOrEmpty(_pendingFeedback))
-        {
-            return;
-        }
-
-        _hud?.ShowFeedback(_pendingFeedback, _pendingFeedbackSeconds);
-        _pendingFeedback = null;
     }
 
     private ArchiveLens? FirstUnsolvedLens()

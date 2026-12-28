@@ -1,9 +1,5 @@
-using System;
 using Godot;
-using TheUnbinding.Companions;
 using TheUnbinding.Core;
-using TheUnbinding.Player;
-using TheUnbinding.Ui;
 using TheUnbinding.World;
 
 namespace TheUnbinding.Story;
@@ -12,7 +8,7 @@ namespace TheUnbinding.Story;
 /// Chapter 1 Scene 3: first sight of The Lantern, three mooring locks, optional hint
 /// and flavour, then boarding. Scene 4 begins on the deck.
 /// </summary>
-public partial class Scene3Director : Node3D
+public partial class Scene3Director : Chapter1Director
 {
     private enum Phase
     {
@@ -27,12 +23,6 @@ public partial class Scene3Director : Node3D
     private const float RevealSeconds = 4.4f;
 
     private Phase _phase = Phase.Waiting;
-    private PlayerController? _player;
-    private HudController? _hud;
-    private Camera3D? _playerCamera;
-    private Camera3D? _revealCamera;
-    private CompanionFollower? _companion;
-    private Scene1Director? _scene1;
     private MooringLock[] _locks = [];
     private StoryInteractable? _hintPlaque;
     private StoryInteractable? _logbook;
@@ -40,8 +30,6 @@ public partial class Scene3Director : Node3D
     private Node3D? _gangplank;
     private StaticBody3D? _gangplankBarrier;
     private Node3D? _heldKey;
-    private string? _pendingFeedback;
-    private float _pendingFeedbackSeconds = 4f;
     private Node3D? _compassKey;
     private MeshInstance3D? _hull;
     private StandardMaterial3D? _hullMaterial;
@@ -51,15 +39,12 @@ public partial class Scene3Director : Node3D
     private Node3D? _skiff;
     private float _revealElapsed;
     private float _humTime;
-    private readonly ConfirmGate _confirmGate = new();
     private int _hintLevel;
-    private bool _logRead;
     private bool _unlockStarted;
     private bool _boardingMove;
     private bool _verify;
     private bool _verifyHintDone;
     private float _verifyWait;
-    private string _route = "trolley";
 
     public override void _Ready()
     {
@@ -70,7 +55,7 @@ public partial class Scene3Director : Node3D
     public override void _Process(double delta)
     {
         var dt = (float)delta;
-        _confirmGate.Tick(dt);
+        TickConfirm(dt);
         PulseKeyAndHull(dt);
         FlushPendingFeedback();
 
@@ -99,7 +84,7 @@ public partial class Scene3Director : Node3D
         }
     }
 
-    public void BeginFromBerth(string route)
+    public void BeginFromBerth()
     {
         if (_phase != Phase.Waiting)
         {
@@ -107,10 +92,9 @@ public partial class Scene3Director : Node3D
         }
 
         BindWorld();
-        _route = string.IsNullOrEmpty(route) ? "trolley" : route;
         _phase = Phase.Reveal;
         DisableScene2SetPieces();
-        _player?.SetCatwalkCamera(false);
+        Captain?.SetCatwalkCamera(false);
         EnablePuzzleInteractables(false);
         AttachHeldKey();
         StartRevealCamera();
@@ -118,41 +102,37 @@ public partial class Scene3Director : Node3D
         {
             _revealElapsed = RevealSeconds;
         }
-        _hud?.ShowOpeningBeat(
+        Hud?.ShowOpeningBeat(
             "Berth Nine. The Lantern sleeps in the forgotten drydock.",
-            "Space  /  Click  /  A     Skip");
-        ArmConfirmGate();
-        GD.Print($"The Unbinding: Scene 3 begins from the {_route} route. First sight of The Lantern.");
+            SkipHint);
+        ArmConfirm();
+        GD.Print($"The Unbinding: Scene 3 begins from the {Story.BerthRoute} route. First sight of The Lantern.");
     }
 
     private void BindWorld()
     {
-        _player = GetTree().GetFirstNodeInGroup("player") as PlayerController;
-        _hud = GetTree().GetFirstNodeInGroup("hud") as HudController;
-        _companion = GetTree().GetFirstNodeInGroup("companion") as CompanionFollower;
-        _scene1 = GetTree().GetFirstNodeInGroup("scene1") as Scene1Director;
-        _playerCamera = _player?.GetNodeOrNull<Camera3D>("CameraPivot/Camera3D");
+        BindCast();
         _locks =
         [
-            GetNodeOrNull<MooringLock>("../GreyboxLevel/MooringLockA")!,
-            GetNodeOrNull<MooringLock>("../GreyboxLevel/MooringLockB")!,
-            GetNodeOrNull<MooringLock>("../GreyboxLevel/MooringLockC")!
+            LevelNode<MooringLock>("MooringLockA")!,
+            LevelNode<MooringLock>("MooringLockB")!,
+            LevelNode<MooringLock>("MooringLockC")!
         ];
-        _hintPlaque = GetNodeOrNull<StoryInteractable>("../GreyboxLevel/HintPlaque");
-        _logbook = GetNodeOrNull<StoryInteractable>("../GreyboxLevel/DockmasterLog");
-        _gangplankBoard = GetNodeOrNull<StoryInteractable>("../GreyboxLevel/GangplankBoard");
-        _gangplank = GetNodeOrNull<Node3D>("../GreyboxLevel/Gangplank");
-        _gangplankBarrier = GetNodeOrNull<StaticBody3D>("../GreyboxLevel/GangplankBarrier");
-        _compassKey = GetNodeOrNull<Node3D>("../GreyboxLevel/CompassKey");
-        _hull = GetNodeOrNull<MeshInstance3D>("../GreyboxLevel/LanternHull/Mesh")
+        _hintPlaque = LevelNode<StoryInteractable>("HintPlaque");
+        _logbook = LevelNode<StoryInteractable>("DockmasterLog");
+        _gangplankBoard = LevelNode<StoryInteractable>("GangplankBoard");
+        _gangplank = LevelNode<Node3D>("Gangplank");
+        _gangplankBarrier = LevelNode<StaticBody3D>("GangplankBarrier");
+        _compassKey = LevelNode<Node3D>("CompassKey");
+        _hull = LevelNode<MeshInstance3D>("LanternHull/Mesh")
             ?? FindHullMesh();
         _hullMaterial = _hull?.MaterialOverride as StandardMaterial3D;
         _compassMaterial = _compassKey?.GetNodeOrNull<MeshInstance3D>("Mesh")?.MaterialOverride as StandardMaterial3D;
 
         for (var i = 0; i < _deckLights.Length; i++)
         {
-            _deckLights[i] = GetNodeOrNull<OmniLight3D>($"../GreyboxLevel/DeckLantern{i + 1}Light");
-            _deckLanterns[i] = GetNodeOrNull<MeshInstance3D>($"../GreyboxLevel/DeckLantern{i + 1}");
+            _deckLights[i] = LevelNode<OmniLight3D>($"DeckLantern{i + 1}Light");
+            _deckLanterns[i] = LevelNode<MeshInstance3D>($"DeckLantern{i + 1}");
             if (_deckLights[i] != null)
             {
                 _deckLights[i]!.LightEnergy = 0f;
@@ -176,14 +156,12 @@ public partial class Scene3Director : Node3D
             mooring.LockAligned += OnLockAligned;
         }
 
-        BindRepeatable(_hintPlaque, OnHintAsked);
-        BindRepeatable(_logbook, OnLogbookRead);
-        if (_gangplankBoard != null)
-        {
-            _gangplankBoard.Activated -= OnGangplankBoard;
-            _gangplankBoard.Activated += OnGangplankBoard;
-            _gangplankBoard.StoryEnabled = false;
-        }
+        Rebind(_hintPlaque, OnHintAsked);
+        Rebind(_logbook, OnLogbookRead);
+        Rebind(_gangplankBoard, OnGangplankBoard);
+        SetStoryEnabled(_hintPlaque, false);
+        SetStoryEnabled(_logbook, false);
+        SetStoryEnabled(_gangplankBoard, false);
 
         _verify = VerifyOptions.IsSceneRequested(OS.GetEnvironment, 3)
             || VerifyOptions.ContinuesPast(OS.GetEnvironment, 3);
@@ -195,28 +173,16 @@ public partial class Scene3Director : Node3D
 
     private MeshInstance3D? FindHullMesh()
     {
-        var hull = GetNodeOrNull<Node3D>("../GreyboxLevel/LanternHull");
+        var hull = LevelNode<Node3D>("LanternHull");
         return hull?.GetNodeOrNull<MeshInstance3D>("Mesh")
             ?? hull?.FindChild("Mesh", recursive: true, owned: false) as MeshInstance3D;
-    }
-
-    private void BindRepeatable(StoryInteractable? interactable, Action<StoryInteractable> handler)
-    {
-        if (interactable == null)
-        {
-            return;
-        }
-
-        interactable.Activated -= handler;
-        interactable.Activated += handler;
-        interactable.StoryEnabled = false;
     }
 
     private void DisableScene2SetPieces()
     {
         foreach (var name in new[] { "ZipTrolley", "DrawbridgeWinch", "CranePulley" })
         {
-            var piece = GetNodeOrNull<StoryInteractable>("../GreyboxLevel/" + name);
+            var piece = LevelNode<StoryInteractable>(name);
             if (piece != null)
             {
                 piece.StoryEnabled = false;
@@ -226,26 +192,13 @@ public partial class Scene3Director : Node3D
 
     private void StartRevealCamera()
     {
-        _revealCamera = new Camera3D
-        {
-            Name = "BerthRevealCamera",
-            Fov = 64f,
-            Current = true
-        };
-        AddChild(_revealCamera);
-        _revealCamera.GlobalPosition = new Vector3(0.2f, 0.85f, -60.6f);
-        _revealCamera.LookAt(new Vector3(0f, 1.6f, -67.4f), Vector3.Up);
-        if (_playerCamera != null)
-        {
-            _playerCamera.Current = false;
-        }
-
-        _player?.SetStoryLocked(true);
+        StartCutsceneCamera("BerthRevealCamera", 64f, new Vector3(0.2f, 0.85f, -60.6f), new Vector3(0f, 1.6f, -67.4f));
+        Captain?.SetStoryLocked(true);
     }
 
     private void UpdateReveal(float dt)
     {
-        if (_revealCamera == null)
+        if (CutsceneCamera == null)
         {
             FinishReveal();
             return;
@@ -256,10 +209,10 @@ public partial class Scene3Director : Node3D
         t = t * t * (3f - 2f * t);
         var fromPos = new Vector3(0.2f, 0.85f, -60.6f);
         var toPos = new Vector3(-1.4f, 5.2f, -59.4f);
-        _revealCamera.GlobalPosition = fromPos.Lerp(toPos, t);
+        CutsceneCamera.GlobalPosition = fromPos.Lerp(toPos, t);
         var lookFrom = new Vector3(0f, 1.4f, -67.2f);
         var lookTo = new Vector3(0f, 4.6f, -68.4f);
-        _revealCamera.LookAt(lookFrom.Lerp(lookTo, t), Vector3.Up);
+        CutsceneCamera.LookAt(lookFrom.Lerp(lookTo, t), Vector3.Up);
 
         if (_revealElapsed >= RevealSeconds)
         {
@@ -274,25 +227,15 @@ public partial class Scene3Director : Node3D
             return;
         }
 
-        if (_revealCamera != null)
-        {
-            _revealCamera.Current = false;
-            _revealCamera.QueueFree();
-            _revealCamera = null;
-        }
+        EndCutsceneCamera();
 
-        if (_playerCamera != null)
-        {
-            _playerCamera.Current = true;
-        }
-
-        _hud?.HideOpeningBeat();
-        _player?.SetStoryLocked(false);
-        _player?.SetMouseCaptured(true);
+        Hud?.HideOpeningBeat();
+        Captain?.SetStoryLocked(false);
+        Captain?.SetMouseCaptured(true);
         _phase = Phase.Puzzle;
         EnablePuzzleInteractables(true);
-        _hud?.ShowFeedback("The compass key pulses with the hull. Match each lock to its hull ring.", 7.5f);
-        ArmConfirmGate();
+        Hud?.ShowFeedback("The compass key pulses with the hull. Match each lock to its hull ring.", 7.5f);
+        ArmConfirm();
         GD.Print("The Unbinding: Scene 3 puzzle ready. Three mooring locks wait at the dock edge.");
         if (_verify)
         {
@@ -310,22 +253,8 @@ public partial class Scene3Director : Node3D
             }
         }
 
-        SetStoryInteractable(_hintPlaque, enabled);
-        SetStoryInteractable(_logbook, enabled);
-    }
-
-    private static void SetStoryInteractable(StoryInteractable? interactable, bool enabled)
-    {
-        if (interactable == null)
-        {
-            return;
-        }
-
-        interactable.StoryEnabled = enabled;
-        if (enabled)
-        {
-            interactable.Rearm();
-        }
+        SetStoryEnabled(_hintPlaque, enabled);
+        SetStoryEnabled(_logbook, enabled);
     }
 
     private void OnHintAsked(StoryInteractable plaque)
@@ -371,12 +300,12 @@ public partial class Scene3Director : Node3D
     private void OnLogbookRead(StoryInteractable log)
     {
         log.Rearm();
-        _logRead = true;
-        var explorer = _scene1?.ChoseCuriousExplorer == true;
+        Story.LogbookRead = true;
+        var explorer = Story.IsCuriousExplorer;
         var journal = Chapter1StoryRules.LogbookJournal(explorer);
         if (journal != null)
         {
-            _hud?.ShowJournalNote(journal);
+            Hud?.ShowJournalNote(journal);
             QueueFeedback(Chapter1StoryRules.LogbookFeedback(true), 9f);
             GD.Print("The Unbinding: Curious Explorer read the dockmaster’s log. The Lantern and a dormant crewman are noted.");
             return;
@@ -406,11 +335,11 @@ public partial class Scene3Director : Node3D
         _unlockStarted = true;
         _phase = Phase.Unlocking;
         EnablePuzzleInteractables(false);
-        SetStoryInteractable(_logbook, true);
+        SetStoryEnabled(_logbook, true);
         LowerGangplank();
         LightDeckLanterns();
-        var pragmatic = _scene1?.ChoseDirectPragmatic == true;
-        _hud?.ShowFeedback(Chapter1StoryRules.UnlockFeedback(pragmatic), 8f);
+        var pragmatic = Story.IsDirectPragmatic;
+        Hud?.ShowFeedback(Chapter1StoryRules.UnlockFeedback(pragmatic), 8f);
         GD.Print("The Unbinding: last mooring lock released. Deck lanterns lighting.");
         GetTree().CreateTimer(1.6).Timeout += FinishUnlock;
     }
@@ -440,16 +369,7 @@ public partial class Scene3Director : Node3D
     {
         if (_gangplankBarrier != null)
         {
-            _gangplankBarrier.CollisionLayer = 0;
-            _gangplankBarrier.CollisionMask = 0;
-            foreach (var child in _gangplankBarrier.GetChildren())
-            {
-                if (child is CollisionShape3D shape)
-                {
-                    shape.Disabled = true;
-                }
-            }
-
+            DisableBody(_gangplankBarrier);
             var fade = CreateTween();
             fade.TweenProperty(_gangplankBarrier, "position:y", _gangplankBarrier.Position.Y - 1.6f, 0.7f);
         }
@@ -460,7 +380,7 @@ public partial class Scene3Director : Node3D
 
     private void EnableBoardingRamp()
     {
-        var ramp = GetNodeOrNull<StaticBody3D>("../GreyboxLevel/GangplankRamp");
+        var ramp = LevelNode<StaticBody3D>("GangplankRamp");
         if (ramp == null)
         {
             return;
@@ -509,7 +429,7 @@ public partial class Scene3Director : Node3D
 
     private void OnGangplankBoard(StoryInteractable _)
     {
-        if (_phase != Phase.Boarding || _player == null || _boardingMove)
+        if (_phase != Phase.Boarding || Captain == null || _boardingMove)
         {
             _gangplankBoard?.Rearm();
             return;
@@ -520,23 +440,23 @@ public partial class Scene3Director : Node3D
 
     private void BoardPromptly()
     {
-        if (_player == null || _boardingMove || _phase == Phase.Complete)
+        if (Captain == null || _boardingMove || _phase == Phase.Complete)
         {
             return;
         }
 
         _boardingMove = true;
-        _player.SetStoryLocked(true);
+        Captain.SetStoryLocked(true, carried: true);
         var deck = new Vector3(0f, 2.55f, -66.6f);
         var tween = CreateTween();
-        tween.TweenProperty(_player, "global_position", deck, 0.85f)
+        tween.TweenProperty(Captain, "global_position", deck, 0.85f)
             .SetTrans(Tween.TransitionType.Sine)
             .SetEase(Tween.EaseType.InOut);
         tween.Finished += () =>
         {
-            _player?.PlaceAt(deck);
-            _companion?.SnapToTarget();
-            _player?.SetStoryLocked(false);
+            Captain?.PlaceAt(deck);
+            Companion?.SnapToTarget();
+            Captain?.SetStoryLocked(false);
             CompleteBoarding();
         };
         GD.Print("The Unbinding: boarding promptly across the gangplank.");
@@ -544,12 +464,12 @@ public partial class Scene3Director : Node3D
 
     private void TryFinishBoarding()
     {
-        if (_player == null)
+        if (Captain == null)
         {
             return;
         }
 
-        var position = _player.GlobalPosition;
+        var position = Captain.GlobalPosition;
         var onDeck = position.Y >= 2.15f && position.Z <= -64.6f && position.Z >= -71.4f && Mathf.Abs(position.X) <= 2.3f;
         if (onDeck)
         {
@@ -566,15 +486,15 @@ public partial class Scene3Director : Node3D
 
         _phase = Phase.Complete;
         ApproachVaneSkiff();
-        _hud?.ShowFeedback(
-            Chapter1StoryRules.BoardingCompleteFeedback(_logRead, _scene1?.ChoseCuriousExplorer == true),
+        Hud?.ShowFeedback(
+            Chapter1StoryRules.BoardingCompleteFeedback(Story.LogbookRead, Story.IsCuriousExplorer),
             8f);
         GD.Print("The Unbinding: Scene 3 complete. The captain boarded The Lantern.");
-        var scene4 = GetTree().GetFirstNodeInGroup("scene4") as Scene4Director;
+        var scene4 = FirstInGroup<Scene4Director>("scene4");
         scene4?.BeginFromDeck();
         if (_verify && !VerifyOptions.ContinuesPast(OS.GetEnvironment, 3))
         {
-            var boarded = _player != null && _player.GlobalPosition.Y >= 2.1f;
+            var boarded = Captain != null && Captain.GlobalPosition.Y >= 2.1f;
             var hinted = _verifyHintDone && _hintLevel >= 1;
             GD.Print(boarded && hinted
                 ? "The Unbinding: Scene 3 verify boarded after testing the hint."
@@ -623,7 +543,7 @@ public partial class Scene3Director : Node3D
 
     private void UpdateVerify(float dt)
     {
-        if (_player == null)
+        if (Captain == null)
         {
             return;
         }
@@ -651,7 +571,7 @@ public partial class Scene3Director : Node3D
                 return;
             }
 
-            if (_scene1?.ChoseCuriousExplorer == true && !_logRead && _logbook != null)
+            if (Story.IsCuriousExplorer && !Story.LogbookRead && _logbook != null)
             {
                 OnLogbookRead(_logbook);
                 _verifyWait = 0.3f;
@@ -664,7 +584,7 @@ public partial class Scene3Director : Node3D
                 return;
             }
 
-            _player.PlaceAt(next.GlobalPosition + new Vector3(0f, 0.12f, 1.15f));
+            Captain.PlaceAt(next.GlobalPosition + new Vector3(0f, 0.12f, 1.15f));
             next.StoryEnabled = true;
             next.CycleOnce();
             _verifyWait = 0.42f;
@@ -678,7 +598,7 @@ public partial class Scene3Director : Node3D
                 _gangplankBoard.StoryEnabled = true;
             }
 
-            if (Chapter1StoryRules.BoardsPromptly(_scene1?.ChoseDirectPragmatic == true))
+            if (Chapter1StoryRules.BoardsPromptly(Story.IsDirectPragmatic))
             {
                 if (!_boardingMove)
                 {
@@ -688,32 +608,15 @@ public partial class Scene3Director : Node3D
                 return;
             }
 
-            _player.PlaceAt(new Vector3(0f, 2.55f, -66.6f));
-            _companion?.SnapToTarget();
+            Captain.PlaceAt(new Vector3(0f, 2.55f, -66.6f));
+            Companion?.SnapToTarget();
             TryFinishBoarding();
         }
     }
 
-    private void QueueFeedback(string text, float seconds)
-    {
-        _pendingFeedback = text;
-        _pendingFeedbackSeconds = seconds;
-    }
-
-    private void FlushPendingFeedback()
-    {
-        if (string.IsNullOrEmpty(_pendingFeedback))
-        {
-            return;
-        }
-
-        _hud?.ShowFeedback(_pendingFeedback, _pendingFeedbackSeconds);
-        _pendingFeedback = null;
-    }
-
     private void AttachHeldKey()
     {
-        if (_player == null || _heldKey != null)
+        if (Captain == null || _heldKey != null)
         {
             return;
         }
@@ -738,7 +641,7 @@ public partial class Scene3Director : Node3D
             Mesh = new BoxMesh { Size = new Vector3(0.12f, 0.06f, 0.28f) },
             MaterialOverride = glow
         });
-        _player.AddChild(_heldKey);
+        Captain.AddChild(_heldKey);
         _compassMaterial = glow;
     }
 
@@ -796,25 +699,5 @@ public partial class Scene3Director : Node3D
     private static string LockTitle(MooringLock mooring)
     {
         return Chapter1StoryRules.LockTitle(mooring.Name.ToString());
-    }
-
-    private bool WantsConfirm()
-    {
-        var held = Input.IsActionPressed("confirm") || Input.IsActionPressed("interact");
-        var justPressed = Input.IsActionJustPressed("confirm") || Input.IsActionJustPressed("interact");
-        return _confirmGate.TryConsume(held, justPressed);
-    }
-
-    private void ArmConfirmGate()
-    {
-        _confirmGate.Arm();
-    }
-
-    private static void ReleaseMove()
-    {
-        Input.ActionRelease("move_forward");
-        Input.ActionRelease("move_back");
-        Input.ActionRelease("move_left");
-        Input.ActionRelease("move_right");
     }
 }

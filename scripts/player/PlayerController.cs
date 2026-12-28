@@ -55,16 +55,29 @@ public partial class PlayerController : CharacterBody3D
 
     public bool IsSprinting => _sprinting;
     public bool StoryLocked { get; private set; }
+    public bool StoryCarried { get; private set; }
     public bool IsVaulting => _vaulting;
     public GreyboxInteractable? NearbyInteractable => _nearbyInteractable;
     public Vector3 LastSafePosition => _lastSafePosition;
 
-    public void SetStoryLocked(bool locked)
+    /// <summary>
+    /// Takes control away for dialogue and cutscenes. Gravity still applies, so a captain locked
+    /// mid-jump settles to the floor. Pass <paramref name="carried"/> when a director moves the
+    /// captain itself (trolley, ship lift, flight); gravity and collision then stay out of the way.
+    /// </summary>
+    public void SetStoryLocked(bool locked, bool carried = false)
     {
         StoryLocked = locked;
+        StoryCarried = locked && carried;
         if (!locked)
         {
             return;
+        }
+
+        if (_vaulting)
+        {
+            // A vault runs without collision, so finish it before gravity takes over.
+            FinishVault();
         }
 
         Velocity = Vector3.Zero;
@@ -142,8 +155,14 @@ public partial class PlayerController : CharacterBody3D
 
         if (StoryLocked)
         {
-            Velocity = Vector3.Zero;
-            RememberSafeGround();
+            var fall = PlayerMotionMath.StoryLockedFallSpeed(Velocity.Y, IsOnFloor(), StoryCarried, _gravity, dt);
+            Velocity = new Vector3(0f, fall, 0f);
+            if (!StoryCarried)
+            {
+                MoveAndSlide();
+                RememberSafeGround();
+            }
+
             if (PlayerMotionMath.ShouldRecoverFromFall(GlobalPosition.Y, FallRecoveryY))
             {
                 RecoverFromFall();
@@ -161,6 +180,13 @@ public partial class PlayerController : CharacterBody3D
         ApplyGamepadLook(dt);
         UpdateSprintToggle();
         UpdateInteraction();
+        if (StoryLocked)
+        {
+            // The interact just started a story beat. Do not walk or vault out of it this frame.
+            UpdateCameraOcclusion(dt);
+            return;
+        }
+
         UpdateCatwalkCamera(dt);
 
         if (_vaulting)
@@ -788,6 +814,11 @@ CollisionMask = _vaulting ? _vaultSavedMask : CollisionMask,
             return;
         }
 
+        FinishVault();
+    }
+
+    private void FinishVault()
+    {
         EndVault();
         GlobalPosition = _vaultTo;
         Velocity = Vector3.Zero;

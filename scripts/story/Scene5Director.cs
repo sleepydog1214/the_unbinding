@@ -1,8 +1,5 @@
 using Godot;
-using TheUnbinding.Companions;
 using TheUnbinding.Core;
-using TheUnbinding.Player;
-using TheUnbinding.Ui;
 using TheUnbinding.World;
 
 namespace TheUnbinding.Story;
@@ -11,7 +8,7 @@ namespace TheUnbinding.Story;
 /// Chapter 1 Scene 5: forgiving flight through lantern buoys, the closing planar gate,
 /// then a calm deck with the Chart Table and a Chapter 2 distress beacon.
 /// </summary>
-public partial class Scene5Director : Node3D
+public partial class Scene5Director : Chapter1Director
 {
     private enum Phase
     {
@@ -44,13 +41,7 @@ public partial class Scene5Director : Node3D
     private static readonly float[] BuoyZs = [-80f, -92f, -104f, -116f, -128f, -140f];
 
     private Phase _phase = Phase.Waiting;
-    private PlayerController? _player;
-    private HudController? _hud;
-    private CompanionFollower? _companion;
-    private Scene1Director? _scene1;
     private Scene4Director? _scene4;
-    private Camera3D? _playerCamera;
-    private Camera3D? _chaseCamera;
     private WorldEnvironment? _worldEnvironment;
     private DirectionalLight3D? _sun;
     private Node3D? _skiff;
@@ -70,16 +61,11 @@ public partial class Scene5Director : Node3D
     private float _mouseSteer;
     private float _flightTime;
     private float _jumpElapsed;
-    private readonly ConfirmGate _confirmGate = new();
     private string[] _lines = [];
     private int _lineIndex;
-    private bool _chartInspected;
-    private bool _beaconSeen;
-    private bool _beaconRead;
     private bool _verify;
     private float _verifyWait;
     private int _verifyFlavour;
-    private bool _hudBound;
 
     public override void _Ready()
     {
@@ -90,7 +76,7 @@ public partial class Scene5Director : Node3D
     public override void _Process(double delta)
     {
         var dt = (float)delta;
-        _confirmGate.Tick(dt);
+        TickConfirm(dt);
         RecoverIfOffDeck();
 
         if (_phase == Phase.Flight)
@@ -146,21 +132,12 @@ public partial class Scene5Director : Node3D
 
     private void BindWorld()
     {
-        _player = GetTree().GetFirstNodeInGroup("player") as PlayerController;
-        _hud = GetTree().GetFirstNodeInGroup("hud") as HudController;
-        _companion = GetTree().GetFirstNodeInGroup("companion") as CompanionFollower;
-        _scene1 = GetTree().GetFirstNodeInGroup("scene1") as Scene1Director;
-        _scene4 = GetTree().GetFirstNodeInGroup("scene4") as Scene4Director;
-        _playerCamera = _player?.GetNodeOrNull<Camera3D>("CameraPivot/Camera3D");
+        BindCast();
+        _scene4 = FirstInGroup<Scene4Director>("scene4");
         _worldEnvironment = GetNodeOrNull<WorldEnvironment>("../WorldEnvironment");
         _sun = GetNodeOrNull<DirectionalLight3D>("../Sun");
         _skiff = GetTree().Root.FindChild("VaneSkiff", recursive: true, owned: false) as Node3D;
         BindBoarders();
-
-        if (_hud != null && !_hudBound)
-        {
-            _hudBound = true;
-        }
 
         _verify = VerifyOptions.IsSceneRequested(OS.GetEnvironment, 5);
         _verifyFlavour = VerifyOptions.ParseScene5Flavour(OS.GetEnvironment("UNBINDING_VERIFY_SCENE5_FLAVOUR"));
@@ -329,12 +306,13 @@ public partial class Scene5Director : Node3D
     private void StartFlight()
     {
         _phase = Phase.Flight;
-        _player?.SetStoryLocked(true);
-        _player?.SetMouseCaptured(true);
-        EnableChaseCamera(true);
-        _hud?.SetControlHint(
+        Captain?.SetStoryLocked(true, carried: true);
+        Captain?.SetMouseCaptured(true);
+        StartCutsceneCamera("ChaseCamera", 68f, _shipPos + new Vector3(0f, 3.4f, 11.5f), _shipPos);
+        UpdateChaseCamera();
+        Hud?.SetControlHint(
             "Steer The Lantern    A/D or left stick    Mouse nudges    Friendly wind keeps the lane    No crash");
-        _hud?.ShowFeedback(
+        Hud?.ShowFeedback(
             "Break free of the port. Steer through the lantern buoys. Friendly wind keeps The Lantern aligned.",
             8f);
         GD.Print("The Unbinding: Scene 5 flight begins. Steering stays forgiving and the ship cannot crash.");
@@ -390,16 +368,16 @@ public partial class Scene5Director : Node3D
 
     private void KeepCrewOnDeck()
     {
-        if (_player != null)
+        if (Captain != null)
         {
-            var stand = _player.GlobalPosition;
+            var stand = Captain.GlobalPosition;
             stand.X = _shipPos.X;
             stand.Y = _shipPos.Y;
             stand.Z = _shipPos.Z + 0.3f;
-            _player.PlaceAt(stand);
+            Captain.PlaceAt(stand);
         }
 
-        _companion?.SnapToTarget();
+        Companion?.SnapToTarget();
     }
 
     private void UpdateBuoys()
@@ -419,7 +397,7 @@ public partial class Scene5Director : Node3D
             }
             if (i == 0)
             {
-                _hud?.ShowFeedback("Lantern buoys mark a wide lane. Vane’s skiff is already falling behind.", 5.5f);
+                Hud?.ShowFeedback("Lantern buoys mark a wide lane. Vane’s skiff is already falling behind.", 5.5f);
             }
         }
     }
@@ -496,7 +474,7 @@ public partial class Scene5Director : Node3D
         _lastShipPos = _shipPos;
         KeepCrewOnDeck();
         SpawnGoldenDust();
-        _hud?.ShowFeedback("The gate ring shimmers. The Lantern slips through in golden dust.", 6f);
+        Hud?.ShowFeedback("The gate ring shimmers. The Lantern slips through in golden dust.", 6f);
         GD.Print("The Unbinding: The Lantern slips through the planar gate.");
     }
 
@@ -553,7 +531,7 @@ public partial class Scene5Director : Node3D
 
         ApplyStarlitMist();
         HidePortLabels();
-        EnableChaseCamera(false);
+        EndCutsceneCamera();
         SpawnHubPieces();
         SpawnStarfield();
         _phase = Phase.AfterJump;
@@ -565,7 +543,7 @@ public partial class Scene5Director : Node3D
             "The Chart Table is ready, and a faint distress beacon points toward the Sunken Library."
         ];
         ShowCurrentLine();
-        ArmConfirmGate();
+        ArmConfirm();
         GD.Print("The Unbinding: planar jump complete. The gate is closed and the Syndicate is stranded.");
         if (_verify)
         {
@@ -795,15 +773,15 @@ public partial class Scene5Director : Node3D
             : _lineIndex == 0 && _phase == Phase.AfterJump
                 ? "The Lantern"
                 : "Bramble";
-        _hud?.ShowDialogueLine(speaker, _lines[_lineIndex], "Space  /  Click  /  A     Continue");
-        _player?.SetMouseCaptured(false);
-        _player?.SetStoryLocked(true);
+        Hud?.ShowDialogueLine(speaker, _lines[_lineIndex], ContinueHint);
+        Captain?.SetMouseCaptured(false);
+        Captain?.SetStoryLocked(true);
     }
 
     private void AdvanceLine()
     {
         _lineIndex++;
-        ArmConfirmGate();
+        ArmConfirm();
         if (_lineIndex < _lines.Length)
         {
             ShowCurrentLine();
@@ -825,10 +803,10 @@ public partial class Scene5Director : Node3D
     private void EnterHub()
     {
         _phase = Phase.Hub;
-        _hud?.HideDialogue();
-        _player?.SetStoryLocked(false);
-        _player?.SetMouseCaptured(true);
-        _hud?.SetControlHint(
+        Hud?.HideDialogue();
+        Captain?.SetStoryLocked(false);
+        Captain?.SetMouseCaptured(true);
+        Hud?.SetControlHint(
             "WASD move   Mouse / right stick look   Shift or L1 sprint toggle   Space jump   E or X interact   Space / click / A confirm   Esc free cursor");
         if (_chartRoom != null)
         {
@@ -841,13 +819,13 @@ public partial class Scene5Director : Node3D
             _beacon.StoryEnabled = true;
             _beacon.Rearm();
             _beacon.Prompt = Chapter1StoryRules.BeaconPrompt(
-                _scene1?.ChoseDirectPragmatic == true,
-                _beaconRead);
+                Story.IsDirectPragmatic,
+                Story.BeaconRead);
         }
 
         KeepCrewOnDeck();
-        _companion?.SnapToTarget();
-        _hud?.ShowFeedback(
+        Companion?.SnapToTarget();
+        Hud?.ShowFeedback(
             "Walk the quiet deck. The Chart Room is optional. The distress beacon points to The Sunken Library. Lock it to set course.",
             8.5f);
         GD.Print("The Unbinding: deck control returns. Chart Table and Chapter 2 beacon are ready.");
@@ -865,14 +843,14 @@ public partial class Scene5Director : Node3D
             return;
         }
 
-        _chartInspected = true;
+        Story.ChartRoomInspected = true;
         _phase = Phase.ChartChat;
         _lineIndex = 0;
-        var explorer = _scene1?.ChoseCuriousExplorer == true;
+        var explorer = Story.IsCuriousExplorer;
         _lines = Chapter1StoryRules.ChartRoomLines(explorer);
         ShowCurrentLine();
-        ArmConfirmGate();
-        _hud?.ShowJournalNote(Chapter1StoryRules.ChartRoomJournal(explorer));
+        ArmConfirm();
+        Hud?.ShowJournalNote(Chapter1StoryRules.ChartRoomJournal(explorer));
         GD.Print("The Unbinding: Chart Room inspected. Optional flavour, progress stays open.");
     }
 
@@ -884,18 +862,17 @@ public partial class Scene5Director : Node3D
             return;
         }
 
-        _beaconSeen = true;
-        var pragmatic = _scene1?.ChoseDirectPragmatic == true;
-        if (Chapter1StoryRules.BeaconLocksOnUse(pragmatic, _beaconRead, _verify && _verifyFlavour == 1))
+        var pragmatic = Story.IsDirectPragmatic;
+        if (Chapter1StoryRules.BeaconLocksOnUse(pragmatic, Story.BeaconRead, _verify && _verifyFlavour == 1))
         {
             LockBeacon();
             return;
         }
 
-        _beaconRead = true;
+        Story.BeaconRead = true;
         _beacon?.Rearm();
-        _hud?.ShowJournalNote("Distress beacon: Chapter 2, The Sunken Library. The heading can wait.");
-        _hud?.ShowFeedback(
+        Hud?.ShowJournalNote("Distress beacon: Chapter 2, The Sunken Library. The heading can wait.");
+        Hud?.ShowFeedback(
             "The faint beacon points to Chapter 2, The Sunken Library. Locking the heading is optional. Chapter 1 can rest here.",
             8f);
         GD.Print("The Unbinding: distress beacon read. Locking it sets course for Chapter 2. Progress stays open.");
@@ -908,7 +885,7 @@ public partial class Scene5Director : Node3D
     private void LockBeacon()
     {
         _phase = Phase.BeaconLocked;
-        _beaconSeen = true;
+        Story.BeaconLocked = true;
         if (_beacon != null)
         {
             _beacon.StoryEnabled = false;
@@ -916,8 +893,8 @@ public partial class Scene5Director : Node3D
 
         if (_verify)
         {
-            _hud?.ShowJournalNote("Beacon locked: Chapter 2, The Sunken Library. The next chapter is not underway yet.");
-            _hud?.ShowFeedback(
+            Hud?.ShowJournalNote("Beacon locked: Chapter 2, The Sunken Library. The next chapter is not underway yet.");
+            Hud?.ShowFeedback(
                 "The distress beacon is locked on The Sunken Library. Chapter 1 ends here. Chapter 2 is not built yet.",
                 9f);
             GD.Print("The Unbinding: distress beacon locked. Chapter 1 ends with the heading set. Chapter 2 is out of scope.");
@@ -925,8 +902,8 @@ public partial class Scene5Director : Node3D
             return;
         }
 
-        _hud?.ShowJournalNote("Beacon locked: Chapter 2, The Sunken Library. The Lantern sets course.");
-        _hud?.ShowFeedback(
+        Hud?.ShowJournalNote("Beacon locked: Chapter 2, The Sunken Library. The Lantern sets course.");
+        Hud?.ShowFeedback(
             "The distress beacon is locked on The Sunken Library. The Lantern sets course.",
             6f);
         GD.Print("The Unbinding: distress beacon locked. Chapter 1 ends with the heading set. Entering Chapter 2.");
@@ -944,62 +921,26 @@ public partial class Scene5Director : Node3D
         GetTree().ChangeSceneToFile(ChapterLaunch.Chapter2ScenePath);
     }
 
-    private void EnableChaseCamera(bool enabled)
-    {
-        if (enabled)
-        {
-            if (_chaseCamera == null)
-            {
-                _chaseCamera = new Camera3D
-                {
-                    Name = "ChaseCamera",
-                    Fov = 68f,
-                    Current = true
-                };
-                AddChild(_chaseCamera);
-            }
-
-            if (_playerCamera != null)
-            {
-                _playerCamera.Current = false;
-            }
-
-            _chaseCamera.Current = true;
-            UpdateChaseCamera();
-            return;
-        }
-
-        if (_chaseCamera != null)
-        {
-            _chaseCamera.Current = false;
-        }
-
-        if (_playerCamera != null)
-        {
-            _playerCamera.Current = true;
-        }
-    }
-
     private void UpdateChaseCamera()
     {
-        if (_chaseCamera == null)
+        if (CutsceneCamera == null)
         {
             return;
         }
 
         var camPos = _shipPos + new Vector3(_shipPos.X * 0.15f, 3.4f, 11.5f);
-        _chaseCamera.GlobalPosition = camPos;
-        _chaseCamera.LookAt(_shipPos + new Vector3(0f, 1.1f, -6f), Vector3.Up);
+        CutsceneCamera.GlobalPosition = camPos;
+        CutsceneCamera.LookAt(_shipPos + new Vector3(0f, 1.1f, -6f), Vector3.Up);
     }
 
     private void RecoverIfOffDeck()
     {
-        if (_player == null || _phase is Phase.Waiting or Phase.Flight or Phase.Jumping)
+        if (Captain == null || _phase is Phase.Waiting or Phase.Flight or Phase.Jumping)
         {
             return;
         }
 
-        var pos = _player.GlobalPosition;
+        var pos = Captain.GlobalPosition;
         var onDeck = pos.Y >= _shipPos.Y - 1.15f
             && Mathf.Abs(pos.X - _shipPos.X) <= 2.4f
             && pos.Z <= _shipPos.Z + 4.2f
@@ -1009,8 +950,8 @@ public partial class Scene5Director : Node3D
             return;
         }
 
-        _player.PlaceAt(new Vector3(_shipPos.X, _shipPos.Y, _shipPos.Z + 0.3f));
-        _companion?.SnapToTarget();
+        Captain.PlaceAt(new Vector3(_shipPos.X, _shipPos.Y, _shipPos.Z + 0.3f));
+        Companion?.SnapToTarget();
         GD.Print("The Unbinding: recovered the captain to The Lantern’s quiet deck.");
     }
 
@@ -1031,18 +972,18 @@ public partial class Scene5Director : Node3D
 
         if (_phase is Phase.AfterJump or Phase.ChartChat)
         {
-            _confirmGate.ForceReady();
+            ForceConfirmReady();
             AdvanceLine();
             _verifyWait = 0.35f;
             return;
         }
 
-        if (_phase == Phase.Hub && _player != null)
+        if (_phase == Phase.Hub && Captain != null)
         {
-            if (_verifyFlavour == 0 && !_chartInspected && _chartRoom != null)
+            if (_verifyFlavour == 0 && !Story.ChartRoomInspected && _chartRoom != null)
             {
-                _player.PlaceAt(_chartRoom.GlobalPosition + new Vector3(0f, 0.1f, 0.8f));
-                _companion?.SnapToTarget();
+                Captain.PlaceAt(_chartRoom.GlobalPosition + new Vector3(0f, 0.1f, 0.8f));
+                Companion?.SnapToTarget();
                 OnChartRoomUsed(_chartRoom);
                 _verifyWait = 0.35f;
                 return;
@@ -1050,13 +991,13 @@ public partial class Scene5Director : Node3D
 
             if (_beacon != null)
             {
-                _player.PlaceAt(_beacon.GlobalPosition + new Vector3(0f, 0.1f, 0.8f));
-                _companion?.SnapToTarget();
+                Captain.PlaceAt(_beacon.GlobalPosition + new Vector3(0f, 0.1f, 0.8f));
+                Companion?.SnapToTarget();
                 if (_verifyFlavour == 1)
                 {
                     LockBeacon();
                 }
-                else if (!_beaconRead)
+                else if (!Story.BeaconRead)
                 {
                     OnBeaconUsed(_beacon);
                     _verifyWait = 0.35f;
@@ -1077,23 +1018,11 @@ public partial class Scene5Director : Node3D
             flew &= passed;
         }
 
-        var ended = _beaconSeen && _phase == Phase.BeaconLocked && _gate is { Visible: false };
-        var ready = flew && ended && _companion?.CompanionName == "Bramble";
+        var ended = Story.BeaconLocked && _gate is { Visible: false };
+        var ready = flew && ended && Companion?.CompanionName == "Bramble";
         GD.Print(ready
             ? $"The Unbinding: Scene 5 verify finished after the flight, gate, and beacon. flavour={_verifyFlavour}."
             : "The Unbinding: Scene 5 verify finished with a missing beat.");
         GetTree().Quit(ready ? VerifyOptions.SuccessExitCode : VerifyOptions.MissingBeatExitCode);
-    }
-
-    private bool WantsConfirm()
-    {
-        var held = Input.IsActionPressed("confirm") || Input.IsActionPressed("interact");
-        var justPressed = Input.IsActionJustPressed("confirm") || Input.IsActionJustPressed("interact");
-        return _confirmGate.TryConsume(held, justPressed);
-    }
-
-    private void ArmConfirmGate()
-    {
-        _confirmGate.Arm();
     }
 }

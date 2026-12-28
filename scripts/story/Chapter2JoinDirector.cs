@@ -1,8 +1,6 @@
 using Godot;
 using TheUnbinding.Companions;
 using TheUnbinding.Core;
-using TheUnbinding.Player;
-using TheUnbinding.Ui;
 using TheUnbinding.World;
 
 namespace TheUnbinding.Story;
@@ -12,7 +10,7 @@ namespace TheUnbinding.Story;
 /// waystone points toward Chapter 3, the Twilight Bazaar. Locking the heading
 /// in normal play sets course. Chapter 2 verify still ends on the library.
 /// </summary>
-public partial class Chapter2JoinDirector : Node3D
+public partial class Chapter2JoinDirector : SceneDirector
 {
     private enum Phase
     {
@@ -23,14 +21,10 @@ public partial class Chapter2JoinDirector : Node3D
     }
 
     private Phase _phase = Phase.Waiting;
-    private PlayerController? _player;
-    private HudController? _hud;
-    private CompanionFollower? _bramble;
     private CompanionFollower? _orin;
     private StoryInteractable? _heading;
     private string[] _lines = [];
     private int _lineIndex;
-    private readonly ConfirmGate _confirmGate = new();
     private bool _verify;
     private float _verifyWait;
     private bool _headingRead;
@@ -38,6 +32,8 @@ public partial class Chapter2JoinDirector : Node3D
 
     public bool OrinJoined => _orin?.CompanionName == "Orin";
     public bool MilestoneComplete => _phase == Phase.Complete;
+
+    protected override string LevelName => "SunkenLibraryLevel";
 
     public override void _Ready()
     {
@@ -48,7 +44,7 @@ public partial class Chapter2JoinDirector : Node3D
     public override void _Process(double delta)
     {
         var dt = (float)delta;
-        _confirmGate.Tick(dt);
+        TickConfirm(dt);
 
         if (_phase is Phase.Join or Phase.Heading)
         {
@@ -76,9 +72,9 @@ public partial class Chapter2JoinDirector : Node3D
         _phase = Phase.Join;
         _lineIndex = 0;
         _lines = Chapter2StoryRules.JoinLines();
-        _player?.SetStoryLocked(true);
+        Captain?.SetStoryLocked(true);
         ShowCurrentLine();
-        ArmConfirmGate();
+        ArmConfirm();
         GD.Print("The Unbinding: Orin offers to join The Lantern.");
         if (_verify)
         {
@@ -88,17 +84,11 @@ public partial class Chapter2JoinDirector : Node3D
 
     private void BindWorld()
     {
-        _player = GetTree().GetFirstNodeInGroup("player") as PlayerController;
-        _hud = GetTree().GetFirstNodeInGroup("hud") as HudController;
-        _bramble = GetTree().GetFirstNodeInGroup("companion") as CompanionFollower;
-        _orin = GetTree().GetFirstNodeInGroup("companion_orin") as CompanionFollower;
-        _heading = GetNodeOrNull<StoryInteractable>("../SunkenLibraryLevel/TwilightHeading");
-        if (_heading != null)
-        {
-            _heading.Activated -= OnHeadingUsed;
-            _heading.Activated += OnHeadingUsed;
-            _heading.StoryEnabled = false;
-        }
+        BindCast();
+        _orin = FirstInGroup<CompanionFollower>("companion_orin");
+        _heading = LevelNode<StoryInteractable>("TwilightHeading");
+        Rebind(_heading, OnHeadingUsed);
+        SetStoryEnabled(_heading, false);
 
         _verify = ChapterLaunch.IsChapter2VerifyRequested(OS.GetEnvironment);
         if (_verify)
@@ -122,15 +112,15 @@ public partial class Chapter2JoinDirector : Node3D
                 2 => "Bramble",
                 _ => "Sunken Library"
             };
-        _hud?.ShowDialogueLine(speaker, _lines[_lineIndex], "Space  /  Click  /  A     Continue");
-        _player?.SetMouseCaptured(false);
-        _player?.SetStoryLocked(true);
+        Hud?.ShowDialogueLine(speaker, _lines[_lineIndex], ContinueHint);
+        Captain?.SetMouseCaptured(false);
+        Captain?.SetStoryLocked(true);
     }
 
     private void AdvanceLine()
     {
         _lineIndex++;
-        ArmConfirmGate();
+        ArmConfirm();
         if (_lineIndex < _lines.Length)
         {
             ShowCurrentLine();
@@ -159,18 +149,18 @@ public partial class Chapter2JoinDirector : Node3D
             _orin.SnapToTarget();
         }
 
-        var meetOrin = GetNodeOrNull<Node3D>("../SunkenLibraryLevel/MeetOrin");
+        var meetOrin = LevelNode<Node3D>("MeetOrin");
         if (meetOrin != null)
         {
             meetOrin.Visible = false;
         }
 
-        _hud?.HideDialogue();
+        Hud?.HideDialogue();
         _phase = Phase.Heading;
         _lineIndex = 0;
         _lines = Chapter2StoryRules.Chapter3HeadingLines();
         ShowCurrentLine();
-        ArmConfirmGate();
+        ArmConfirm();
         GD.Print("The Unbinding: Orin joins the party and follows beside Bramble.");
     }
 
@@ -197,14 +187,14 @@ public partial class Chapter2JoinDirector : Node3D
 
         if (_verify)
         {
-            _hud?.ShowJournalNote("Heading: Twilight Bazaar. Vesper is said to keep a stall there. Chapter 3 is not underway yet.");
-            _hud?.ShowFeedback("The waystone points toward the Twilight Bazaar. Chapter 3 stays ahead.", 7.5f);
+            Hud?.ShowJournalNote("Heading: Twilight Bazaar. Vesper is said to keep a stall there. Chapter 3 is not underway yet.");
+            Hud?.ShowFeedback("The waystone points toward the Twilight Bazaar. Chapter 3 stays ahead.", 7.5f);
             GD.Print("The Unbinding: Twilight Bazaar heading read. Chapter 2 verify stays on the library.");
             return;
         }
 
-        _hud?.ShowJournalNote("Heading: Twilight Bazaar. Vesper is said to keep a stall there. Lock the heading to set course.");
-        _hud?.ShowFeedback("The waystone points toward the Twilight Bazaar. Lock the heading to set course.", 7.5f);
+        Hud?.ShowJournalNote("Heading: Twilight Bazaar. Vesper is said to keep a stall there. Lock the heading to set course.");
+        Hud?.ShowFeedback("The waystone points toward the Twilight Bazaar. Lock the heading to set course.", 7.5f);
         GD.Print("The Unbinding: Twilight Bazaar heading read. Locking it sets course for Chapter 3.");
     }
 
@@ -217,8 +207,8 @@ public partial class Chapter2JoinDirector : Node3D
             _heading.StoryEnabled = false;
         }
 
-        _hud?.ShowJournalNote("Heading locked: Twilight Bazaar. The Lantern sets course.");
-        _hud?.ShowFeedback(
+        Hud?.ShowJournalNote("Heading locked: Twilight Bazaar. The Lantern sets course.");
+        Hud?.ShowFeedback(
             "The Twilight Bazaar heading is locked. The Lantern sets course.",
             6f);
         GD.Print("The Unbinding: Twilight heading locked. Entering Chapter 3, The Twilight Bazaar.");
@@ -244,9 +234,9 @@ public partial class Chapter2JoinDirector : Node3D
         }
 
         _phase = Phase.Complete;
-        _hud?.HideDialogue();
-        _player?.SetStoryLocked(false);
-        _player?.SetMouseCaptured(true);
+        Hud?.HideDialogue();
+        Captain?.SetStoryLocked(false);
+        Captain?.SetMouseCaptured(true);
         if (_heading != null)
         {
             _heading.StoryEnabled = true;
@@ -254,8 +244,8 @@ public partial class Chapter2JoinDirector : Node3D
             _heading.Prompt = Chapter2StoryRules.HeadingPrompt(false);
         }
 
-        _hud?.ShowJournalNote("Chapter 2 rests. Orin is aboard. The Twilight Bazaar is the next heading.");
-        _hud?.ShowFeedback(
+        Hud?.ShowJournalNote("Chapter 2 rests. Orin is aboard. The Twilight Bazaar is the next heading.");
+        Hud?.ShowFeedback(
             "Orin follows with Bramble. Walk the library if you like. Read the waystone heading, then lock it to set course for Chapter 3, the Twilight Bazaar.",
             9f);
         GD.Print("The Unbinding: Chapter 2 milestone complete. Orin and Bramble follow. Lock the Twilight heading to enter Chapter 3.");
@@ -278,35 +268,23 @@ public partial class Chapter2JoinDirector : Node3D
             return;
         }
 
-        _confirmGate.ForceReady();
+        ForceConfirmReady();
         AdvanceLine();
         _verifyWait = 0.35f;
     }
 
     private void FinishVerify()
     {
-        var puzzle = GetTree().GetFirstNodeInGroup("chapter2_puzzle") as Chapter2PuzzleDirector;
-        var orin = GetTree().GetFirstNodeInGroup("chapter2_orin") as Chapter2OrinDirector;
+        var puzzle = FirstInGroup<Chapter2PuzzleDirector>("chapter2_puzzle");
+        var orin = FirstInGroup<Chapter2OrinDirector>("chapter2_orin");
         var hintOk = puzzle?.VerifyHintSatisfied == true;
         var solved = puzzle?.PuzzleSolved == true;
-        var joined = OrinJoined && _bramble?.CompanionName == "Bramble";
+        var joined = OrinJoined && Companion?.CompanionName == "Bramble";
         var chose = orin?.Choice != null;
         var ready = hintOk && solved && joined && chose && _phase == Phase.Complete;
         GD.Print(ready
             ? $"The Unbinding: Chapter 2 verify finished after Orin, the lenses, and the join. choice={orin?.Choice} hint={(puzzle?.HintLevel ?? 0)} headingRead={_headingRead}."
             : "The Unbinding: Chapter 2 verify finished with a missing beat.");
         GetTree().Quit(ready ? VerifyOptions.SuccessExitCode : VerifyOptions.MissingBeatExitCode);
-    }
-
-    private bool WantsConfirm()
-    {
-        var held = Input.IsActionPressed("confirm") || Input.IsActionPressed("interact");
-        var justPressed = Input.IsActionJustPressed("confirm") || Input.IsActionJustPressed("interact");
-        return _confirmGate.TryConsume(held, justPressed);
-    }
-
-    private void ArmConfirmGate()
-    {
-        _confirmGate.Arm();
     }
 }

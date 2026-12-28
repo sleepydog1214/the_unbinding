@@ -53,6 +53,16 @@ public static class PlayerMotionMath
         return MathF.Sin(Math.Clamp(progress, 0f, 1f) * MathF.PI) * VaultArcHeight;
     }
 
+    /// <summary>
+    /// Vertical speed while the story holds the captain. A plain dialogue lock lets a mid-air
+    /// captain settle to the floor; a carried captain is moved by the scene director, so
+    /// gravity must not fight the ride.
+    /// </summary>
+    public static float StoryLockedFallSpeed(float verticalVelocity, bool onFloor, bool carried, float gravity, float dt)
+    {
+        return onFloor || carried ? 0f : Math.Min(verticalVelocity, 0f) - gravity * dt;
+    }
+
     public static bool ShouldRememberSafeGround(bool onFloor, float y)
     {
         return onFloor && y >= SafeGroundMinY;

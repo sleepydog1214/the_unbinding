@@ -1,7 +1,5 @@
 using Godot;
 using TheUnbinding.Core;
-using TheUnbinding.Player;
-using TheUnbinding.Ui;
 using TheUnbinding.World;
 
 namespace TheUnbinding.Story;
@@ -10,7 +8,7 @@ namespace TheUnbinding.Story;
 /// Chapter 1 Scene 1: opening camera settle, Vane's ambush, three-voice dialogue wheel,
 /// and the alley gate that always opens toward the catwalks.
 /// </summary>
-public partial class Scene1Director : Node3D
+public partial class Scene1Director : Chapter1Director
 {
     private enum Phase
     {
@@ -25,10 +23,6 @@ public partial class Scene1Director : Node3D
     private const float OpeningSettleSeconds = 4.2f;
 
     private Phase _phase = Phase.Opening;
-    private PlayerController? _player;
-    private HudController? _hud;
-    private Camera3D? _playerCamera;
-    private Camera3D? _openingCamera;
     private AlleyGate? _gate;
     private Node3D? _compassKey;
     private MeshInstance3D? _compassMesh;
@@ -38,22 +32,16 @@ public partial class Scene1Director : Node3D
     private string[] _lines = [];
     private int _lineIndex;
     private int _choiceHighlight;
-    private readonly ConfirmGate _confirmGate = new();
-    private bool _navHeld;
     private float _openingElapsed;
     private float _humTime;
-    private Chapter1StoryRules.Scene1Choice? _choice;
     private string? _journalNote;
     private bool _smokeSpawned;
     private bool _verify;
     private float _verifyWait;
     private int _verifyChoice = 1;
     private bool _verifyWalking;
+    private bool _verifyGrounded;
     private bool _launchingChapter2;
-
-    public bool ChoseCuriousExplorer => _choice == Chapter1StoryRules.Scene1Choice.CuriousExplorer;
-    public bool ChoseDirectPragmatic => _choice == Chapter1StoryRules.Scene1Choice.DirectPragmatic;
-    public bool ChoseDashingSwashbuckler => _choice == Chapter1StoryRules.Scene1Choice.DashingSwashbuckler;
 
     public override void _Ready()
     {
@@ -64,7 +52,7 @@ public partial class Scene1Director : Node3D
     public override void _Process(double delta)
     {
         var dt = (float)delta;
-        _confirmGate.Tick(dt);
+        TickConfirm(dt);
         PulseCompassKey(dt);
 
         if (_launchingChapter2)
@@ -89,10 +77,10 @@ public partial class Scene1Director : Node3D
 
         if (_phase == Phase.Choice)
         {
-            UpdateChoiceNavigation();
+            UpdateChoiceHighlight(ref _choiceHighlight, Chapter1StoryRules.Scene1ChoiceLabels.Length);
         }
 
-        if (WantsConfirm())
+        if (WantsConfirm(choosing: _phase == Phase.Choice))
         {
             HandleConfirm();
         }
@@ -105,47 +93,29 @@ public partial class Scene1Director : Node3D
             return;
         }
 
-        if (@event is InputEventKey { Pressed: true, Echo: false } key)
+        if (TryReadChoiceKey(@event, 3, out var index))
         {
-            if (key.PhysicalKeycode is Key.Key1 or Key.Kp1)
-            {
-                Choose(0);
-                GetViewport().SetInputAsHandled();
-            }
-            else if (key.PhysicalKeycode is Key.Key2 or Key.Kp2)
-            {
-                Choose(1);
-                GetViewport().SetInputAsHandled();
-            }
-            else if (key.PhysicalKeycode is Key.Key3 or Key.Kp3)
-            {
-                Choose(2);
-                GetViewport().SetInputAsHandled();
-            }
+            Choose(index);
+            GetViewport().SetInputAsHandled();
         }
     }
 
     private void BeginScene()
     {
-        _player = GetTree().GetFirstNodeInGroup("player") as PlayerController;
-        _hud = GetTree().GetFirstNodeInGroup("hud") as HudController;
-        _gate = GetNodeOrNull<AlleyGate>("../GreyboxLevel/AlleyGate");
-        _compassKey = GetNodeOrNull<Node3D>("../GreyboxLevel/CompassKey");
-        _dyeCask = GetNodeOrNull<Node3D>("../GreyboxLevel/DyeCask");
+        BindCast();
+        _gate = LevelNode<AlleyGate>("AlleyGate");
+        _compassKey = LevelNode<Node3D>("CompassKey");
+        _dyeCask = LevelNode<Node3D>("DyeCask");
         _compassMesh = _compassKey?.GetNodeOrNull<MeshInstance3D>("Mesh");
         _compassMaterial = _compassMesh?.MaterialOverride as StandardMaterial3D;
-        _playerCamera = _player?.GetNodeOrNull<Camera3D>("CameraPivot/Camera3D");
 
-        if (_hud != null)
-        {
-            _hud.DialogueChoicePressed += Choose;
-        }
+        BindChoices(Choose);
 
-        if (_player != null)
+        if (Captain != null)
         {
-            _player.SetStoryLocked(true);
-            _player.GlobalPosition = new Vector3(-1.15f, 0.1f, 8.15f);
-            FaceToward(_player, new Vector3(-3.2f, 0.1f, 7.5f));
+            Captain.SetStoryLocked(true);
+            Captain.GlobalPosition = new Vector3(-1.15f, 0.1f, 8.15f);
+            FaceToward(Captain, new Vector3(-3.2f, 0.1f, 7.5f));
         }
 
         if (ChapterLaunch.ShouldLaunchChapter3FromMain(ReadEnv, OS.GetCmdlineArgs())
@@ -169,9 +139,9 @@ public partial class Scene1Director : Node3D
         }
 
         StartOpeningCamera();
-        _hud?.ShowOpeningBeat(
+        Hud?.ShowOpeningBeat(
             "The compass key hums.",
-            "Space  /  Click  /  A     Skip");
+            SkipHint);
         _verify = VerifyOptions.IsEnabled(ReadEnv);
         _verifyChoice = VerifyOptions.ParseScene1Choice(OS.GetEnvironment("UNBINDING_VERIFY_CHOICE"));
 
@@ -192,26 +162,13 @@ public partial class Scene1Director : Node3D
 
     private void StartOpeningCamera()
     {
-        _openingCamera = new Camera3D
-        {
-            Name = "OpeningCamera",
-            Fov = 62f,
-            Current = true
-        };
-        AddChild(_openingCamera);
-        _openingCamera.GlobalPosition = new Vector3(5.4f, 5.6f, 13.4f);
-        _openingCamera.LookAt(new Vector3(-2.4f, 1.3f, 7.2f), Vector3.Up);
-
-        if (_playerCamera != null)
-        {
-            _playerCamera.Current = false;
-        }
+        StartCutsceneCamera("OpeningCamera", 62f, new Vector3(5.4f, 5.6f, 13.4f), new Vector3(-2.4f, 1.3f, 7.2f));
     }
 
     private void UpdateOpening(float dt)
     {
         _openingElapsed += dt;
-        if (_openingCamera == null || _playerCamera == null)
+        if (CutsceneCamera == null || CaptainCamera == null)
         {
             FinishOpening();
             return;
@@ -220,11 +177,11 @@ public partial class Scene1Director : Node3D
         var t = Mathf.Clamp(_openingElapsed / OpeningSettleSeconds, 0f, 1f);
         t = t * t * (3f - 2f * t);
         var fromPos = new Vector3(5.4f, 5.6f, 13.4f);
-        var toPos = _playerCamera.GlobalPosition;
-        _openingCamera.GlobalPosition = fromPos.Lerp(toPos, t);
+        var toPos = CaptainCamera.GlobalPosition;
+        CutsceneCamera.GlobalPosition = fromPos.Lerp(toPos, t);
         var lookFrom = new Vector3(-2.4f, 1.3f, 7.2f);
-        var lookTo = _player?.GlobalPosition + new Vector3(0f, 1.4f, -2.5f) ?? lookFrom;
-        _openingCamera.LookAt(lookFrom.Lerp(lookTo, t), Vector3.Up);
+        var lookTo = Captain?.GlobalPosition + new Vector3(0f, 1.4f, -2.5f) ?? lookFrom;
+        CutsceneCamera.LookAt(lookFrom.Lerp(lookTo, t), Vector3.Up);
 
         if (_openingElapsed >= OpeningSettleSeconds)
         {
@@ -239,24 +196,14 @@ public partial class Scene1Director : Node3D
             return;
         }
 
-        if (_openingCamera != null)
+        EndCutsceneCamera();
+
+        if (Captain != null)
         {
-            _openingCamera.Current = false;
-            _openingCamera.QueueFree();
-            _openingCamera = null;
+            FaceToward(Captain, new Vector3(0f, 0.1f, -12f));
         }
 
-        if (_playerCamera != null)
-        {
-            _playerCamera.Current = true;
-        }
-
-        if (_player != null)
-        {
-            FaceToward(_player, new Vector3(0f, 0.1f, -12f));
-        }
-
-        _hud?.HideOpeningBeat();
+        Hud?.HideOpeningBeat();
         SpawnCast();
         _phase = Phase.Intro;
         _lines =
@@ -266,60 +213,38 @@ public partial class Scene1Director : Node3D
         ];
         _lineIndex = 0;
         ShowCurrentLine();
-        ArmConfirmGate();
+        ArmConfirm();
         GD.Print("The Unbinding: Captain Vane and the Gilded Syndicate corner the captain.");
     }
 
     private void SpawnCast()
     {
-        SpawnFigure("CaptainVane", "Captain Vane", new Vector3(0f, 0f, -11.4f), new Color(0.55f, 0.18f, 0.16f), 1.9f);
-        SpawnFigure("ScoutA", "Syndicate Scout", new Vector3(-1.7f, 0f, -10.6f), new Color(0.32f, 0.28f, 0.24f), 1.7f);
-        SpawnFigure("ScoutB", "Syndicate Scout", new Vector3(1.7f, 0f, -10.6f), new Color(0.32f, 0.28f, 0.24f), 1.7f);
-        SpawnFigure("ScoutC", "Syndicate Scout", new Vector3(0.15f, 0f, -12.3f), new Color(0.28f, 0.26f, 0.22f), 1.65f);
+        AddToCast("CaptainVane", "Captain Vane", new Vector3(0f, 0f, -11.4f), new Color(0.55f, 0.18f, 0.16f), 1.9f);
+        AddToCast("ScoutA", "Syndicate Scout", new Vector3(-1.7f, 0f, -10.6f), new Color(0.32f, 0.28f, 0.24f), 1.7f);
+        AddToCast("ScoutB", "Syndicate Scout", new Vector3(1.7f, 0f, -10.6f), new Color(0.32f, 0.28f, 0.24f), 1.7f);
+        AddToCast("ScoutC", "Syndicate Scout", new Vector3(0.15f, 0f, -12.3f), new Color(0.28f, 0.26f, 0.22f), 1.65f);
     }
 
-    private void SpawnFigure(string name, string label, Vector3 position, Color color, float height)
+    private void AddToCast(string name, string label, Vector3 position, Color color, float height)
     {
-        var figure = new Node3D { Name = name, Position = position };
-        var material = new StandardMaterial3D
+        var figure = SpawnFigure(name, label, position, color, height);
+        if (Captain != null)
         {
-            AlbedoColor = color,
-            Roughness = 0.55f,
-            Metallic = 0.12f
-        };
-        figure.AddChild(new MeshInstance3D
-        {
-            Name = "Body",
-            Mesh = new CapsuleMesh { Radius = 0.32f, Height = height },
-            MaterialOverride = material,
-            Position = new Vector3(0f, height * 0.5f, 0f)
-        });
-        figure.AddChild(new MeshInstance3D
-        {
-            Name = "Head",
-            Mesh = new SphereMesh { Radius = 0.2f, Height = 0.4f },
-            MaterialOverride = material,
-            Position = new Vector3(0f, height + 0.08f, 0f)
-        });
-        figure.AddChild(new Label3D
-        {
-            Name = "NameLabel",
-            Text = label,
-            Position = new Vector3(0f, height + 0.45f, 0f),
-            FontSize = 26,
-            PixelSize = 0.006f,
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            Modulate = new Color(1f, 0.93f, 0.78f),
-            OutlineSize = 8,
-            OutlineModulate = new Color(0.12f, 0.1f, 0.08f)
-        });
-        AddChild(figure);
-        if (_player != null)
-        {
-            FaceToward(figure, _player.GlobalPosition);
+            FaceToward(figure, Captain.GlobalPosition);
         }
 
         _cast.Add(figure);
+    }
+
+    /// <summary>Scene 2 spawns its own chase crew, so the ambush cast must not stay behind in the alley.</summary>
+    private void ClearCast()
+    {
+        foreach (var figure in _cast)
+        {
+            figure.QueueFree();
+        }
+
+        _cast.Clear();
     }
 
     private void ShowCurrentLine()
@@ -334,15 +259,15 @@ public partial class Scene1Director : Node3D
             : _phase == Phase.Result
                 ? ResultSpeaker()
                 : "Cloud-Port Alley";
-        _hud?.ShowDialogueLine(speaker, _lines[_lineIndex], "Space  /  Click  /  A     Continue");
-        _player?.SetMouseCaptured(false);
+        Hud?.ShowDialogueLine(speaker, _lines[_lineIndex], ContinueHint);
+        Captain?.SetMouseCaptured(false);
     }
 
     private string ResultSpeaker()
     {
-        return _choice == null
+        return Story.Scene1Choice == null
             ? "Cloud-Port Alley"
-            : Chapter1StoryRules.Scene1ResultSpeaker(_choice.Value, _lineIndex);
+            : Chapter1StoryRules.Scene1ResultSpeaker(Story.Scene1Choice.Value, _lineIndex);
     }
 
     private void HandleConfirm()
@@ -365,7 +290,7 @@ public partial class Scene1Director : Node3D
     private void AdvanceLine()
     {
         _lineIndex++;
-        ArmConfirmGate();
+        ArmConfirm();
         if (_lineIndex < _lines.Length)
         {
             ShowCurrentLine();
@@ -388,13 +313,13 @@ public partial class Scene1Director : Node3D
     {
         _phase = Phase.Choice;
         _choiceHighlight = 0;
-        _hud?.ShowDialogueChoices(
+        Hud?.ShowDialogueChoices(
             "Captain",
             Chapter1StoryRules.Scene1ChoicePrompt,
             Chapter1StoryRules.Scene1ChoiceLabels,
             _choiceHighlight);
-        _player?.SetMouseCaptured(false);
-        ArmConfirmGate();
+        Captain?.SetMouseCaptured(false);
+        ArmConfirm();
         GD.Print("The Unbinding: Scene 1 dialogue wheel ready.");
     }
 
@@ -405,14 +330,14 @@ public partial class Scene1Director : Node3D
             return;
         }
 
-        _choice = Chapter1StoryRules.ClampScene1Choice(index);
+        Story.Scene1Choice = Chapter1StoryRules.ClampScene1Choice(index);
         _phase = Phase.Result;
         _lineIndex = 0;
-        _lines = Chapter1StoryRules.Scene1ResultLines(_choice.Value);
-        ApplyChoiceFlavour(_choice.Value);
+        _lines = Chapter1StoryRules.Scene1ResultLines(Story.Scene1Choice.Value);
+        ApplyChoiceFlavour(Story.Scene1Choice.Value);
         ShowCurrentLine();
-        ArmConfirmGate();
-        GD.Print($"The Unbinding: Scene 1 choice — {_choice}.");
+        ArmConfirm();
+        GD.Print($"The Unbinding: Scene 1 choice — {Story.Scene1Choice}.");
     }
 
     private void ApplyChoiceFlavour(Chapter1StoryRules.Scene1Choice choice)
@@ -421,7 +346,7 @@ public partial class Scene1Director : Node3D
         {
             case Chapter1StoryRules.Scene1Choice.CuriousExplorer:
                 _journalNote = Chapter1StoryRules.CuriousJournalNote;
-                _hud?.ShowJournalNote(_journalNote);
+                Hud?.ShowJournalNote(_journalNote);
                 break;
             case Chapter1StoryRules.Scene1Choice.DirectPragmatic:
                 SpawnGoldenSmoke();
@@ -442,7 +367,7 @@ public partial class Scene1Director : Node3D
                 side = figure.Name == "CaptainVane" ? -1f : 1f;
             }
 
-            var tween = CreateTween();
+            var tween = figure.CreateTween();
             tween.TweenProperty(figure, "position", figure.Position + new Vector3(side * 2.4f, 0f, 0.6f), 0.9f)
                 .SetTrans(Tween.TransitionType.Sine)
                 .SetEase(Tween.EaseType.Out);
@@ -496,7 +421,7 @@ public partial class Scene1Director : Node3D
     private void BeginOpenGate()
     {
         _phase = Phase.OpeningGate;
-        _hud?.HideDialogue();
+        Hud?.HideDialogue();
         _gate?.Open();
         GetTree().CreateTimer(1.2).Timeout += FinishScene;
     }
@@ -509,16 +434,17 @@ public partial class Scene1Director : Node3D
         }
 
         _phase = Phase.Complete;
-        _hud?.HideDialogue();
+        ClearCast();
+        Hud?.HideDialogue();
         if (!string.IsNullOrEmpty(_journalNote))
         {
-            _hud?.ShowJournalNote(_journalNote);
+            Hud?.ShowJournalNote(_journalNote);
         }
 
-        _hud?.ShowFeedback("The alley gate is open. Walk through to the catwalks.");
-        _player?.SetStoryLocked(false);
-        _player?.SetMouseCaptured(true);
-        var scene2 = GetTree().GetFirstNodeInGroup("scene2") as Scene2Director;
+        Hud?.ShowFeedback("The alley gate is open. Walk through to the catwalks.");
+        Captain?.SetStoryLocked(false);
+        Captain?.SetMouseCaptured(true);
+        var scene2 = FirstInGroup<Scene2Director>("scene2");
         scene2?.BeginFromAlley();
         GD.Print("The Unbinding: Scene 1 complete. The player can walk through the opened gate.");
         if (_verify && !VerifyOptions.ContinuesPast(ReadEnv, 1))
@@ -532,20 +458,22 @@ public partial class Scene1Director : Node3D
     {
         if (_verifyWalking)
         {
-            if (_player == null)
+            if (Captain == null)
             {
                 return;
             }
 
             Input.ActionPress("move_forward");
-            if (_player.GlobalPosition.Z <= -15.0f)
+            if (Captain.GlobalPosition.Z <= -15.0f)
             {
                 Input.ActionRelease("move_forward");
                 var gateOpen = _gate?.IsOpen == true;
-                GD.Print(gateOpen
-                    ? $"The Unbinding: verify walked onto the catwalk at z={_player.GlobalPosition.Z:0.00}."
-                    : "The Unbinding: verify reached the catwalk, but the gate was still closed.");
-                GetTree().Quit(gateOpen ? VerifyOptions.SuccessExitCode : VerifyOptions.MissingBeatExitCode);
+                var castCleared = GetNodeOrNull("CaptainVane") == null && GetNodeOrNull("ScoutA") == null;
+                var ready = gateOpen && castCleared && _verifyGrounded;
+                GD.Print(ready
+                    ? $"The Unbinding: verify walked onto the catwalk at z={Captain.GlobalPosition.Z:0.00}."
+                    : $"The Unbinding: verify reached the catwalk with a missing beat. gateOpen={gateOpen} castCleared={castCleared} grounded={_verifyGrounded}.");
+                GetTree().Quit(ready ? VerifyOptions.SuccessExitCode : VerifyOptions.MissingBeatExitCode);
                 _verifyWalking = false;
             }
 
@@ -564,87 +492,17 @@ public partial class Scene1Director : Node3D
         }
 
         _verifyWait = 0.55f;
-        _confirmGate.ForceReady();
+        ForceConfirmReady();
 
         if (_phase == Phase.Choice)
         {
+            // The captain spawns just above the alley floor and must settle while story-locked.
+            _verifyGrounded = Captain?.IsOnFloor() == true;
             Choose(_verifyChoice);
             return;
         }
 
         HandleConfirm();
-    }
-
-    private void UpdateChoiceNavigation()
-    {
-        var axis = Input.GetVector("move_left", "move_right", "move_forward", "move_back");
-        var look = Input.GetVector("look_left", "look_right", "look_up", "look_down");
-        var vertical = ChoiceNavigation.DominantVertical(axis.Y, look.Y);
-
-        if (!ChoiceNavigation.AxisEngaged(vertical))
-        {
-            _navHeld = false;
-            return;
-        }
-
-        if (_navHeld)
-        {
-            return;
-        }
-
-        _navHeld = true;
-        _choiceHighlight = ChoiceNavigation.Step(_choiceHighlight, 3, vertical);
-        _hud?.SetDialogueChoiceHighlight(_choiceHighlight);
-    }
-
-    private bool WantsConfirm()
-    {
-        var held = Input.IsActionPressed("confirm") || Input.IsActionPressed("interact");
-        var confirmPressed = Input.IsActionJustPressed("confirm") || Input.IsActionJustPressed("interact");
-        if (!_confirmGate.TryConsume(held, confirmPressed))
-        {
-            return false;
-        }
-
-        // Choice buttons fire on mouse release. A global mouse confirm on press would
-        // commit the current highlight before the clicked row is known.
-        if (_phase == Phase.Choice && MouseConfirmOnly())
-        {
-            return false;
-        }
-
-        return true;
-    }
-
-    private static bool MouseConfirmOnly()
-    {
-        if (!Input.IsMouseButtonPressed(MouseButton.Left))
-        {
-            return false;
-        }
-
-        return !Input.IsPhysicalKeyPressed(Key.Space)
-            && !Input.IsPhysicalKeyPressed(Key.Enter)
-            && !Input.IsPhysicalKeyPressed(Key.E)
-            && !AnyJoyConfirmPressed();
-    }
-
-    private static bool AnyJoyConfirmPressed()
-    {
-        foreach (var device in Input.GetConnectedJoypads())
-        {
-            if (Input.IsJoyButtonPressed(device, JoyButton.A) || Input.IsJoyButtonPressed(device, JoyButton.X))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private void ArmConfirmGate()
-    {
-        _confirmGate.Arm();
     }
 
     private static string? ReadEnv(string name)
@@ -668,17 +526,5 @@ public partial class Scene1Director : Node3D
         {
             _compassKey.RotateY(dt * 0.7f);
         }
-    }
-
-    private static void FaceToward(Node3D node, Vector3 target)
-    {
-        var look = target - node.GlobalPosition;
-        look.Y = 0f;
-        if (look.LengthSquared() < 0.001f)
-        {
-            return;
-        }
-
-        node.LookAt(node.GlobalPosition + look, Vector3.Up);
     }
 }
