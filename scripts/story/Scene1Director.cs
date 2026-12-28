@@ -148,6 +148,16 @@ public partial class Scene1Director : Node3D
             FaceToward(_player, new Vector3(-3.2f, 0.1f, 7.5f));
         }
 
+        if (ChapterLaunch.ShouldLaunchChapter3FromMain(ReadEnv, OS.GetCmdlineArgs())
+            || ChapterLaunch.ShouldLaunchChapter3FromMain(ReadEnv, OS.GetCmdlineUserArgs()))
+        {
+            _launchingChapter2 = true;
+            _phase = Phase.Complete;
+            GD.Print("The Unbinding: launching Chapter 3, The Twilight Bazaar.");
+            GetTree().ChangeSceneToFile(ChapterLaunch.Chapter3ScenePath);
+            return;
+        }
+
         if (ChapterLaunch.ShouldLaunchChapter2FromMain(ReadEnv, OS.GetCmdlineArgs())
             || ChapterLaunch.ShouldLaunchChapter2FromMain(ReadEnv, OS.GetCmdlineUserArgs()))
         {

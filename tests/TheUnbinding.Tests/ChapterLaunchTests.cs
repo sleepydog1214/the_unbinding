@@ -12,6 +12,11 @@ public class ChapterLaunchTests
         Assert.False(ChapterLaunch.IsChapter2VerifyRequested(_ => null));
         Assert.False(ChapterLaunch.CommandLineWantsChapter2(null));
         Assert.False(ChapterLaunch.CommandLineWantsChapter2(["--headless"]));
+        Assert.False(ChapterLaunch.WantsChapter3(_ => null));
+        Assert.False(ChapterLaunch.ShouldLaunchChapter3FromMain(_ => null));
+        Assert.False(ChapterLaunch.IsChapter3VerifyRequested(_ => null));
+        Assert.False(ChapterLaunch.CommandLineWantsChapter3(null));
+        Assert.False(ChapterLaunch.CommandLineWantsChapter3(["--headless"]));
     }
 
     [Theory]
@@ -86,10 +91,97 @@ public class ChapterLaunchTests
         Assert.Equal(expected, ChapterLaunch.ParseChapter2Hint(raw));
     }
 
+    [Theory]
+    [InlineData("UNBINDING_CHAPTER3")]
+    [InlineData("UNBINDING_START_CH3")]
+    [InlineData("UNBINDING_VERIFY_CH3")]
+    public void Chapter3_launch_flags_are_recognized(string flag)
+    {
+        string? Env(string name) => name == flag ? "1" : null;
+        Assert.True(ChapterLaunch.WantsChapter3(Env));
+        Assert.True(ChapterLaunch.ShouldLaunchChapter3FromMain(Env));
+        Assert.False(ChapterLaunch.ShouldLaunchChapter2FromMain(Env));
+    }
+
     [Fact]
-    public void Scene_paths_point_at_the_two_greyboxes()
+    public void Chapter_select_three_launches_chapter3()
+    {
+        string? Env(string name) => name == "UNBINDING_CHAPTER" ? "3" : null;
+        Assert.True(ChapterLaunch.WantsChapter3(Env));
+        Assert.True(ChapterLaunch.ShouldLaunchChapter3FromMain(Env));
+        Assert.False(ChapterLaunch.ShouldLaunchChapter2FromMain(Env));
+    }
+
+    [Fact]
+    public void Chapter1_verify_flags_keep_the_sky_port_even_if_chapter3_is_requested()
+    {
+        string? Env(string name) => name is "UNBINDING_VERIFY_SCENE5" or "UNBINDING_CHAPTER3" or "UNBINDING_VERIFY_CH3"
+            ? "1"
+            : null;
+        Assert.True(VerifyOptions.IsEnabled(Env));
+        Assert.True(ChapterLaunch.WantsChapter3(Env));
+        Assert.False(ChapterLaunch.ShouldLaunchChapter3FromMain(Env));
+        Assert.False(ChapterLaunch.ShouldLaunchChapter3FromMain(Env, ["--chapter3"]));
+        Assert.False(ChapterLaunch.ShouldLaunchChapter2FromMain(Env, ["--chapter3"]));
+    }
+
+    [Theory]
+    [InlineData("--chapter3")]
+    [InlineData("--chapter-3")]
+    [InlineData("--CHAPTER3")]
+    public void Command_line_can_request_chapter3(string arg)
+    {
+        Assert.True(ChapterLaunch.CommandLineWantsChapter3([arg]));
+        Assert.True(ChapterLaunch.ShouldLaunchChapter3FromMain(_ => null, [arg]));
+        Assert.False(ChapterLaunch.ShouldLaunchChapter2FromMain(_ => null, [arg]));
+    }
+
+    [Fact]
+    public void Chapter3_launch_wins_over_chapter2_when_both_are_requested()
+    {
+        string? Env(string name) => name is "UNBINDING_CHAPTER2" or "UNBINDING_CHAPTER3" ? "1" : null;
+        Assert.True(ChapterLaunch.ShouldLaunchChapter3FromMain(Env));
+        Assert.False(ChapterLaunch.ShouldLaunchChapter2FromMain(Env));
+        Assert.True(ChapterLaunch.ShouldLaunchChapter3FromMain(_ => null, ["--chapter2", "--chapter3"]));
+        Assert.False(ChapterLaunch.ShouldLaunchChapter2FromMain(_ => null, ["--chapter2", "--chapter3"]));
+    }
+
+    [Theory]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, false)]
+    [InlineData(false, true, false)]
+    public void Heading_enters_chapter3_only_in_normal_play(bool locked, bool chapter2Verify, bool expected)
+    {
+        Assert.Equal(expected, ChapterLaunch.ShouldEnterChapter3AfterHeading(locked, chapter2Verify));
+        Assert.Equal(expected, Chapter2StoryRules.ShouldEnterChapter3AfterHeading(locked, chapter2Verify));
+    }
+
+    [Theory]
+    [InlineData(null, 1)]
+    [InlineData("0", 0)]
+    [InlineData("2", 2)]
+    [InlineData("9", 2)]
+    [InlineData("nope", 1)]
+    public void Chapter3_choice_defaults_to_curious_explorer(string? raw, int expected)
+    {
+        Assert.Equal(expected, ChapterLaunch.ParseChapter3Choice(raw));
+    }
+
+    [Theory]
+    [InlineData(null, 0)]
+    [InlineData("1", 1)]
+    [InlineData("8", 1)]
+    public void Chapter3_hint_defaults_to_no_hint(string? raw, int expected)
+    {
+        Assert.Equal(expected, ChapterLaunch.ParseChapter3Hint(raw));
+    }
+
+    [Fact]
+    public void Scene_paths_point_at_the_three_greyboxes()
     {
         Assert.Equal("res://scenes/chapter_01/sky_port_greybox.tscn", ChapterLaunch.Chapter1ScenePath);
         Assert.Equal("res://scenes/chapter_02/sunken_library_greybox.tscn", ChapterLaunch.Chapter2ScenePath);
+        Assert.Equal("res://scenes/chapter_03/twilight_bazaar_greybox.tscn", ChapterLaunch.Chapter3ScenePath);
     }
 }

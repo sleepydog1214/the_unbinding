@@ -9,7 +9,8 @@ namespace TheUnbinding.Story;
 
 /// <summary>
 /// Chapter 2 close: Orin joins Bramble as a following companion, then the
-/// waystone points toward Chapter 3, the Twilight Bazaar.
+/// waystone points toward Chapter 3, the Twilight Bazaar. Locking the heading
+/// in normal play sets course. Chapter 2 verify still ends on the library.
 /// </summary>
 public partial class Chapter2JoinDirector : Node3D
 {
@@ -33,6 +34,7 @@ public partial class Chapter2JoinDirector : Node3D
     private bool _verify;
     private float _verifyWait;
     private bool _headingRead;
+    private bool _headingLocked;
 
     public bool OrinJoined => _orin?.CompanionName == "Orin";
     public bool MilestoneComplete => _phase == Phase.Complete;
@@ -174,11 +176,64 @@ public partial class Chapter2JoinDirector : Node3D
 
     private void OnHeadingUsed(StoryInteractable _)
     {
+        if (_headingLocked)
+        {
+            _heading?.Rearm();
+            return;
+        }
+
+        if (Chapter2StoryRules.HeadingLocksOnUse(_headingRead) && !_verify)
+        {
+            LockHeading();
+            return;
+        }
+
         _heading?.Rearm();
         _headingRead = true;
-        _hud?.ShowJournalNote("Heading: Twilight Bazaar. Vesper is said to keep a stall there. Chapter 3 is not underway yet.");
-        _hud?.ShowFeedback("The waystone points toward the Twilight Bazaar. Chapter 3 stays ahead.", 7.5f);
-        GD.Print("The Unbinding: Twilight Bazaar heading read. Chapter 3 is not built.");
+        if (_heading != null)
+        {
+            _heading.Prompt = Chapter2StoryRules.HeadingPrompt(true);
+        }
+
+        if (_verify)
+        {
+            _hud?.ShowJournalNote("Heading: Twilight Bazaar. Vesper is said to keep a stall there. Chapter 3 is not underway yet.");
+            _hud?.ShowFeedback("The waystone points toward the Twilight Bazaar. Chapter 3 stays ahead.", 7.5f);
+            GD.Print("The Unbinding: Twilight Bazaar heading read. Chapter 2 verify stays on the library.");
+            return;
+        }
+
+        _hud?.ShowJournalNote("Heading: Twilight Bazaar. Vesper is said to keep a stall there. Lock the heading to set course.");
+        _hud?.ShowFeedback("The waystone points toward the Twilight Bazaar. Lock the heading to set course.", 7.5f);
+        GD.Print("The Unbinding: Twilight Bazaar heading read. Locking it sets course for Chapter 3.");
+    }
+
+    private void LockHeading()
+    {
+        _headingLocked = true;
+        _headingRead = true;
+        if (_heading != null)
+        {
+            _heading.StoryEnabled = false;
+        }
+
+        _hud?.ShowJournalNote("Heading locked: Twilight Bazaar. The Lantern sets course.");
+        _hud?.ShowFeedback(
+            "The Twilight Bazaar heading is locked. The Lantern sets course.",
+            6f);
+        GD.Print("The Unbinding: Twilight heading locked. Entering Chapter 3, The Twilight Bazaar.");
+        GetTree().CreateTimer(1.6).Timeout += EnterChapter3;
+    }
+
+    private void EnterChapter3()
+    {
+        if (!Chapter2StoryRules.ShouldEnterChapter3AfterHeading(_headingLocked, _verify))
+        {
+            return;
+        }
+
+        GD.Print("The Unbinding: leaving the Sunken Library for Chapter 3, The Twilight Bazaar.");
+        GetTree().ChangeSceneToFile(ChapterLaunch.Chapter3ScenePath);
     }
 
     private void FinishMilestone()
@@ -196,13 +251,14 @@ public partial class Chapter2JoinDirector : Node3D
         {
             _heading.StoryEnabled = true;
             _heading.Rearm();
+            _heading.Prompt = Chapter2StoryRules.HeadingPrompt(false);
         }
 
         _hud?.ShowJournalNote("Chapter 2 rests. Orin is aboard. The Twilight Bazaar is the next heading.");
         _hud?.ShowFeedback(
-            "Orin follows with Bramble. Walk the library if you like. The waystone points toward Chapter 3, the Twilight Bazaar.",
+            "Orin follows with Bramble. Walk the library if you like. Read the waystone heading, then lock it to set course for Chapter 3, the Twilight Bazaar.",
             9f);
-        GD.Print("The Unbinding: Chapter 2 milestone complete. Orin and Bramble follow. Chapter 3 stays ahead.");
+        GD.Print("The Unbinding: Chapter 2 milestone complete. Orin and Bramble follow. Lock the Twilight heading to enter Chapter 3.");
         if (_verify)
         {
             FinishVerify();

@@ -101,14 +101,20 @@ public class Chapter2StoryRulesTests
     public void Join_and_chapter3_heading_keep_the_milestone_open()
     {
         Assert.True(OrinJoinsAfterPuzzle);
-        Assert.False(Chapter3StartsFromWaystone);
+        Assert.True(Chapter3StartsFromWaystone);
         Assert.Equal(3, JoinLines().Length);
         Assert.Contains("follow", JoinLines()[1]);
         Assert.Contains("Bramble", JoinLines()[2]);
         Assert.Equal(3, Chapter3HeadingLines().Length);
         Assert.Contains(TwilightHeading, Chapter3HeadingLines()[0]);
         Assert.Contains(NextCompanion, Chapter3HeadingLines()[1]);
-        Assert.Contains("Chapter 3", Chapter3HeadingLines()[1]);
+        Assert.Contains("Lock the heading", Chapter3HeadingLines()[1]);
         Assert.Contains("milestone rests here", Chapter3HeadingLines()[2]);
+        Assert.False(HeadingLocksOnUse(false));
+        Assert.True(HeadingLocksOnUse(true));
+        Assert.Contains("Read", HeadingPrompt(false));
+        Assert.Contains("Lock", HeadingPrompt(true));
+        Assert.True(ShouldEnterChapter3AfterHeading(true, false));
+        Assert.False(ShouldEnterChapter3AfterHeading(true, true));
     }
 }

@@ -19,9 +19,11 @@ The campaign is a continuous journey from a sky-port ambush to the Great Astrola
 
 Chapter 1 is the vertical slice: movement, camera, a first branching conversation, a gentle Myst-style mechanism, a companion introduction, and the first planar jump. The pre-alpha greybox plays all five Chapter 1 scenes in order.
 
-Chapter 2 is a first playable greybox of **The Sunken Library**: arrival from the distress beacon, Orin’s three-voice greeting, archive-lens puzzle, and Orin joining beside Bramble. Chapter 3 stays unbuilt.
+Chapter 2 is a first playable greybox of **The Sunken Library**: arrival from the distress beacon, Orin’s three-voice greeting, archive-lens puzzle, and Orin joining beside Bramble. Locking the Twilight heading starts Chapter 3.
 
-See [chapter-01-script.md](chapter-01-script.md), [chapter-01-storyboard.md](chapter-01-storyboard.md), [chapter-01-run.md](chapter-01-run.md), [chapter-01-pre-alpha-checklist.md](chapter-01-pre-alpha-checklist.md), [chapter-02-script.md](chapter-02-script.md), [chapter-02-run.md](chapter-02-run.md), and [chapter-02-pre-alpha-checklist.md](chapter-02-pre-alpha-checklist.md).
+Chapter 3 is a first playable greybox of **The Twilight Bazaar**: arrival with Bramble and Orin, Vesper’s three-voice greeting, a one-press ruffian flourish, broker-shutter puzzle, and Vesper joining beside the crew. Chapter 4 stays unbuilt.
+
+See [chapter-01-script.md](chapter-01-script.md), [chapter-01-storyboard.md](chapter-01-storyboard.md), [chapter-01-run.md](chapter-01-run.md), [chapter-01-pre-alpha-checklist.md](chapter-01-pre-alpha-checklist.md), [chapter-02-script.md](chapter-02-script.md), [chapter-02-run.md](chapter-02-run.md), [chapter-02-pre-alpha-checklist.md](chapter-02-pre-alpha-checklist.md), [chapter-03-script.md](chapter-03-script.md), [chapter-03-run.md](chapter-03-run.md), and [chapter-03-pre-alpha-checklist.md](chapter-03-pre-alpha-checklist.md).
 
 ## Crew arrival
 
