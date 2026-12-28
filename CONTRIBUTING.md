@@ -107,6 +107,9 @@ If two people must edit the same scene, split the work or land the first pull re
 - Target Godot 4.8 and .NET 10. Do not retarget the SDK without a dedicated pull request.
 - Keep Chapter 1 and Chapter 2 story rules in `scripts/core/` when the rule can be tested without the Godot runtime.
 - Add or update unit tests when you change those rules.
+- Derive scene directors from `SceneDirector` (Chapter 1 scenes from `Chapter1Director`). It holds the shared confirm, dialogue-wheel, cutscene-camera, and set-piece helpers.
+- Record choices and progress that a later Chapter 1 scene reads in `Chapter1State`, not in a public property on a director.
+- Use `SetStoryLocked(true)` for dialogue; the captain still settles to the floor. Add `carried: true` when the director moves the captain itself.
 - Run regression after changes to scene directors, verify flags, or greybox collision.
 - Do not commit secrets, export credentials, or personal IDE state.
 

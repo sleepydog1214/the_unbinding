@@ -164,7 +164,7 @@ scenes/ui/                    Greybox HUD
 scripts/player/               Movement, camera look, sprint toggle, and interaction
 scripts/companions/           Follow behaviour for Bramble, Orin, and later crew
 scripts/world/                Greybox geometry, alley gate, practice interactable, Scene 2 set pieces, mooring locks, helm, archive lenses, and scene roots
-scripts/story/                Chapter 1 scene directors and Chapter 2 arrival, Orin, puzzle, and join directors
+scripts/story/                Shared SceneDirector base, Chapter 1 scene directors, and Chapter 2 arrival, Orin, puzzle, and join directors
 scripts/ui/                   HUD, on-screen prompts, and dialogue
 scripts/core/                 Shared helpers, story rules, launch flags, and input defaults
 project.godot                 Godot project

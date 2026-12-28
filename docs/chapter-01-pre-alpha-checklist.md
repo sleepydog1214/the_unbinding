@@ -18,6 +18,7 @@ Locking the distress beacon starts Chapter 2. Leaving it unlocked still lets Cha
 - [ ] Looking around does not leave a wall or prop between the camera and the captain. The camera pulls in immediately and eases back out.
 - [ ] Sprint is a **toggle**: press Shift or L1 once to sprint, press again to walk. You do not hold the key.
 - [ ] Jump is one press of Space or A / Cross.
+- [ ] Interacting in mid-jump never leaves the captain floating. They settle to the floor while dialogue plays.
 - [ ] Interact is one press of E or X / Square. A prompt appears when something can be used. The range is generous.
 - [ ] Confirm is one press of Space, Enter, E, click, or gamepad A / X. Dialogue never needs rapid or repeated tapping.
 - [ ] Stick deadzones feel generous. Small drift does not walk the captain.
@@ -57,6 +58,7 @@ Locking the distress beacon starts Chapter 2. Leaving it unlocked still lets Cha
 - [ ] Captain Vane and three Syndicate placeholders corner the captain. Confirm through the lines.
 - [ ] Pick any of the three voices. The alley gate opens.
 - [ ] Walk through the opened gate onto the swaying catwalks. Scene 2 begins.
+- [ ] Only the chase crew follows. No second Captain Vane or scouts stay behind in the alley.
 
 ## Scene 2 — Swaying Catwalks
 
