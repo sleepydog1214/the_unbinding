@@ -10,7 +10,7 @@ Playable gameplay script for the second chapter. Target length once built: **15 
 | **Core fantasy** | Follow a distress beacon, restore a quiet archive, take a librarian aboard |
 | **Difficulty** | Heroic story mode. No grinding, no fail walls. |
 
-**Design goal:** arrive from Chapter 1’s distress beacon, meet Orin, play a gentle Myst-style library puzzle, and leave with Orin following beside Bramble. The milestone points toward Chapter 3 without building it.
+**Design goal:** arrive from Chapter 1’s distress beacon, meet Orin, play a gentle Myst-style library puzzle, and leave with Orin following beside Bramble. Locking the Twilight heading starts Chapter 3.
 
 Every choice shifts flavour, pacing, or lore. Progress is never locked out.
 
@@ -94,13 +94,13 @@ Every choice shifts flavour, pacing, or lore. Progress is never locked out.
 ## Scene 5 — Orin Joins
 
 **Goal:** Take Orin aboard and read the next heading.  
-**Mechanics:** Second companion follows beside Bramble. Chapter 3 stays unbuilt.
+**Mechanics:** Second companion follows beside Bramble. Locking the Twilight heading starts Chapter 3.
 
 ### Beats
 
 1. **Orin joins.** Confirm through the join lines. Orin becomes a following companion on the captain’s other side.
 2. **Bramble stays.** Both companions follow. Neither replaces the other.
-3. **Twilight heading.** The waystone writes a heading toward the Twilight Bazaar and Vesper. Chapter 3 is not started. The milestone rests here.
+3. **Twilight heading.** The waystone writes a heading toward the Twilight Bazaar and Vesper. The first interact reads the heading. A second interact locks it and starts Chapter 3. Leaving it unlocked never blocks the Chapter 2 ending.
 
 > “If you will have me, Captain, I can follow, keep the lore straight, and offer a hint when a mechanism goes quiet.”  
 > — Orin, asking to join
@@ -125,6 +125,6 @@ Every choice shifts flavour, pacing, or lore. Progress is never locked out.
 
 ## Greybox mapping
 
-The starter scene `scenes/chapter_02/sunken_library_greybox.tscn` plays Scene 1 through Scene 5 on the greybox. Geometry is assembled in code by `SunkenLibraryLevel`. Chapter 3, The Twilight Bazaar, remains future work.
+The starter scene `scenes/chapter_02/sunken_library_greybox.tscn` plays Scene 1 through Scene 5 on the greybox. Geometry is assembled in code by `SunkenLibraryLevel`. Locking the Twilight heading starts Chapter 3, The Twilight Bazaar.
 
 How to open Chapter 2 from Chapter 1, or launch it directly, is in [chapter-02-run.md](chapter-02-run.md). The playtest list is [chapter-02-pre-alpha-checklist.md](chapter-02-pre-alpha-checklist.md).

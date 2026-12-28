@@ -49,7 +49,7 @@ The Chapter 1 greybox includes a **companion slot** that follows the player so B
 
 ## Current milestone
 
-This greybox includes the Chapter 1 pre-alpha of **The Sky-Port Escape** and a first playable Chapter 2 milestone of **The Sunken Library**. Chapter 1 Scenes 1 through 5 play in order, then the locked distress beacon can carry The Lantern to the library quay. Chapter 2 covers arrival, Orin’s three-voice greeting, the archive-lens puzzle, and Orin joining beside Bramble. Placeholder art is expected. Chapter 3 is not built.
+This greybox includes the Chapter 1 pre-alpha of **The Sky-Port Escape**, a first playable Chapter 2 milestone of **The Sunken Library**, and a first playable Chapter 3 milestone of **The Twilight Bazaar**. Chapter 1 Scenes 1 through 5 play in order, then the locked distress beacon can carry The Lantern to the library quay. Chapter 2 covers arrival, Orin’s three-voice greeting, the archive-lens puzzle, and Orin joining beside Bramble. Locking the Twilight heading carries The Lantern to the bazaar dock. Chapter 3 covers arrival, Vesper’s three-voice greeting, the vault-lane flourish, the broker-shutter puzzle, and Vesper joining beside Bramble and Orin. Placeholder art is expected. Chapter 4 is not built.
 
 How to open the project, run it, and test it:
 
@@ -58,3 +58,5 @@ How to open the project, run it, and test it:
 - [Chapter 1 pre-alpha test checklist](chapter-01-pre-alpha-checklist.md)
 - [Run Chapter 2 greybox](chapter-02-run.md)
 - [Chapter 2 pre-alpha test checklist](chapter-02-pre-alpha-checklist.md)
+- [Run Chapter 3 greybox](chapter-03-run.md)
+- [Chapter 3 pre-alpha test checklist](chapter-03-pre-alpha-checklist.md)

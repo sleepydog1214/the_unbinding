@@ -1,6 +1,6 @@
 # Run Chapter 2 greybox
 
-The Sunken Library plays Scenes 1 through 5 on the Chapter 2 greybox. Chapter 3 is not built.
+The Sunken Library plays Scenes 1 through 5 on the Chapter 2 greybox. Locking the Twilight heading starts Chapter 3. Chapter 2 headless verify still ends on the library waystone.
 
 ## What you need
 
@@ -43,7 +43,7 @@ Chapter 1 verify flags still win, so `UNBINDING_VERIFY_SCENE5=1` never jumps to 
 2. Walk the quay and the flooded hall. Optional plaques never block Orin.
 3. Speak with Orin. Pick any of the three voices. Every choice opens the archive gallery.
 4. Turn each lens one step per interact until it matches its ring. Ask Orin for a hint if you want one.
-5. After the waystone wakes, confirm through Orin’s join. Orin follows beside Bramble. The heading points toward the Twilight Bazaar.
+5. After the waystone wakes, confirm through Orin’s join. Orin follows beside Bramble. Read the Twilight heading, then lock it to set course for Chapter 3.
 
 Controls stay the same as Chapter 1: toggle sprint, single-press interact and confirm, generous prompts, no rapid or precise input.
 
@@ -71,4 +71,4 @@ dotnet build TheUnbinding.sln
 tools/run-chapter2-regression.sh
 ```
 
-Chapter 1 regression stays in `tools/run-chapter1-regression.sh`.
+Chapter 1 regression stays in `tools/run-chapter1-regression.sh`. Chapter 3 launch and verify are in [chapter-03-run.md](chapter-03-run.md).
