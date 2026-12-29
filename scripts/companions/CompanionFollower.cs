@@ -210,6 +210,14 @@ public partial class CompanionFollower : Node3D
             AddChild(instance);
         }
 
+        if (instance.Mesh is { } currentMesh)
+        {
+            for (var surface = 0; surface < currentMesh.GetSurfaceCount(); surface++)
+            {
+                instance.SetSurfaceOverrideMaterial(surface, null);
+            }
+        }
+
         instance.Mesh = mesh;
         instance.MaterialOverride = material;
         instance.Position = position;
