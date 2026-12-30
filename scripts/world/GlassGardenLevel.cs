@@ -1,4 +1,5 @@
 using Godot;
+using TheUnbinding.Core;
 
 namespace TheUnbinding.World;
 
@@ -43,9 +44,17 @@ public partial class GlassGardenLevel : Node3D
             "Orin can offer a gentle hint about the garden heart.",
             brass,
             new Vector3(0.7f, 1.1f, 0.22f));
+        AddStoryInteractable(
+            "FoundryHeading",
+            new Vector3(0f, 0f, -20.6f),
+            Chapter4StoryRules.HeadingPrompt(false),
+            "A new heading has not yet been read.",
+            brass,
+            new Vector3(1.2f, 1.6f, 0.38f));
 
         AddLabel("LabelArrival", "Scene 1  Glass Garden Arrival", new Vector3(0f, 4.2f, 9.2f));
         AddLabel("LabelHeart", "Scene 2  The Quiet Heart", new Vector3(0f, 4.5f, -12.4f));
+        AddLabel("LabelHeading", "The Clockwork Foundry heading", new Vector3(0f, 3.2f, -20.6f));
     }
 
     private void BuildCanopy(Material glass, Material brass)

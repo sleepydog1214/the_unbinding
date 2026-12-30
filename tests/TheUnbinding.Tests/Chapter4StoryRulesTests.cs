@@ -46,4 +46,21 @@ public class Chapter4StoryRulesTests
         Assert.Contains("one quiet pulse at a time", hint);
         Assert.False(mechanism.IsComplete);
     }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void Clockwork_heading_is_available_only_after_the_garden_heart_completes(bool complete, bool expectedAvailable)
+    {
+        Assert.Equal(expectedAvailable, Chapter4StoryRules.CanReadChapter5Heading(complete));
+    }
+
+    [Fact]
+    public void Clockwork_heading_requires_two_deliberate_interactions()
+    {
+        Assert.False(Chapter4StoryRules.HeadingLocksOnUse(false));
+        Assert.True(Chapter4StoryRules.HeadingLocksOnUse(true));
+        Assert.Contains("Read", Chapter4StoryRules.HeadingPrompt(false));
+        Assert.Contains("Lock", Chapter4StoryRules.HeadingPrompt(true));
+    }
 }

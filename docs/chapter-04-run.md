@@ -11,8 +11,9 @@ Use Godot 4.8 .NET and the .NET 10 SDK. Setup and the project build are in the [
 1. Finish the Twilight Bazaar encounter and Vesper’s join dialogue.
 2. Walk to the signal arch and interact once to read the Glass Garden heading.
 3. Interact a second time to lock the heading. The Lantern sets course and Chapter 4 starts.
+4. After the Glass Garden heart milestone, follow the path to the Clockwork Foundry heading. Read it once, then interact again to lock it and enter Chapter 5.
 
-Chapter 3 verify (`UNBINDING_VERIFY_CH3=1`) still ends at the bazaar signal arch and never enters Chapter 4.
+Chapter 3 verify (`UNBINDING_VERIFY_CH3=1`) still ends at the bazaar signal arch. Regular Chapter 4 verify (`UNBINDING_VERIFY_CH4=1`) still ends in the Glass Garden; the separate `UNBINDING_VERIFY_CH4_TO_CH5=1` mode verifies the garden milestone and then tests the heading handoff.
 
 ## Launch Chapter 4 directly
 

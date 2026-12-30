@@ -2,7 +2,7 @@
 
 A fantasy and space adventure in third-person 3D. You travel the severed realms aboard the last Wayfarer ship, **The Lantern**, with companions at your side.
 
-This repository is a Godot 4 C# greybox of The Unbinding. **Chapter 1: The Sky-Port Escape** plays Scenes 1 through 5. **Chapter 2: The Sunken Library** is a first playable milestone: arrive from the distress beacon, meet Orin, restore the archive lenses, and take Orin aboard beside Bramble. **Chapter 3: The Twilight Bazaar** is a first playable milestone: arrive from the Twilight heading, meet Vesper, clear the vault lane, and take Vesper aboard beside Bramble and Orin. **Chapter 4: The Glass Garden** is a first playable slice: arrive with all three companions and gently wake a quiet three-pulse mechanism. Placeholder art is expected; later chapters remain unbuilt.
+This repository is a Godot 4 C# greybox of The Unbinding. **Chapter 1: The Sky-Port Escape** plays Scenes 1 through 5. **Chapter 2: The Sunken Library** is a first playable milestone: arrive from the distress beacon, meet Orin, restore the archive lenses, and take Orin aboard beside Bramble. **Chapter 3: The Twilight Bazaar** is a first playable milestone: arrive from the Twilight heading, meet Vesper, clear the vault lane, and take Vesper aboard beside Bramble and Orin. **Chapter 4: The Glass Garden** is a first playable slice: arrive with all three companions and gently wake a quiet three-pulse mechanism. **Chapter 5: The Clockwork Foundry** is a first playable slice: learn the old network’s cost, safely divert steam, and release a waiting flywheel. Placeholder art is expected; later chapters remain unbuilt.
 
 How to open, run, and test:
 
@@ -10,6 +10,7 @@ How to open, run, and test:
 - Chapter 2: [docs/chapter-02-run.md](docs/chapter-02-run.md) and [docs/chapter-02-pre-alpha-checklist.md](docs/chapter-02-pre-alpha-checklist.md)
 - Chapter 3: [docs/chapter-03-run.md](docs/chapter-03-run.md) and [docs/chapter-03-pre-alpha-checklist.md](docs/chapter-03-pre-alpha-checklist.md)
 - Chapter 4: [docs/chapter-04-run.md](docs/chapter-04-run.md)
+- Chapter 5: [docs/chapter-05-run.md](docs/chapter-05-run.md)
 - Contribute, including builds, unit tests, and regression: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Prerequisites
@@ -54,7 +55,7 @@ Use the Godot 4.8 .NET executable name for your install (`godot`, `godot-mono`, 
 
 Keep Godot open on this project while you edit C# in Rider so the editor can reload assemblies.
 
-The shared Rider **Play The Unbinding** configuration builds the solution and launches the game. Choose **Run** to play or **Debug** to debug C# code; choose **Godot Editor** to open the editor. The Chapter 2 and Chapter 3 profiles launch those scenes directly. On a fresh checkout, import the project in Godot once and let the initial import finish first. The profiles use `%HOME%/Applications/Godot 4.8 .NET.app/Contents/MacOS/Godot` on macOS; update `executablePath` in `Properties/launchSettings.json` if Godot is installed elsewhere or you are on Windows.
+The shared Rider **Play The Unbinding** configuration builds the solution and launches the game. Choose **Run** to play or **Debug** to debug C# code; choose **Godot Editor** to open the editor. The Chapter 2 and Chapter 3 profiles launch those scenes directly. On a fresh checkout, import the project in Godot once and let the initial import finish first. The profiles use `%HOME%/Applications/Godot 4.8 .NET.app/Contents/MacOS/Godot` on macOS; update `executablePath` in `Properties/launchSettings.json` if Godot is installed elsewhere or you are on Windows. Chapter 5 can be started directly from its scene.
 
 First open generates `.godot/` locally. That folder is gitignored.
 

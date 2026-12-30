@@ -1,0 +1,67 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/ClockworkFoundryGreybox.cs" id="1_root"]
+[ext_resource type="Script" path="res://scripts/world/ClockworkFoundryLevel.cs" id="2_level"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/companions/companion_placeholder.tscn" id="4_companion"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/story/Chapter5Director.cs" id="6_director"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_foundry"]
+sky_top_color = Color(0.19, 0.24, 0.27, 1)
+sky_horizon_color = Color(0.54, 0.45, 0.32, 1)
+ground_bottom_color = Color(0.12, 0.13, 0.14, 1)
+ground_horizon_color = Color(0.34, 0.3, 0.24, 1)
+
+[sub_resource type="Sky" id="Sky_foundry"]
+sky_material = SubResource("SkyMaterial_foundry")
+
+[sub_resource type="Environment" id="Environment_foundry"]
+background_mode = 2
+sky = SubResource("Sky_foundry")
+ambient_light_source = 2
+ambient_light_color = Color(0.64, 0.62, 0.54, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.43, 0.38, 0.28, 1)
+fog_density = 0.009
+glow_enabled = true
+
+[node name="ClockworkFoundryGreybox" type="Node3D"]
+script = ExtResource("1_root")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_foundry")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.86, -0.35, 0.37, 0, 0.72, 0.69, -0.51, -0.59, 0.62, 0, 12, 0)
+light_color = Color(1, 0.82, 0.58, 1)
+light_energy = 0.84
+shadow_enabled = true
+
+[node name="ClockworkFoundryLevel" type="Node3D" parent="."]
+script = ExtResource("2_level")
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 8.8)
+
+[node name="BramblePlaceholder" parent="." instance=ExtResource("4_companion")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.12, 9)
+CompanionName = "Bramble"
+
+[node name="OrinPlaceholder" parent="." instance=ExtResource("4_companion")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0.12, 9.1)
+CompanionName = "Orin"
+FollowGroup = "companion_orin"
+
+[node name="VesperPlaceholder" parent="." instance=ExtResource("4_companion")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.12, 7.5)
+CompanionName = "Vesper"
+FollowGroup = "companion_vesper"
+
+[node name="Hud" parent="." instance=ExtResource("5_hud")]
+ChapterTitle = "Chapter 5 — Clockwork Foundry"
+
+[node name="Chapter5Director" type="Node3D" parent="."]
+script = ExtResource("6_director")

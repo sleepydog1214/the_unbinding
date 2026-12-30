@@ -40,4 +40,36 @@ public static class Chapter4StoryRules
     public static bool MechanismHasFailState => false;
 
     public static bool OptionalHintAdvancesMechanism => false;
+
+    public static string[] Chapter5HeadingLines()
+    {
+        return
+        [
+            "The garden heart turns toward a distant rhythm. A new heading writes itself in brass: the Clockwork Foundry.",
+            "Orin: “The old network left a cost in every realm. We can learn what happened before we touch its machinery.”",
+            "The Glass Garden milestone rests here. The Lantern, Bramble, Orin, and Vesper are ready for the next realm."
+        ];
+    }
+
+    public static bool HeadingLocksOnUse(bool alreadyRead)
+    {
+        return alreadyRead;
+    }
+
+    public static bool CanReadChapter5Heading(bool gardenHeartComplete)
+    {
+        return gardenHeartComplete;
+    }
+
+    public static string HeadingPrompt(bool alreadyRead)
+    {
+        return alreadyRead
+            ? "Lock in the Clockwork Foundry heading"
+            : "Read the Clockwork Foundry heading";
+    }
+
+    public static bool ShouldEnterChapter5AfterHeading(bool headingLocked, bool chapter4Verify)
+    {
+        return ChapterLaunch.ShouldEnterChapter5AfterHeading(headingLocked, chapter4Verify);
+    }
 }

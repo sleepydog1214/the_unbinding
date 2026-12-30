@@ -26,11 +26,16 @@ public partial class Chapter4Director : SceneDirector
     private CompanionFollower? _vesper;
     private StoryInteractable? _heart;
     private StoryInteractable? _hintLectern;
+    private StoryInteractable? _heading;
     private float _openingElapsed;
     private float _verifyWait;
     private bool _verify;
     private bool _verifyHint;
     private bool _hintRead;
+    private bool _handoffVerify;
+    private bool _verifyComplete;
+    private bool _headingRead;
+    private bool _headingLocked;
 
     public int MechanismProgress => _mechanism.Progress;
     public bool MilestoneComplete => _phase == Phase.Complete && _mechanism.IsComplete;
@@ -83,6 +88,7 @@ public partial class Chapter4Director : SceneDirector
         ArmConfirm();
         _verify = ChapterLaunch.IsChapter4VerifyRequested(OS.GetEnvironment);
         _verifyHint = ChapterLaunch.IsChapter4HintRequested(OS.GetEnvironment);
+        _handoffVerify = ChapterLaunch.IsChapter4ToChapter5VerifyRequested(OS.GetEnvironment);
         if (_verify)
         {
             _openingElapsed = OpeningSettleSeconds;
@@ -100,12 +106,16 @@ public partial class Chapter4Director : SceneDirector
         _vesper = FirstInGroup<CompanionFollower>("companion_vesper");
         _heart = LevelNode<StoryInteractable>("GardenHeart");
         _hintLectern = LevelNode<StoryInteractable>("OrinHintLectern");
+        _heading = LevelNode<StoryInteractable>("FoundryHeading");
         Rebind(_heart, OnHeartUsed);
         Rebind(_hintLectern, OnHintUsed);
+        Rebind(_heading, OnHeadingUsed);
         SetStoryEnabled(_heart, false);
         SetStoryEnabled(_hintLectern, false);
+        SetStoryEnabled(_heading, false);
         _verify = ChapterLaunch.IsChapter4VerifyRequested(OS.GetEnvironment);
         _verifyHint = ChapterLaunch.IsChapter4HintRequested(OS.GetEnvironment);
+        _handoffVerify = ChapterLaunch.IsChapter4ToChapter5VerifyRequested(OS.GetEnvironment);
     }
 
     private void PrepareCrew()
@@ -209,6 +219,7 @@ public partial class Chapter4Director : SceneDirector
         if (_mechanism.IsComplete)
         {
             _phase = Phase.Complete;
+            SetStoryEnabled(_heading, true);
             Hud?.ShowJournalNote("Chapter 4: The Glass Garden heart is awake. Its quiet mechanism rests in harmony.");
             GD.Print("The Unbinding: Chapter 4 Glass Garden heart awakened; Bramble, Orin, and Vesper are together.");
         }
@@ -220,6 +231,44 @@ public partial class Chapter4Director : SceneDirector
         _hintLectern?.Rearm();
         Hud?.ShowFeedback(Chapter4StoryRules.MechanismHint(_mechanism.Progress), 8f);
         GD.Print("The Unbinding: Orin offered an optional Glass Garden hint. Mechanism progress is unchanged.");
+    }
+
+    private void OnHeadingUsed(StoryInteractable _)
+    {
+        if (!Chapter4StoryRules.CanReadChapter5Heading(_mechanism.IsComplete))
+        {
+            _heading?.Rearm();
+            return;
+        }
+
+        if (!_headingRead)
+        {
+            _headingRead = true;
+            if (_heading != null)
+            {
+                _heading.Prompt = Chapter4StoryRules.HeadingPrompt(true);
+                _heading.Feedback = string.Join(" ", Chapter4StoryRules.Chapter5HeadingLines());
+                _heading.Rearm();
+            }
+
+            Hud?.ShowFeedback(string.Join(" ", Chapter4StoryRules.Chapter5HeadingLines()), 12f);
+            Hud?.ShowJournalNote("Heading read: the Clockwork Foundry. The old network’s cost waits to be understood.");
+            GD.Print("The Unbinding: Chapter 4 Clockwork Foundry heading read. It can be locked with a second interaction.");
+            return;
+        }
+
+        _headingLocked = Chapter4StoryRules.HeadingLocksOnUse(_headingRead);
+        _heading?.Rearm();
+        var staysInChapter4 = _verify && !_handoffVerify;
+        if (Chapter4StoryRules.ShouldEnterChapter5AfterHeading(_headingLocked, staysInChapter4))
+        {
+            GD.Print("The Unbinding: leaving the Glass Garden for Chapter 5, the Clockwork Foundry.");
+            GetTree().ChangeSceneToFile(ChapterLaunch.Chapter5ScenePath);
+            return;
+        }
+
+        Hud?.ShowFeedback("The Clockwork Foundry heading is locked. The Glass Garden milestone remains here.", 8f);
+        GD.Print("The Unbinding: Chapter 4 verify kept the Clockwork Foundry heading at the Glass Garden boundary.");
     }
 
     private void UpdateVerify(float dt)
@@ -253,18 +302,43 @@ public partial class Chapter4Director : SceneDirector
 
         if (_phase == Phase.Complete)
         {
-            _heart?.Interact();
-            FinishVerify();
+            if (!_handoffVerify)
+            {
+                _heart?.Interact();
+                FinishVerify();
+                return;
+            }
+
+            if (!_verifyComplete)
+            {
+                _verifyComplete = FinishVerify(handoff: true);
+                if (!_verifyComplete)
+                {
+                    return;
+                }
+            }
+
+            if (_heading != null)
+            {
+                Captain?.PlaceAt(_heading.GlobalPosition + new Vector3(0f, 0.12f, 1.8f));
+                SnapCrew();
+                _heading.Interact();
+            }
         }
     }
 
-    private void FinishVerify()
+    private bool FinishVerify(bool handoff = false)
     {
         var hintOk = !_verifyHint || _hintRead;
         var ready = CrewReady && _mechanism.IsComplete && hintOk && _phase == Phase.Complete;
         GD.Print(ready
             ? $"The Unbinding: Chapter 4 verify finished after the Glass Garden heart and all companions. hint={_hintRead} pulses={_mechanism.Progress}."
             : $"The Unbinding: Chapter 4 verify finished with a missing beat. crew={CrewReady} hint={_hintRead} pulses={_mechanism.Progress}.");
-        GetTree().Quit(ready ? VerifyOptions.SuccessExitCode : VerifyOptions.MissingBeatExitCode);
+        if (!ready || !handoff)
+        {
+            GetTree().Quit(ready ? VerifyOptions.SuccessExitCode : VerifyOptions.MissingBeatExitCode);
+        }
+
+        return ready;
     }
 }
