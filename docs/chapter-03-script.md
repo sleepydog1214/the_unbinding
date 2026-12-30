@@ -10,7 +10,7 @@ Playable gameplay script for the third chapter. Target length once built: **15 t
 | **Core fantasy** | Follow the Twilight heading, clear a quiet market lane, take a duelist aboard |
 | **Difficulty** | Heroic story mode. No grinding, no fail walls. |
 
-**Design goal:** arrive from Chapter 2’s Twilight heading, meet Vesper, play a forgiving bazaar encounter and shutter puzzle, and leave with Vesper following beside Bramble and Orin. The milestone points toward Chapter 4 without building it.
+**Design goal:** arrive from Chapter 2’s Twilight heading, meet Vesper, play a forgiving bazaar encounter and shutter puzzle, take Vesper aboard beside Bramble and Orin, then read and lock the Glass Garden heading to continue into Chapter 4.
 
 Every choice shifts flavour, pacing, or lore. Progress is never locked out.
 
@@ -20,7 +20,7 @@ Every choice shifts flavour, pacing, or lore. Progress is never locked out.
 2. Scene 2: Bazaar Walkways — lantern-lit stalls, lore plaques, fall recovery  
 3. Scene 3: Meet Vesper — three-voice greeting  
 4. Scene 4: Vault and Ruffians — stylish flourish, then broker shutters with optional hints  
-5. Scene 5: Signal Arch — Vesper joins, heading toward the Glass Garden  
+5. Scene 5: Signal Arch — Vesper joins, then the Glass Garden heading launches Chapter 4
 
 ---
 
@@ -95,13 +95,13 @@ Every choice shifts flavour, pacing, or lore. Progress is never locked out.
 ## Scene 5 — Vesper Joins
 
 **Goal:** Take Vesper aboard and read the next heading.  
-**Mechanics:** Third companion follows behind Bramble and Orin. Chapter 4 stays unbuilt.
+**Mechanics:** Third companion follows behind Bramble and Orin. The heading takes two deliberate interactions: read, then lock to set course.
 
 ### Beats
 
 1. **Vesper joins.** Confirm through the join lines. Vesper becomes a following companion behind the captain, clear of Bramble, Orin, and the camera.
 2. **The crew stays.** Bramble and Orin keep following. Vesper does not replace them.
-3. **Glass Garden heading.** The signal arch writes a heading toward the Glass Garden. Chapter 4 is not started. The milestone rests here.
+3. **Glass Garden heading.** The first interact reads the heading. A second interact locks it and starts Chapter 4. Chapter 3 verify still ends on this side of the arch.
 
 > “If you will have me, Captain, I can follow, keep the lane clear, and take the flourish when a stall goes quiet.”  
 > — Vesper, asking to join
@@ -127,6 +127,6 @@ Every choice shifts flavour, pacing, or lore. Progress is never locked out.
 
 ## Greybox mapping
 
-The starter scene `scenes/chapter_03/twilight_bazaar_greybox.tscn` plays Scene 1 through Scene 5 on the greybox. Geometry is assembled in code by `TwilightBazaarLevel`. Chapter 4, The Glass Garden, remains future work.
+The starter scene `scenes/chapter_03/twilight_bazaar_greybox.tscn` plays Scene 1 through Scene 5 on the greybox. Geometry is assembled in code by `TwilightBazaarLevel`. Locking the signal-arch heading launches [Chapter 4, The Glass Garden](chapter-04-run.md).
 
 How to open Chapter 3 from Chapter 2, or launch it directly, is in [chapter-03-run.md](chapter-03-run.md). The playtest list is [chapter-03-pre-alpha-checklist.md](chapter-03-pre-alpha-checklist.md).

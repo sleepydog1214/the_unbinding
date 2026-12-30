@@ -2,13 +2,14 @@
 
 A fantasy and space adventure in third-person 3D. You travel the severed realms aboard the last Wayfarer ship, **The Lantern**, with companions at your side.
 
-This repository is a Godot 4 C# greybox of The Unbinding. **Chapter 1: The Sky-Port Escape** plays Scenes 1 through 5. **Chapter 2: The Sunken Library** is a first playable milestone: arrive from the distress beacon, meet Orin, restore the archive lenses, and take Orin aboard beside Bramble. **Chapter 3: The Twilight Bazaar** is a first playable milestone: arrive from the Twilight heading, meet Vesper, clear the vault lane, and take Vesper aboard beside Bramble and Orin. Placeholder art is expected. Chapter 4 is not built.
+This repository is a Godot 4 C# greybox of The Unbinding. **Chapter 1: The Sky-Port Escape** plays Scenes 1 through 5. **Chapter 2: The Sunken Library** is a first playable milestone: arrive from the distress beacon, meet Orin, restore the archive lenses, and take Orin aboard beside Bramble. **Chapter 3: The Twilight Bazaar** is a first playable milestone: arrive from the Twilight heading, meet Vesper, clear the vault lane, and take Vesper aboard beside Bramble and Orin. **Chapter 4: The Glass Garden** is a first playable slice: arrive with all three companions and gently wake a quiet three-pulse mechanism. Placeholder art is expected; later chapters remain unbuilt.
 
 How to open, run, and test:
 
 - Chapter 1: [docs/chapter-01-run.md](docs/chapter-01-run.md) and [docs/chapter-01-pre-alpha-checklist.md](docs/chapter-01-pre-alpha-checklist.md)
 - Chapter 2: [docs/chapter-02-run.md](docs/chapter-02-run.md) and [docs/chapter-02-pre-alpha-checklist.md](docs/chapter-02-pre-alpha-checklist.md)
 - Chapter 3: [docs/chapter-03-run.md](docs/chapter-03-run.md) and [docs/chapter-03-pre-alpha-checklist.md](docs/chapter-03-pre-alpha-checklist.md)
+- Chapter 4: [docs/chapter-04-run.md](docs/chapter-04-run.md)
 - Contribute, including builds, unit tests, and regression: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Prerequisites
@@ -156,28 +157,30 @@ Use [docs/chapter-01-pre-alpha-checklist.md](docs/chapter-01-pre-alpha-checklist
 ## Folder layout
 
 ```
-docs/                         Game concept, 10-chapter arc, Chapter 1–3 scripts, run notes, and test checklists
+docs/                         Game concept, 10-chapter arc, Chapter 1–3 scripts, Chapter 1–4 run notes, and test checklists
 scenes/chapter_01/            Chapter 1 greybox (main scene)
 scenes/chapter_02/            Chapter 2 Sunken Library greybox
 scenes/chapter_03/            Chapter 3 Twilight Bazaar greybox
+scenes/chapter_04/            Chapter 4 Glass Garden greybox
 scenes/player/                Third-person player
 scenes/companions/            Companion placeholder that follows the player
 scenes/ui/                    Greybox HUD
 scripts/player/               Movement, camera look, sprint toggle, and interaction
 scripts/companions/           Follow behaviour for Bramble, Orin, Vesper, and later crew
-scripts/world/                Greybox geometry, alley gate, practice interactable, Scene 2 set pieces, mooring locks, helm, archive lenses, bazaar shutters, and scene roots
-scripts/story/                Shared SceneDirector base, Chapter 1 scene directors, Chapter 2 library directors, and Chapter 3 bazaar directors
+scripts/world/                Greybox geometry, alley gate, practice interactable, Scene 2 set pieces, mooring locks, helm, archive lenses, bazaar shutters, garden mechanism, and scene roots
+scripts/story/                Shared SceneDirector base, Chapter 1 scene directors, Chapter 2 library directors, Chapter 3 bazaar directors, and Chapter 4 garden director
 scripts/ui/                   HUD, on-screen prompts, and dialogue
 scripts/core/                 Shared helpers, story rules, launch flags, and input defaults
 project.godot                 Godot project
 export_presets.cfg            Windows Desktop export preset
 TheUnbinding.csproj           C# project (Godot.NET.Sdk 4.8.0, net10.0)
 TheUnbinding.sln              Solution for Rider
-tests/TheUnbinding.Tests/     xUnit tests for Chapter 1, Chapter 2, and Chapter 3 C# rules
+tests/TheUnbinding.Tests/     xUnit tests for Chapter 1, Chapter 2, Chapter 3, and Chapter 4 C# rules
 tools/run-chapter1-regression.sh  Headless Chapter 1 regression runner
 tools/run-chapter2-regression.sh  Headless Chapter 2 regression runner
 tools/run-playthrough.sh      Key-press playthrough from Chapter 2 into Chapter 3
 tools/run-chapter3-regression.sh  Headless Chapter 3 regression runner
+tools/run-chapter4-regression.sh  Headless Chapter 4 mechanism and crew runner
 .github/workflows/ci.yml      CI: build, unit tests, regression, Windows artifact
 ```
 
@@ -211,11 +214,26 @@ Launch Chapter 2 from the locked Scene 5 beacon, by opening `scenes/chapter_02/s
 - A one-press Vesper flourish that drives bazaar ruffians off the vault lane
 - Three broker shutters matched to stall rings, with optional escalating hints from Orin
 - Vesper joining as a following companion beside Bramble and Orin
-- A signal-arch heading toward Chapter 4, the Glass Garden. Chapter 4 is not built
+- A signal-arch heading toward Chapter 4, the Glass Garden. Read it, then lock it with a second interaction to set course
 
 Launch Chapter 3 from the locked Chapter 2 heading, by opening `scenes/chapter_03/twilight_bazaar_greybox.tscn`, or with `UNBINDING_CHAPTER3=1`.
 
-Chapter 4 and the rest of the campaign are documented in `docs/` and are not implemented yet.
+Chapters 5–10 are story-arc entries only and are not implemented yet.
+
+## What the Chapter 4 greybox includes
+
+- A safe Glass Garden arrival with Bramble, Orin, and Vesper initialized as following companions, including on direct launch
+- A glass canopy, open garden path, central heart, and an optional hint from Orin
+- A three-pulse mechanism that advances one step per interaction, has no fail state, and ignores extra interactions after completion
+- A two-interaction handoff from Chapter 3: read the Glass Garden heading, then lock it to set course
+
+Launch Chapter 4 by opening `scenes/chapter_04/glass_garden_greybox.tscn` in Godot, or from a terminal:
+
+```bash
+godot --path . res://scenes/chapter_04/glass_garden_greybox.tscn
+```
+
+The chapter is still a greybox slice, not a complete ten-chapter campaign. Play and verify notes are in [docs/chapter-04-run.md](docs/chapter-04-run.md).
 
 ## Design docs
 
@@ -231,4 +249,5 @@ Chapter 4 and the rest of the campaign are documented in `docs/` and are not imp
 - [Chapter 3 gameplay script](docs/chapter-03-script.md)
 - [Run Chapter 3 greybox](docs/chapter-03-run.md)
 - [Chapter 3 pre-alpha test checklist](docs/chapter-03-pre-alpha-checklist.md)
+- [Run Chapter 4 greybox](docs/chapter-04-run.md)
 - [Contributing](CONTRIBUTING.md)

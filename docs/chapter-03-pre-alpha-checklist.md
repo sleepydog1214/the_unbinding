@@ -1,10 +1,10 @@
 # Chapter 3 pre-alpha test checklist
 
-Use this list while playing **The Twilight Bazaar** from the arrival dock through Vesper’s join. Placeholder art and greybox geometry are expected.
+Use this list while playing **The Twilight Bazaar** from the arrival dock through the Glass Garden heading handoff. Placeholder art and greybox geometry are expected.
 
 Play from Chapter 2’s locked Twilight heading, or launch `scenes/chapter_03/twilight_bazaar_greybox.tscn` directly. How to run it is in [chapter-03-run.md](chapter-03-run.md).
 
-Chapter 4 is not built. The signal arch only points toward the Glass Garden.
+After Vesper joins, read the Glass Garden heading at the signal arch, then interact again to start Chapter 4. Chapter 3 verify still ends on the Bazaar side.
 
 ## Before you start
 
@@ -66,10 +66,11 @@ Chapter 4 is not built. The signal arch only points toward the Glass Garden.
 ## Scene 5 — Vesper Joins
 
 - [ ] Vesper joins and follows behind Bramble and Orin without crowding the camera.
-- [ ] The signal arch points toward Chapter 4, the Glass Garden. Chapter 4 does not start.
+- [ ] The first signal-arch interaction reads the Glass Garden heading; the second locks it and starts Chapter 4.
 
 ## After the run
 
 - [ ] You reached the Chapter 3 milestone without a fail wall.
+- [ ] `UNBINDING_VERIFY_CH3=1` still finishes at the Bazaar signal arch.
 - [ ] No choice locked you out of a later beat.
 - [ ] Controls stayed comfortable for the whole visit.

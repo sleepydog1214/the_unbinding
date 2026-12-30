@@ -12,6 +12,7 @@ public static class ChapterLaunch
     public const string Chapter1ScenePath = "res://scenes/chapter_01/sky_port_greybox.tscn";
     public const string Chapter2ScenePath = "res://scenes/chapter_02/sunken_library_greybox.tscn";
     public const string Chapter3ScenePath = "res://scenes/chapter_03/twilight_bazaar_greybox.tscn";
+    public const string Chapter4ScenePath = "res://scenes/chapter_04/glass_garden_greybox.tscn";
     public const string Chapter2EnvVar = "UNBINDING_CHAPTER2";
     public const string Chapter2StartEnvVar = "UNBINDING_START_CH2";
     public const string Chapter3EnvVar = "UNBINDING_CHAPTER3";
@@ -21,8 +22,11 @@ public static class ChapterLaunch
     public const string Chapter2ChoiceEnvVar = "UNBINDING_VERIFY_CH2_CHOICE";
     public const string Chapter2HintEnvVar = "UNBINDING_VERIFY_CH2_HINT";
     public const string Chapter3VerifyEnvVar = "UNBINDING_VERIFY_CH3";
+    public const string Chapter3ToChapter4VerifyEnvVar = "UNBINDING_VERIFY_CH3_TO_CH4";
     public const string Chapter3ChoiceEnvVar = "UNBINDING_VERIFY_CH3_CHOICE";
     public const string Chapter3HintEnvVar = "UNBINDING_VERIFY_CH3_HINT";
+    public const string Chapter4VerifyEnvVar = "UNBINDING_VERIFY_CH4";
+    public const string Chapter4HintEnvVar = "UNBINDING_VERIFY_CH4_HINT";
     public const int DefaultChapter2Choice = 1;
     public const int DefaultChapter2Hint = 0;
     public const int DefaultChapter3Choice = 1;
@@ -65,7 +69,22 @@ public static class ChapterLaunch
 
     public static bool IsChapter3VerifyRequested(Func<string, string?> getEnv)
     {
-        return getEnv(Chapter3VerifyEnvVar) == "1";
+        return getEnv(Chapter3VerifyEnvVar) == "1" || IsChapter3ToChapter4VerifyRequested(getEnv);
+    }
+
+    public static bool IsChapter3ToChapter4VerifyRequested(Func<string, string?> getEnv)
+    {
+        return getEnv(Chapter3ToChapter4VerifyEnvVar) == "1";
+    }
+
+    public static bool IsChapter4VerifyRequested(Func<string, string?> getEnv)
+    {
+        return getEnv(Chapter4VerifyEnvVar) == "1" || IsChapter3ToChapter4VerifyRequested(getEnv);
+    }
+
+    public static bool IsChapter4HintRequested(Func<string, string?> getEnv)
+    {
+        return getEnv(Chapter4HintEnvVar) == "1";
     }
 
     /// <summary>
@@ -133,6 +152,15 @@ public static class ChapterLaunch
     public static bool ShouldEnterChapter3AfterHeading(bool headingLocked, bool chapter2Verify)
     {
         return headingLocked && !chapter2Verify;
+    }
+
+    /// <summary>
+    /// Normal play enters Chapter 4 after the Glass Garden heading is locked.
+    /// Chapter 3 verify still ends on the Twilight Bazaar signal arch.
+    /// </summary>
+    public static bool ShouldEnterChapter4AfterHeading(bool headingLocked, bool chapter3Verify)
+    {
+        return headingLocked && !chapter3Verify;
     }
 
     public static int ParseChapter2Choice(string? raw)

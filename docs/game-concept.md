@@ -49,7 +49,7 @@ The Chapter 1 greybox includes a **companion slot** that follows the player so B
 
 ## Current milestone
 
-This greybox includes the Chapter 1 pre-alpha of **The Sky-Port Escape**, a first playable Chapter 2 milestone of **The Sunken Library**, and a first playable Chapter 3 milestone of **The Twilight Bazaar**. Chapter 1 Scenes 1 through 5 play in order, then the locked distress beacon can carry The Lantern to the library quay. Chapter 2 covers arrival, Orin’s three-voice greeting, the archive-lens puzzle, and Orin joining beside Bramble. Locking the Twilight heading carries The Lantern to the bazaar dock. Chapter 3 covers arrival, Vesper’s three-voice greeting, the vault-lane flourish, the broker-shutter puzzle, and Vesper joining beside Bramble and Orin. Placeholder art is expected. Chapter 4 is not built.
+This greybox includes the Chapter 1 pre-alpha of **The Sky-Port Escape**, a first playable Chapter 2 milestone of **The Sunken Library**, a first playable Chapter 3 milestone of **The Twilight Bazaar**, and a first playable Chapter 4 slice of **The Glass Garden**. Chapter 1 Scenes 1 through 5 play in order, then the locked distress beacon can carry The Lantern to the library quay. Chapter 2 covers arrival, Orin’s three-voice greeting, the archive-lens puzzle, and Orin joining beside Bramble. Locking the Twilight heading carries The Lantern to the bazaar dock. Chapter 3 covers arrival, Vesper’s three-voice greeting, the vault-lane flourish, the broker-shutter puzzle, and Vesper joining beside Bramble and Orin. Locking the Glass Garden heading opens the next scene, where the full crew wakes a quiet three-pulse mechanism with optional guidance. Placeholder art is expected; Chapters 5–10 are not implemented.
 
 How to open the project, run it, and test it:
 
@@ -60,3 +60,4 @@ How to open the project, run it, and test it:
 - [Chapter 2 pre-alpha test checklist](chapter-02-pre-alpha-checklist.md)
 - [Run Chapter 3 greybox](chapter-03-run.md)
 - [Chapter 3 pre-alpha test checklist](chapter-03-pre-alpha-checklist.md)
+- [Run Chapter 4 greybox](chapter-04-run.md)

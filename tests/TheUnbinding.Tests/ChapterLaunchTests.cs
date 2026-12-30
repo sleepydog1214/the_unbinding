@@ -183,5 +183,26 @@ public class ChapterLaunchTests
         Assert.Equal("res://scenes/chapter_01/sky_port_greybox.tscn", ChapterLaunch.Chapter1ScenePath);
         Assert.Equal("res://scenes/chapter_02/sunken_library_greybox.tscn", ChapterLaunch.Chapter2ScenePath);
         Assert.Equal("res://scenes/chapter_03/twilight_bazaar_greybox.tscn", ChapterLaunch.Chapter3ScenePath);
+        Assert.Equal("res://scenes/chapter_04/glass_garden_greybox.tscn", ChapterLaunch.Chapter4ScenePath);
+    }
+
+    [Fact]
+    public void Chapter3_to_4_verify_runs_the_handoff_and_keeps_both_chapter_watchdogs()
+    {
+        string? Env(string name) => name == ChapterLaunch.Chapter3ToChapter4VerifyEnvVar ? "1" : null;
+
+        Assert.True(ChapterLaunch.IsChapter3ToChapter4VerifyRequested(Env));
+        Assert.True(ChapterLaunch.IsChapter3VerifyRequested(Env));
+        Assert.True(ChapterLaunch.IsChapter4VerifyRequested(Env));
+    }
+
+    [Theory]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, false)]
+    [InlineData(false, true, false)]
+    public void Heading_enters_chapter4_only_in_normal_play(bool locked, bool chapter3Verify, bool expected)
+    {
+        Assert.Equal(expected, ChapterLaunch.ShouldEnterChapter4AfterHeading(locked, chapter3Verify));
     }
 }
