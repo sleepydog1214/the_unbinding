@@ -59,4 +59,12 @@ public class Chapter5StoryRulesTests
         Assert.Contains("release the flywheel", flywheelHint);
         Assert.False(mechanism.IsComplete);
     }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void Mirror_Coast_heading_is_available_only_after_the_foundry_milestone(bool complete, bool expectedAvailable)
+    {
+        Assert.Equal(expectedAvailable, Chapter5StoryRules.CanReadChapter6Heading(complete));
+    }
 }

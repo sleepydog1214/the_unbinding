@@ -14,6 +14,8 @@ Use Godot 4.8 .NET and the .NET 10 SDK. Setup and the project build are in the [
 
 Regular Chapter 4 verify (`UNBINDING_VERIFY_CH4=1`) still ends in the Glass Garden. The separate `UNBINDING_VERIFY_CH4_TO_CH5=1` mode verifies the garden milestone and follows the heading into Chapter 5.
 
+After the flywheel milestone, walk to the Mirror Coast heading at the end of the foundry walkway. Interact once to read it, then a second time to lock it and start Chapter 6. Regular Chapter 5 verify (`UNBINDING_VERIFY_CH5=1`) still ends at the Foundry; `UNBINDING_VERIFY_CH5_TO_CH6=1` verifies Chapter 5 and follows the heading into Chapter 6.
+
 ## Launch Chapter 5 directly
 
 From the Godot editor, open `scenes/chapter_05/clockwork_foundry_greybox.tscn` and run the current scene.
@@ -46,6 +48,7 @@ echo $?
 | `UNBINDING_VERIFY_CH5` | `1` | Plays the Chapter 5 arrival, ledger, safe steam diversion, and flywheel release, then quits |
 | `UNBINDING_VERIFY_CH5_HINT` | `0`, `1` | Skip the optional hint (default), or ask Orin before the ledger |
 | `UNBINDING_VERIFY_CH4_TO_CH5` | `1` | Verifies the Glass Garden milestone, locks its heading, then runs Chapter 5 |
+| `UNBINDING_VERIFY_CH5_TO_CH6` | `1` | Verifies the Foundry milestone, locks its heading, then runs Chapter 6 |
 | `UNBINDING_VERIFY_TIMEOUT` | seconds | Watchdog limit (default `300`) |
 
 Exit code `0` means the crew and mechanism completed, `1` means a beat was missing, and `2` means the run did not finish before the watchdog limit.

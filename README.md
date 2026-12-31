@@ -2,7 +2,7 @@
 
 A fantasy and space adventure in third-person 3D. You travel the severed realms aboard the last Wayfarer ship, **The Lantern**, with companions at your side.
 
-This repository is a Godot 4 C# greybox of The Unbinding. **Chapter 1: The Sky-Port Escape** plays Scenes 1 through 5. **Chapter 2: The Sunken Library** is a first playable milestone: arrive from the distress beacon, meet Orin, restore the archive lenses, and take Orin aboard beside Bramble. **Chapter 3: The Twilight Bazaar** is a first playable milestone: arrive from the Twilight heading, meet Vesper, clear the vault lane, and take Vesper aboard beside Bramble and Orin. **Chapter 4: The Glass Garden** is a first playable slice: arrive with all three companions and gently wake a quiet three-pulse mechanism. **Chapter 5: The Clockwork Foundry** is a first playable slice: learn the old network’s cost, safely divert steam, and release a waiting flywheel. Placeholder art is expected; later chapters remain unbuilt.
+This repository is a Godot 4 C# greybox of The Unbinding. **Chapter 1: The Sky-Port Escape** plays Scenes 1 through 5. **Chapter 2: The Sunken Library** is a first playable milestone: arrive from the distress beacon, meet Orin, restore the archive lenses, and take Orin aboard beside Bramble. **Chapter 3: The Twilight Bazaar** is a first playable milestone: arrive from the Twilight heading, meet Vesper, clear the vault lane, and take Vesper aboard beside Bramble and Orin. **Chapter 4: The Glass Garden** is a first playable slice: arrive with all three companions and gently wake a quiet three-pulse mechanism. **Chapter 5: The Clockwork Foundry** is a first playable slice: learn the old network’s cost, safely divert steam, and release a waiting flywheel. **Chapter 6: The Mirror Coast** is a first playable slice: read the tide marker, align the shore mirror through three reflections, and stabilize a safe crossing. Placeholder art is expected; later chapters remain unbuilt.
 
 How to open, run, and test:
 
@@ -11,6 +11,7 @@ How to open, run, and test:
 - Chapter 3: [docs/chapter-03-run.md](docs/chapter-03-run.md) and [docs/chapter-03-pre-alpha-checklist.md](docs/chapter-03-pre-alpha-checklist.md)
 - Chapter 4: [docs/chapter-04-run.md](docs/chapter-04-run.md)
 - Chapter 5: [docs/chapter-05-run.md](docs/chapter-05-run.md)
+- Chapter 6: [docs/chapter-06-run.md](docs/chapter-06-run.md)
 - Contribute, including builds, unit tests, and regression: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Prerequisites
@@ -55,7 +56,7 @@ Use the Godot 4.8 .NET executable name for your install (`godot`, `godot-mono`, 
 
 Keep Godot open on this project while you edit C# in Rider so the editor can reload assemblies.
 
-The shared Rider **Play The Unbinding** configuration builds the solution and launches the game. Choose **Run** to play or **Debug** to debug C# code; choose **Godot Editor** to open the editor. The Chapter 2 and Chapter 3 profiles launch those scenes directly. On a fresh checkout, import the project in Godot once and let the initial import finish first. The profiles use `%HOME%/Applications/Godot 4.8 .NET.app/Contents/MacOS/Godot` on macOS; update `executablePath` in `Properties/launchSettings.json` if Godot is installed elsewhere or you are on Windows. Chapter 5 can be started directly from its scene.
+The shared Rider **Play The Unbinding** configuration builds the solution and launches the game. Choose **Run** to play or **Debug** to debug C# code; choose **Godot Editor** to open the editor. The Chapter 2 and Chapter 3 profiles launch those scenes directly. On a fresh checkout, import the project in Godot once and let the initial import finish first. The profiles use `%HOME%/Applications/Godot 4.8 .NET.app/Contents/MacOS/Godot` on macOS; update `executablePath` in `Properties/launchSettings.json` if Godot is installed elsewhere or you are on Windows. Chapters 5 and 6 can be started directly from their scenes.
 
 First open generates `.godot/` locally. That folder is gitignored.
 
@@ -163,25 +164,29 @@ scenes/chapter_01/            Chapter 1 greybox (main scene)
 scenes/chapter_02/            Chapter 2 Sunken Library greybox
 scenes/chapter_03/            Chapter 3 Twilight Bazaar greybox
 scenes/chapter_04/            Chapter 4 Glass Garden greybox
+scenes/chapter_05/            Chapter 5 Clockwork Foundry greybox
+scenes/chapter_06/            Chapter 6 Mirror Coast greybox
 scenes/player/                Third-person player
 scenes/companions/            Companion placeholder that follows the player
 scenes/ui/                    Greybox HUD
 scripts/player/               Movement, camera look, sprint toggle, and interaction
 scripts/companions/           Follow behaviour for Bramble, Orin, Vesper, and later crew
-scripts/world/                Greybox geometry, alley gate, practice interactable, Scene 2 set pieces, mooring locks, helm, archive lenses, bazaar shutters, garden mechanism, and scene roots
-scripts/story/                Shared SceneDirector base, Chapter 1 scene directors, Chapter 2 library directors, Chapter 3 bazaar directors, and Chapter 4 garden director
+scripts/world/                Greybox geometry, alley gate, practice interactable, Scene 2 set pieces, mooring locks, helm, archive lenses, bazaar shutters, garden/foundry/coast mechanisms, and scene roots
+scripts/story/                Shared SceneDirector base, Chapter 1 scene directors, Chapter 2 library directors, and Chapter 3–6 chapter directors
 scripts/ui/                   HUD, on-screen prompts, and dialogue
 scripts/core/                 Shared helpers, story rules, launch flags, and input defaults
 project.godot                 Godot project
 export_presets.cfg            Windows Desktop export preset
 TheUnbinding.csproj           C# project (Godot.NET.Sdk 4.8.0, net10.0)
 TheUnbinding.sln              Solution for Rider
-tests/TheUnbinding.Tests/     xUnit tests for Chapter 1, Chapter 2, Chapter 3, and Chapter 4 C# rules
+tests/TheUnbinding.Tests/     xUnit tests for Chapter 1–6 C# rules
 tools/run-chapter1-regression.sh  Headless Chapter 1 regression runner
 tools/run-chapter2-regression.sh  Headless Chapter 2 regression runner
 tools/run-playthrough.sh      Key-press playthrough from Chapter 2 into Chapter 3
 tools/run-chapter3-regression.sh  Headless Chapter 3 regression runner
 tools/run-chapter4-regression.sh  Headless Chapter 4 mechanism and crew runner
+tools/run-chapter5-regression.sh  Headless Chapter 5 mechanism and handoff runner
+tools/run-chapter6-regression.sh  Headless Chapter 6 mechanism and handoff runner
 .github/workflows/ci.yml      CI: build, unit tests, regression, Windows artifact
 ```
 
@@ -219,8 +224,6 @@ Launch Chapter 2 from the locked Scene 5 beacon, by opening `scenes/chapter_02/s
 
 Launch Chapter 3 from the locked Chapter 2 heading, by opening `scenes/chapter_03/twilight_bazaar_greybox.tscn`, or with `UNBINDING_CHAPTER3=1`.
 
-Chapters 5–10 are story-arc entries only and are not implemented yet.
-
 ## What the Chapter 4 greybox includes
 
 - A safe Glass Garden arrival with Bramble, Orin, and Vesper initialized as following companions, including on direct launch
@@ -235,6 +238,36 @@ godot --path . res://scenes/chapter_04/glass_garden_greybox.tscn
 ```
 
 The chapter is still a greybox slice, not a complete ten-chapter campaign. Play and verify notes are in [docs/chapter-04-run.md](docs/chapter-04-run.md).
+
+## What the Chapter 5 greybox includes
+
+- A safe Clockwork Foundry arrival with Bramble, Orin, and Vesper initialized as following companions, including on direct launch
+- An old-network ledger, safe steam diversion, and flywheel release in that order; wrong-order attempts are explained and do not fail
+- An optional Orin hint that does not advance progress and repeat-safe interactions
+- A two-interaction heading toward Chapter 6, available only after the flywheel milestone
+
+Launch Chapter 5 by opening `scenes/chapter_05/clockwork_foundry_greybox.tscn` in Godot, or from a terminal:
+
+```bash
+godot --path . res://scenes/chapter_05/clockwork_foundry_greybox.tscn
+```
+
+The chapter is a playable greybox slice, not a complete campaign. Play and verify notes are in [docs/chapter-05-run.md](docs/chapter-05-run.md).
+
+## What the Chapter 6 greybox includes
+
+- A quiet Mirror Coast inlet with all three companions initialized on direct launch
+- A tide marker, a shore mirror that visibly turns through three reflections, and a crossing that lights when stabilized
+- An optional Orin hint, visible progress, and safe feedback for wrong-order or repeated interactions
+- A two-interaction handoff from Chapter 5 after its flywheel milestone
+
+Launch Chapter 6 by opening `scenes/chapter_06/mirror_coast_greybox.tscn` in Godot, or from a terminal:
+
+```bash
+godot --path . res://scenes/chapter_06/mirror_coast_greybox.tscn
+```
+
+The chapter is a playable greybox slice, not a complete campaign. Play and verify notes are in [docs/chapter-06-run.md](docs/chapter-06-run.md).
 
 ## Design docs
 
@@ -251,4 +284,6 @@ The chapter is still a greybox slice, not a complete ten-chapter campaign. Play 
 - [Run Chapter 3 greybox](docs/chapter-03-run.md)
 - [Chapter 3 pre-alpha test checklist](docs/chapter-03-pre-alpha-checklist.md)
 - [Run Chapter 4 greybox](docs/chapter-04-run.md)
+- [Run Chapter 5 greybox](docs/chapter-05-run.md)
+- [Run Chapter 6 greybox](docs/chapter-06-run.md)
 - [Contributing](CONTRIBUTING.md)

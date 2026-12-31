@@ -28,11 +28,16 @@ public partial class Chapter5Director : SceneDirector
     private StoryInteractable? _steamValve;
     private StoryInteractable? _flywheel;
     private StoryInteractable? _hintLectern;
+    private StoryInteractable? _heading;
     private float _openingElapsed;
     private float _verifyWait;
     private bool _verify;
     private bool _verifyHint;
     private bool _hintRead;
+    private bool _handoffVerify;
+    private bool _verifyComplete;
+    private bool _headingRead;
+    private bool _headingLocked;
 
     public bool MilestoneComplete => _phase == Phase.Complete && _mechanism.IsComplete;
     public bool CrewReady => Companion?.CompanionName == "Bramble"
@@ -84,6 +89,7 @@ public partial class Chapter5Director : SceneDirector
         ArmConfirm();
         _verify = ChapterLaunch.IsChapter5VerifyRequested(OS.GetEnvironment);
         _verifyHint = ChapterLaunch.IsChapter5HintRequested(OS.GetEnvironment);
+        _handoffVerify = ChapterLaunch.IsChapter5ToChapter6VerifyRequested(OS.GetEnvironment);
         if (_verify)
         {
             _openingElapsed = OpeningSettleSeconds;
@@ -103,16 +109,20 @@ public partial class Chapter5Director : SceneDirector
         _steamValve = LevelNode<StoryInteractable>("SteamValve");
         _flywheel = LevelNode<StoryInteractable>("FlywheelRelease");
         _hintLectern = LevelNode<StoryInteractable>("OrinFoundryHint");
+        _heading = LevelNode<StoryInteractable>("MirrorCoastHeading");
         Rebind(_ledger, OnLedgerUsed);
         Rebind(_steamValve, OnSteamUsed);
         Rebind(_flywheel, OnFlywheelUsed);
         Rebind(_hintLectern, OnHintUsed);
+        Rebind(_heading, OnHeadingUsed);
         SetStoryEnabled(_ledger, false);
         SetStoryEnabled(_steamValve, false);
         SetStoryEnabled(_flywheel, false);
         SetStoryEnabled(_hintLectern, false);
+        SetStoryEnabled(_heading, false);
         _verify = ChapterLaunch.IsChapter5VerifyRequested(OS.GetEnvironment);
         _verifyHint = ChapterLaunch.IsChapter5HintRequested(OS.GetEnvironment);
+        _handoffVerify = ChapterLaunch.IsChapter5ToChapter6VerifyRequested(OS.GetEnvironment);
     }
 
     private void PrepareCrew()
@@ -264,6 +274,7 @@ public partial class Chapter5Director : SceneDirector
         if (_mechanism.ReleaseFlywheel())
         {
             _phase = Phase.Complete;
+            SetStoryEnabled(_heading, true);
             if (_flywheel != null)
             {
                 _flywheel.Prompt = "Listen to the released flywheel";
@@ -285,6 +296,45 @@ public partial class Chapter5Director : SceneDirector
         _hintLectern?.Rearm();
         Hud?.ShowFeedback(Chapter5StoryRules.MechanismHint(_mechanism), 8f);
         GD.Print("The Unbinding: Orin offered an optional Clockwork Foundry hint. Mechanism progress is unchanged.");
+    }
+
+    private void OnHeadingUsed(StoryInteractable _)
+    {
+        if (!Chapter5StoryRules.CanReadChapter6Heading(_mechanism.IsComplete))
+        {
+            _heading?.Rearm();
+            return;
+        }
+
+        if (!_headingRead)
+        {
+            _headingRead = true;
+            if (_heading != null)
+            {
+                _heading.Prompt = Chapter5StoryRules.Chapter6HeadingPrompt(true);
+                _heading.Feedback = string.Join(" ", Chapter5StoryRules.Chapter6HeadingLines());
+                _heading.Rearm();
+            }
+
+            Hud?.ShowFeedback(string.Join(" ", Chapter5StoryRules.Chapter6HeadingLines()), 12f);
+            Hud?.ShowJournalNote("Heading read: the Mirror Coast. The reflected shore waits beyond the Foundry.");
+            GD.Print("The Unbinding: Chapter 5 Mirror Coast heading read. It can be locked with a second interaction.");
+            return;
+        }
+
+        _headingLocked = true;
+        _heading?.Rearm();
+        GD.Print("The Unbinding: Chapter 5 Mirror Coast heading locked.");
+        var staysInChapter5 = _verify && !_handoffVerify;
+        if (Chapter5StoryRules.ShouldEnterChapter6AfterHeading(_headingLocked, staysInChapter5))
+        {
+            GD.Print("The Unbinding: leaving the Clockwork Foundry for Chapter 6, the Mirror Coast.");
+            GetTree().ChangeSceneToFile(ChapterLaunch.Chapter6ScenePath);
+            return;
+        }
+
+        Hud?.ShowFeedback("The Mirror Coast heading is locked. The Clockwork Foundry milestone remains here.", 8f);
+        GD.Print("The Unbinding: Chapter 5 verify kept the Mirror Coast heading at the Foundry boundary.");
     }
 
     private void UpdateVerify(float dt)
@@ -331,7 +381,23 @@ public partial class Chapter5Director : SceneDirector
 
         if (_phase == Phase.Complete)
         {
-            FinishVerify();
+            if (!_handoffVerify)
+            {
+                _flywheel?.Interact();
+                FinishVerify();
+                return;
+            }
+
+            if (!_verifyComplete)
+            {
+                _verifyComplete = FinishVerify(handoff: true);
+                if (!_verifyComplete)
+                {
+                    return;
+                }
+            }
+
+            InteractForVerify(_heading);
         }
     }
 
@@ -347,13 +413,18 @@ public partial class Chapter5Director : SceneDirector
         interactable.Interact();
     }
 
-    private void FinishVerify()
+    private bool FinishVerify(bool handoff = false)
     {
         var ready = CrewReady && _mechanism.IsComplete && _mechanism.LedgerRead && _mechanism.SteamDiverted
-            && (!_verifyHint || _hintRead) && _phase == Phase.Complete;
+            && (!_verifyHint || _hintRead) && _phase == Phase.Complete && (!handoff || _heading != null);
         GD.Print(ready
             ? $"The Unbinding: Chapter 5 verify finished after the ledger, safe steam diversion, flywheel release, and all companions. hint={_hintRead}."
             : $"The Unbinding: Chapter 5 verify finished with a missing beat. crew={CrewReady} ledger={_mechanism.LedgerRead} steam={_mechanism.SteamDiverted} flywheel={_mechanism.IsComplete} hint={_hintRead}.");
-        GetTree().Quit(ready ? VerifyOptions.SuccessExitCode : VerifyOptions.MissingBeatExitCode);
+        if (!ready || !handoff)
+        {
+            GetTree().Quit(ready ? VerifyOptions.SuccessExitCode : VerifyOptions.MissingBeatExitCode);
+        }
+
+        return ready;
     }
 }

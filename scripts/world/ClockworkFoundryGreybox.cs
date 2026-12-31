@@ -23,10 +23,17 @@ public partial class ClockworkFoundryGreybox : Node3D
         }
 
         var seconds = VerifyOptions.ParseTimeoutSeconds(OS.GetEnvironment("UNBINDING_VERIFY_TIMEOUT"));
-        GetTree().CreateTimer(seconds, processAlways: true).Timeout += () =>
+        var tree = GetTree();
+        var watchedScene = tree.CurrentScene;
+        tree.CreateTimer(seconds, processAlways: true).Timeout += () =>
         {
+            if (tree.CurrentScene != watchedScene)
+            {
+                return;
+            }
+
             GD.PrintErr($"The Unbinding: Chapter 5 verify timed out after {seconds:0} seconds without finishing.");
-            GetTree().Quit(VerifyOptions.TimeoutExitCode);
+            tree.Quit(VerifyOptions.TimeoutExitCode);
         };
         GD.Print($"The Unbinding: Chapter 5 verify watchdog armed for {seconds:0} seconds.");
     }

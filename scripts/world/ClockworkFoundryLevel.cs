@@ -57,10 +57,18 @@ public partial class ClockworkFoundryLevel : Node3D
             "Orin can offer a gentle hint about the foundry sequence.",
             iron,
             new Vector3(0.7f, 1.25f, 0.24f));
+        AddStoryInteractable(
+            "MirrorCoastHeading",
+            new Vector3(0f, 0f, -20.6f),
+            Chapter5StoryRules.Chapter6HeadingPrompt(false),
+            "A new heading has not yet been read.",
+            brass,
+            new Vector3(1.2f, 1.6f, 0.38f));
 
         AddLabel("LabelArrival", "Scene 1  Clockwork Foundry Arrival", new Vector3(0f, 4.2f, 9.5f));
         AddLabel("LabelLedger", "Old-network ledger", new Vector3(-3.9f, 2.8f, -3.2f));
         AddLabel("LabelMechanism", "Quiet return pipe  /  flywheel", new Vector3(0f, 5.2f, -14f));
+        AddLabel("LabelHeading", "The Mirror Coast heading", new Vector3(0f, 3.2f, -20.6f));
     }
 
     private void BuildPipes(Material brass, Material iron, Material steam)

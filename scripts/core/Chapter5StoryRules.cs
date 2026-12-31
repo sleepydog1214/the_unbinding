@@ -47,4 +47,31 @@ public static class Chapter5StoryRules
     public static bool MechanismHasFailState => false;
 
     public static bool OptionalHintAdvancesMechanism => false;
+
+    public static string[] Chapter6HeadingLines()
+    {
+        return
+        [
+            "The released flywheel turns toward the coast. A new heading writes itself in brass: the Mirror Coast.",
+            "Vesper: “The shore keeps its own rhythm. We can follow the reflected light without forcing the tide.”",
+            "The Clockwork Foundry milestone rests here. The Lantern, Bramble, Orin, and Vesper are ready for the next realm."
+        ];
+    }
+
+    public static bool CanReadChapter6Heading(bool foundryComplete)
+    {
+        return foundryComplete;
+    }
+
+    public static string Chapter6HeadingPrompt(bool alreadyRead)
+    {
+        return alreadyRead
+            ? "Lock in the Mirror Coast heading"
+            : "Read the Mirror Coast heading";
+    }
+
+    public static bool ShouldEnterChapter6AfterHeading(bool headingLocked, bool chapter5Verify)
+    {
+        return ChapterLaunch.ShouldEnterChapter6AfterHeading(headingLocked, chapter5Verify);
+    }
 }
