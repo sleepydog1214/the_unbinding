@@ -132,7 +132,16 @@ public partial class MirrorCoastLevel : Node3D
             brass,
             new Vector3(0.7f, 1.2f, 0.24f));
 
+        AddStoryInteractable(
+            "TollstoneHeading",
+            new Vector3(3.6f, 0f, -19.6f),
+            Chapter6StoryRules.Chapter7HeadingPrompt(false),
+            "A faint heading glimmers past the far shore.",
+            brass,
+            new Vector3(0.8f, 1.6f, 0.3f));
+
         AddLabel("LabelArrival", "Scene 1  The Mirror Coast", new Vector3(0f, 4.2f, 8.8f));
+        AddLabel("LabelHeading", "The Tollstone heading", new Vector3(3.6f, 3.0f, -19.6f));
         AddLabel("LabelTideMarker", "Tide marker  /  safe waterline", new Vector3(-3.2f, 2.8f, -2.7f));
         AddLabel("LabelMirror", "Shore mirror", new Vector3(0f, 4.5f, -8.8f));
         AddLabel("MirrorProgressLabel", "Reflections aligned  0 / 3", new Vector3(0f, 3.35f, -10.2f));

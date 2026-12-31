@@ -56,6 +56,7 @@ public partial class Chapter5Director : SceneDirector
     {
         var dt = (float)delta;
         TickConfirm(dt);
+        FlushPendingFeedback();
 
         if (_phase == Phase.Opening)
         {
@@ -192,7 +193,7 @@ public partial class Chapter5Director : SceneDirector
         SetStoryEnabled(_steamValve, true);
         SetStoryEnabled(_flywheel, true);
         SetStoryEnabled(_hintLectern, true);
-        Hud?.ShowFeedback(Chapter5StoryRules.ExploreText, 10f);
+        QueueFeedback(Chapter5StoryRules.ExploreText, 10f);
         GD.Print("The Unbinding: Chapter 5 foundry control returns. The ledger, steam valve, flywheel, and optional hint are ready.");
     }
 
@@ -213,13 +214,13 @@ public partial class Chapter5Director : SceneDirector
                 _ledger.Feedback = Chapter5StoryRules.LedgerFeedback;
             }
 
-            Hud?.ShowFeedback(Chapter5StoryRules.LedgerFeedback, 10f);
+            QueueFeedback(Chapter5StoryRules.LedgerFeedback, 10f);
             Hud?.ShowJournalNote("Chapter 5: The old network drew power from one realm to light another. The foundry has a quiet return pipe.");
             GD.Print("The Unbinding: Chapter 5 old-network ledger read; the foundry's cost is understood.");
             return;
         }
 
-        Hud?.ShowFeedback(Chapter5StoryRules.LedgerFeedback, 8f);
+        QueueFeedback(Chapter5StoryRules.LedgerFeedback, 8f);
     }
 
     private void OnSteamUsed(StoryInteractable _)
@@ -233,7 +234,7 @@ public partial class Chapter5Director : SceneDirector
         _steamValve?.Rearm();
         if (!_mechanism.LedgerRead)
         {
-            Hud?.ShowFeedback(Chapter5StoryRules.SteamNeedsLedgerFeedback, 8f);
+            QueueFeedback(Chapter5StoryRules.SteamNeedsLedgerFeedback, 8f);
             GD.Print("The Unbinding: Chapter 5 steam valve waited for the old-network ledger; no progress changed.");
             return;
         }
@@ -246,13 +247,13 @@ public partial class Chapter5Director : SceneDirector
                 _steamValve.Feedback = Chapter5StoryRules.SteamDivertedFeedback;
             }
 
-            Hud?.ShowFeedback(Chapter5StoryRules.SteamDivertedFeedback, 8f);
+            QueueFeedback(Chapter5StoryRules.SteamDivertedFeedback, 8f);
             Hud?.ShowJournalNote("Chapter 5: Steam now runs through the quiet return pipe.");
             GD.Print("The Unbinding: Chapter 5 steam diverted safely to the quiet return pipe.");
             return;
         }
 
-        Hud?.ShowFeedback(Chapter5StoryRules.SteamDivertedFeedback, 8f);
+        QueueFeedback(Chapter5StoryRules.SteamDivertedFeedback, 8f);
     }
 
     private void OnFlywheelUsed(StoryInteractable _)
@@ -266,7 +267,7 @@ public partial class Chapter5Director : SceneDirector
         _flywheel?.Rearm();
         if (!_mechanism.SteamDiverted)
         {
-            Hud?.ShowFeedback(Chapter5StoryRules.FlywheelNeedsSteamFeedback, 8f);
+            QueueFeedback(Chapter5StoryRules.FlywheelNeedsSteamFeedback, 8f);
             GD.Print("The Unbinding: Chapter 5 flywheel waited for safe steam diversion; no progress changed.");
             return;
         }
@@ -281,20 +282,20 @@ public partial class Chapter5Director : SceneDirector
                 _flywheel.Feedback = Chapter5StoryRules.CompletionFeedback;
             }
 
-            Hud?.ShowFeedback(Chapter5StoryRules.CompletionFeedback, 10f);
+            QueueFeedback(Chapter5StoryRules.CompletionFeedback, 10f);
             Hud?.ShowJournalNote("Chapter 5: The foundry’s flywheel turns freely without drawing power from another realm.");
             GD.Print("The Unbinding: Chapter 5 foundry milestone complete; the ledger was read, steam diverted, and flywheel released.");
             return;
         }
 
-        Hud?.ShowFeedback(Chapter5StoryRules.CompletionFeedback, 8f);
+        QueueFeedback(Chapter5StoryRules.CompletionFeedback, 8f);
     }
 
     private void OnHintUsed(StoryInteractable _)
     {
         _hintRead = true;
         _hintLectern?.Rearm();
-        Hud?.ShowFeedback(Chapter5StoryRules.MechanismHint(_mechanism), 8f);
+        QueueFeedback(Chapter5StoryRules.MechanismHint(_mechanism), 8f);
         GD.Print("The Unbinding: Orin offered an optional Clockwork Foundry hint. Mechanism progress is unchanged.");
     }
 
@@ -316,7 +317,7 @@ public partial class Chapter5Director : SceneDirector
                 _heading.Rearm();
             }
 
-            Hud?.ShowFeedback(string.Join(" ", Chapter5StoryRules.Chapter6HeadingLines()), 12f);
+            QueueFeedback(string.Join(" ", Chapter5StoryRules.Chapter6HeadingLines()), 12f);
             Hud?.ShowJournalNote("Heading read: the Mirror Coast. The reflected shore waits beyond the Foundry.");
             GD.Print("The Unbinding: Chapter 5 Mirror Coast heading read. It can be locked with a second interaction.");
             return;
@@ -333,7 +334,7 @@ public partial class Chapter5Director : SceneDirector
             return;
         }
 
-        Hud?.ShowFeedback("The Mirror Coast heading is locked. The Clockwork Foundry milestone remains here.", 8f);
+        QueueFeedback("The Mirror Coast heading is locked. The Clockwork Foundry milestone remains here.", 8f);
         GD.Print("The Unbinding: Chapter 5 verify kept the Mirror Coast heading at the Foundry boundary.");
     }
 

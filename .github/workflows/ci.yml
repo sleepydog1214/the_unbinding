@@ -107,6 +107,13 @@ jobs:
           chmod +x tools/run-chapter6-regression.sh
           tools/run-chapter6-regression.sh
 
+      - name: Run Chapter 7 regression
+        env:
+          UNBINDING_VERIFY_TIMEOUT: "180"
+        run: |
+          chmod +x tools/run-chapter7-regression.sh
+          tools/run-chapter7-regression.sh
+
       - name: Export Windows Desktop build
         run: |
           mkdir -p build/windows

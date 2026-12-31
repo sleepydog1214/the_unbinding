@@ -6,6 +6,7 @@ namespace TheUnbinding.Core;
 /// How later chapters can start: from the previous heading, a direct scene, or a launch flag.
 /// Chapter 1 headless verify never leaves the Sky-Port greybox.
 /// Chapter 2 headless verify never leaves the Sunken Library greybox.
+/// Later chapters hand off to the next one only in normal play or a dedicated handoff verify.
 /// </summary>
 public static class ChapterLaunch
 {
@@ -15,6 +16,7 @@ public static class ChapterLaunch
     public const string Chapter4ScenePath = "res://scenes/chapter_04/glass_garden_greybox.tscn";
     public const string Chapter5ScenePath = "res://scenes/chapter_05/clockwork_foundry_greybox.tscn";
     public const string Chapter6ScenePath = "res://scenes/chapter_06/mirror_coast_greybox.tscn";
+    public const string Chapter7ScenePath = "res://scenes/chapter_07/tollstone_greybox.tscn";
     public const string Chapter2EnvVar = "UNBINDING_CHAPTER2";
     public const string Chapter2StartEnvVar = "UNBINDING_START_CH2";
     public const string Chapter3EnvVar = "UNBINDING_CHAPTER3";
@@ -35,10 +37,15 @@ public static class ChapterLaunch
     public const string Chapter5ToChapter6VerifyEnvVar = "UNBINDING_VERIFY_CH5_TO_CH6";
     public const string Chapter6VerifyEnvVar = "UNBINDING_VERIFY_CH6";
     public const string Chapter6HintEnvVar = "UNBINDING_VERIFY_CH6_HINT";
+    public const string Chapter6ToChapter7VerifyEnvVar = "UNBINDING_VERIFY_CH6_TO_CH7";
+    public const string Chapter7VerifyEnvVar = "UNBINDING_VERIFY_CH7";
+    public const string Chapter7ChoiceEnvVar = "UNBINDING_VERIFY_CH7_CHOICE";
+    public const string Chapter7HintEnvVar = "UNBINDING_VERIFY_CH7_HINT";
     public const int DefaultChapter2Choice = 1;
     public const int DefaultChapter2Hint = 0;
     public const int DefaultChapter3Choice = 1;
     public const int DefaultChapter3Hint = 0;
+    public const int DefaultChapter7Choice = 1;
 
     public static bool WantsChapter2(Func<string, string?> getEnv)
     {
@@ -111,7 +118,24 @@ public static class ChapterLaunch
 
     public static bool IsChapter6VerifyRequested(Func<string, string?> getEnv)
     {
-        return getEnv(Chapter6VerifyEnvVar) == "1" || IsChapter5ToChapter6VerifyRequested(getEnv);
+        return getEnv(Chapter6VerifyEnvVar) == "1"
+            || IsChapter5ToChapter6VerifyRequested(getEnv)
+            || IsChapter6ToChapter7VerifyRequested(getEnv);
+    }
+
+    public static bool IsChapter6ToChapter7VerifyRequested(Func<string, string?> getEnv)
+    {
+        return getEnv(Chapter6ToChapter7VerifyEnvVar) == "1";
+    }
+
+    public static bool IsChapter7VerifyRequested(Func<string, string?> getEnv)
+    {
+        return getEnv(Chapter7VerifyEnvVar) == "1" || IsChapter6ToChapter7VerifyRequested(getEnv);
+    }
+
+    public static bool IsChapter7HintRequested(Func<string, string?> getEnv)
+    {
+        return getEnv(Chapter7HintEnvVar) == "1";
     }
 
     public static bool IsChapter6HintRequested(Func<string, string?> getEnv)
@@ -223,6 +247,20 @@ public static class ChapterLaunch
     public static bool ShouldEnterChapter6AfterHeading(bool headingLocked, bool chapter5Verify)
     {
         return headingLocked && !chapter5Verify;
+    }
+
+    /// <summary>
+    /// Normal play enters Chapter 7 after the Tollstone heading is locked.
+    /// Chapter 6 verify stays on the Mirror Coast unless the dedicated handoff verify is requested.
+    /// </summary>
+    public static bool ShouldEnterChapter7AfterHeading(bool headingLocked, bool chapter6Verify)
+    {
+        return headingLocked && !chapter6Verify;
+    }
+
+    public static int ParseChapter7Choice(string? raw)
+    {
+        return ParseClampedInt(raw, DefaultChapter7Choice, 0, 2);
     }
 
     public static int ParseChapter2Choice(string? raw)

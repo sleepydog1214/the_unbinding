@@ -23,10 +23,17 @@ public partial class GlassGardenGreybox : Node3D
         }
 
         var seconds = VerifyOptions.ParseTimeoutSeconds(OS.GetEnvironment("UNBINDING_VERIFY_TIMEOUT"));
-        GetTree().CreateTimer(seconds, processAlways: true).Timeout += () =>
+        var tree = GetTree();
+        tree.CreateTimer(seconds, processAlways: true).Timeout += () =>
         {
+            // A handoff verify frees this scene; the next chapter's own watchdog takes over.
+            if (!IsInstanceValid(this) || !IsInsideTree())
+            {
+                return;
+            }
+
             GD.PrintErr($"The Unbinding: Chapter 4 verify timed out after {seconds:0} seconds without finishing.");
-            GetTree().Quit(VerifyOptions.TimeoutExitCode);
+            tree.Quit(VerifyOptions.TimeoutExitCode);
         };
         GD.Print($"The Unbinding: Chapter 4 verify watchdog armed for {seconds:0} seconds.");
     }

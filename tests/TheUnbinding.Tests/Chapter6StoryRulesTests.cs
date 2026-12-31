@@ -69,4 +69,15 @@ public class Chapter6StoryRulesTests
         Assert.Contains("stabilize", Chapter6StoryRules.MechanismHint(mechanism));
         Assert.False(mechanism.IsComplete);
     }
+
+    [Fact]
+    public void Tollstone_heading_waits_for_the_crossing_and_reads_before_it_locks()
+    {
+        Assert.False(Chapter6StoryRules.CanReadChapter7Heading(false));
+        Assert.True(Chapter6StoryRules.CanReadChapter7Heading(true));
+        Assert.Equal("Read the Tollstone heading", Chapter6StoryRules.Chapter7HeadingPrompt(false));
+        Assert.Equal("Lock in the Tollstone heading", Chapter6StoryRules.Chapter7HeadingPrompt(true));
+        Assert.Equal(3, Chapter6StoryRules.Chapter7HeadingLines().Length);
+        Assert.Contains("Tollstone", Chapter6StoryRules.Chapter7HeadingLines()[0]);
+    }
 }

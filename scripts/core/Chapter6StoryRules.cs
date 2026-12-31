@@ -60,4 +60,34 @@ public static class Chapter6StoryRules
     public static bool MechanismHasFailState => false;
 
     public static bool OptionalHintAdvancesMechanism => false;
+
+    public static string[] Chapter7HeadingLines()
+    {
+        return
+        [
+            "The steady crossing points past the coast to a toll-light at the edge of the Drift: the Tollstone waystation.",
+            "Orin: “Every Wayfarer route once paid its toll there. If the network is waking, the Tollstone will know.”",
+            "The Mirror Coast milestone rests here. The Lantern, Bramble, Orin, and Vesper are ready to sail for the Drift."
+        ];
+    }
+
+    public static bool CanReadChapter7Heading(bool coastComplete)
+    {
+        return coastComplete;
+    }
+
+    public static string Chapter7HeadingPrompt(bool alreadyRead)
+    {
+        return alreadyRead
+            ? "Lock in the Tollstone heading"
+            : "Read the Tollstone heading";
+    }
+
+    public static string Chapter7HeadingWaitsFeedback =>
+        "The heading is only a faint glimmer. Stabilize the shore crossing first.";
+
+    public static bool ShouldEnterChapter7AfterHeading(bool headingLocked, bool chapter6Verify)
+    {
+        return ChapterLaunch.ShouldEnterChapter7AfterHeading(headingLocked, chapter6Verify);
+    }
 }
