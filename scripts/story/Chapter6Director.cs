@@ -29,11 +29,16 @@ public partial class Chapter6Director : SceneDirector
     private StoryInteractable? _mirror;
     private StoryInteractable? _crossing;
     private StoryInteractable? _hintLectern;
+    private StoryInteractable? _heading;
     private float _openingElapsed;
     private float _verifyWait;
     private bool _verify;
     private bool _verifyHint;
     private bool _hintRead;
+    private bool _handoffVerify;
+    private bool _verifyComplete;
+    private bool _headingRead;
+    private bool _headingLocked;
 
     public int MirrorTurns => _mechanism.MirrorTurns;
     public bool MilestoneComplete => _phase == Phase.Complete && _mechanism.IsComplete;
@@ -53,6 +58,7 @@ public partial class Chapter6Director : SceneDirector
     {
         var dt = (float)delta;
         TickConfirm(dt);
+        FlushPendingFeedback();
 
         if (_phase == Phase.Opening)
         {
@@ -86,6 +92,7 @@ public partial class Chapter6Director : SceneDirector
         ArmConfirm();
         _verify = ChapterLaunch.IsChapter6VerifyRequested(OS.GetEnvironment);
         _verifyHint = ChapterLaunch.IsChapter6HintRequested(OS.GetEnvironment);
+        _handoffVerify = ChapterLaunch.IsChapter6ToChapter7VerifyRequested(OS.GetEnvironment);
         if (_verify)
         {
             _openingElapsed = OpeningSettleSeconds;
@@ -106,16 +113,20 @@ public partial class Chapter6Director : SceneDirector
         _mirror = LevelNode<StoryInteractable>("ShoreMirror");
         _crossing = LevelNode<StoryInteractable>("ShoreCrossing");
         _hintLectern = LevelNode<StoryInteractable>("OrinCoastHint");
+        _heading = LevelNode<StoryInteractable>("TollstoneHeading");
         Rebind(_tideMarker, OnTideMarkerUsed);
         Rebind(_mirror, OnMirrorUsed);
         Rebind(_crossing, OnCrossingUsed);
         Rebind(_hintLectern, OnHintUsed);
+        Rebind(_heading, OnHeadingUsed);
         SetStoryEnabled(_tideMarker, false);
         SetStoryEnabled(_mirror, false);
         SetStoryEnabled(_crossing, false);
         SetStoryEnabled(_hintLectern, false);
+        SetStoryEnabled(_heading, false);
         _verify = ChapterLaunch.IsChapter6VerifyRequested(OS.GetEnvironment);
         _verifyHint = ChapterLaunch.IsChapter6HintRequested(OS.GetEnvironment);
+        _handoffVerify = ChapterLaunch.IsChapter6ToChapter7VerifyRequested(OS.GetEnvironment);
     }
 
     private void PrepareCrew()
@@ -185,7 +196,8 @@ public partial class Chapter6Director : SceneDirector
         SetStoryEnabled(_mirror, true);
         SetStoryEnabled(_crossing, true);
         SetStoryEnabled(_hintLectern, true);
-        Hud?.ShowFeedback(Chapter6StoryRules.ExploreText, 10f);
+        SetStoryEnabled(_heading, true);
+        QueueFeedback(Chapter6StoryRules.ExploreText, 10f);
         GD.Print("The Unbinding: Chapter 6 coast control returns. The tide marker, shore mirror, crossing, and optional hint are ready.");
     }
 
@@ -205,13 +217,13 @@ public partial class Chapter6Director : SceneDirector
                 _tideMarker.Feedback = Chapter6StoryRules.TideMarkerFeedback;
             }
 
-            Hud?.ShowFeedback(Chapter6StoryRules.TideMarkerFeedback, 10f);
+            QueueFeedback(Chapter6StoryRules.TideMarkerFeedback, 10f);
             Hud?.ShowJournalNote("Chapter 6: The tide marker describes the safe waterline and the shore mirror’s three reflections.");
             GD.Print("The Unbinding: Chapter 6 tide marker read; the safe waterline is understood.");
             return;
         }
 
-        Hud?.ShowFeedback(Chapter6StoryRules.TideMarkerFeedback, 8f);
+        QueueFeedback(Chapter6StoryRules.TideMarkerFeedback, 8f);
     }
 
     private void OnMirrorUsed(StoryInteractable _)
@@ -224,7 +236,7 @@ public partial class Chapter6Director : SceneDirector
 
         if (!_mechanism.TideMarkerRead)
         {
-            Hud?.ShowFeedback(Chapter6StoryRules.MirrorNeedsMarkerFeedback, 8f);
+            QueueFeedback(Chapter6StoryRules.MirrorNeedsMarkerFeedback, 8f);
             GD.Print("The Unbinding: Chapter 6 shore mirror waited for the tide marker; no progress changed.");
             return;
         }
@@ -239,7 +251,7 @@ public partial class Chapter6Director : SceneDirector
                 _mirror.Feedback = feedback;
             }
 
-            Hud?.ShowFeedback(feedback, 8f);
+            QueueFeedback(feedback, 8f);
             GD.Print($"The Unbinding: Chapter 6 shore mirror turn {_mechanism.MirrorTurns}/{Chapter6Mechanism.RequiredMirrorTurns}.");
             if (_mechanism.MirrorAligned)
             {
@@ -250,7 +262,7 @@ public partial class Chapter6Director : SceneDirector
             return;
         }
 
-        Hud?.ShowFeedback(Chapter6StoryRules.MirrorFeedback(_mechanism.MirrorTurns), 8f);
+        QueueFeedback(Chapter6StoryRules.MirrorFeedback(_mechanism.MirrorTurns), 8f);
     }
 
     private void OnCrossingUsed(StoryInteractable _)
@@ -263,7 +275,7 @@ public partial class Chapter6Director : SceneDirector
 
         if (!_mechanism.MirrorAligned)
         {
-            Hud?.ShowFeedback(Chapter6StoryRules.CrossingNeedsMirrorFeedback, 8f);
+            QueueFeedback(Chapter6StoryRules.CrossingNeedsMirrorFeedback, 8f);
             GD.Print("The Unbinding: Chapter 6 crossing waited for mirror alignment; no progress changed.");
             return;
         }
@@ -278,21 +290,71 @@ public partial class Chapter6Director : SceneDirector
                 _crossing.Feedback = Chapter6StoryRules.CompletionFeedback;
             }
 
-            Hud?.ShowFeedback(Chapter6StoryRules.CompletionFeedback, 10f);
+            QueueFeedback(Chapter6StoryRules.CompletionFeedback, 10f);
             Hud?.ShowJournalNote("Chapter 6: The reflected shore crossing is stable, and the coast keeps its own tide.");
             GD.Print("The Unbinding: Chapter 6 Mirror Coast milestone complete; the tide marker was read, mirror aligned, and crossing stabilized.");
+            if (_heading != null)
+            {
+                _heading.Feedback = "A new heading glimmers past the far shore: the Tollstone.";
+            }
+
             return;
         }
 
-        Hud?.ShowFeedback(Chapter6StoryRules.CompletionFeedback, 8f);
+        QueueFeedback(Chapter6StoryRules.CompletionFeedback, 8f);
     }
 
     private void OnHintUsed(StoryInteractable _)
     {
         _hintRead = true;
         _hintLectern?.Rearm();
-        Hud?.ShowFeedback(Chapter6StoryRules.MechanismHint(_mechanism), 8f);
+        QueueFeedback(Chapter6StoryRules.MechanismHint(_mechanism), 8f);
         GD.Print("The Unbinding: Orin offered an optional Mirror Coast hint. Mechanism progress is unchanged.");
+    }
+
+    private void OnHeadingUsed(StoryInteractable _)
+    {
+        _heading?.Rearm();
+        if (_phase == Phase.Opening)
+        {
+            return;
+        }
+
+        if (!Chapter6StoryRules.CanReadChapter7Heading(_mechanism.IsComplete))
+        {
+            QueueFeedback(Chapter6StoryRules.Chapter7HeadingWaitsFeedback, 7f);
+            GD.Print("The Unbinding: Chapter 6 Tollstone heading waited for the crossing; no progress changed.");
+            return;
+        }
+
+        if (!_headingRead)
+        {
+            _headingRead = true;
+            var lines = string.Join(" ", Chapter6StoryRules.Chapter7HeadingLines());
+            if (_heading != null)
+            {
+                _heading.Prompt = Chapter6StoryRules.Chapter7HeadingPrompt(true);
+                _heading.Feedback = lines;
+            }
+
+            QueueFeedback(lines, 12f);
+            Hud?.ShowJournalNote("Heading read: the Tollstone, an old toll-light at the edge of the Drift.");
+            GD.Print("The Unbinding: Chapter 6 Tollstone heading read. It can be locked with a second interaction.");
+            return;
+        }
+
+        _headingLocked = true;
+        GD.Print("The Unbinding: Chapter 6 Tollstone heading locked.");
+        var staysInChapter6 = _verify && !_handoffVerify;
+        if (Chapter6StoryRules.ShouldEnterChapter7AfterHeading(_headingLocked, staysInChapter6))
+        {
+            GD.Print("The Unbinding: leaving the Mirror Coast for Chapter 7, the Syndicate Ambush.");
+            GetTree().ChangeSceneToFile(ChapterLaunch.Chapter7ScenePath);
+            return;
+        }
+
+        QueueFeedback("The Tollstone heading is locked. The Mirror Coast milestone remains here.", 8f);
+        GD.Print("The Unbinding: Chapter 6 verify kept the Tollstone heading at the coast.");
     }
 
     private void UpdateVerify(float dt)
@@ -339,7 +401,25 @@ public partial class Chapter6Director : SceneDirector
 
         if (_phase == Phase.Complete)
         {
-            FinishVerify();
+            if (!_handoffVerify)
+            {
+                FinishVerify();
+                return;
+            }
+
+            if (!_verifyComplete)
+            {
+                _verifyComplete = FinishVerify(handoff: true);
+                if (!_verifyComplete)
+                {
+                    return;
+                }
+            }
+
+            if (!_headingLocked)
+            {
+                InteractForVerify(_heading);
+            }
         }
     }
 
@@ -355,13 +435,18 @@ public partial class Chapter6Director : SceneDirector
         interactable.Interact();
     }
 
-    private void FinishVerify()
+    private bool FinishVerify(bool handoff = false)
     {
         var ready = CrewReady && _mechanism.IsComplete && _mechanism.TideMarkerRead && _mechanism.MirrorAligned
-            && (!_verifyHint || _hintRead) && _phase == Phase.Complete;
+            && (!_verifyHint || _hintRead) && _phase == Phase.Complete && (!handoff || _heading != null);
         GD.Print(ready
             ? $"The Unbinding: Chapter 6 verify finished after the tide marker, mirror alignment, safe crossing, and all companions. hint={_hintRead}."
             : $"The Unbinding: Chapter 6 verify finished with a missing beat. crew={CrewReady} marker={_mechanism.TideMarkerRead} mirror={_mechanism.MirrorTurns} crossing={_mechanism.IsComplete} hint={_hintRead}.");
-        GetTree().Quit(ready ? VerifyOptions.SuccessExitCode : VerifyOptions.MissingBeatExitCode);
+        if (!ready || !handoff)
+        {
+            GetTree().Quit(ready ? VerifyOptions.SuccessExitCode : VerifyOptions.MissingBeatExitCode);
+        }
+
+        return ready;
     }
 }

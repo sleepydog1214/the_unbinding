@@ -186,6 +186,7 @@ public class ChapterLaunchTests
         Assert.Equal("res://scenes/chapter_04/glass_garden_greybox.tscn", ChapterLaunch.Chapter4ScenePath);
         Assert.Equal("res://scenes/chapter_05/clockwork_foundry_greybox.tscn", ChapterLaunch.Chapter5ScenePath);
         Assert.Equal("res://scenes/chapter_06/mirror_coast_greybox.tscn", ChapterLaunch.Chapter6ScenePath);
+        Assert.Equal("res://scenes/chapter_07/tollstone_greybox.tscn", ChapterLaunch.Chapter7ScenePath);
     }
 
     [Fact]
@@ -271,5 +272,75 @@ public class ChapterLaunchTests
     {
         Assert.Equal(expected, ChapterLaunch.ShouldEnterChapter6AfterHeading(locked, chapter5Verify));
         Assert.Equal(expected, Chapter5StoryRules.ShouldEnterChapter6AfterHeading(locked, chapter5Verify));
+    }
+
+    [Fact]
+    public void Chapter6_to_7_verify_runs_both_chapters_and_is_separate_from_regular_chapter6_verify()
+    {
+        string? Env(string name) => name == ChapterLaunch.Chapter6ToChapter7VerifyEnvVar ? "1" : null;
+
+        Assert.True(ChapterLaunch.IsChapter6ToChapter7VerifyRequested(Env));
+        Assert.True(ChapterLaunch.IsChapter6VerifyRequested(Env));
+        Assert.True(ChapterLaunch.IsChapter7VerifyRequested(Env));
+        Assert.False(ChapterLaunch.IsChapter7HintRequested(Env));
+    }
+
+    [Fact]
+    public void Regular_chapter6_verify_does_not_run_chapter7()
+    {
+        string? Env(string name) => name == ChapterLaunch.Chapter6VerifyEnvVar ? "1" : null;
+
+        Assert.True(ChapterLaunch.IsChapter6VerifyRequested(Env));
+        Assert.False(ChapterLaunch.IsChapter6ToChapter7VerifyRequested(Env));
+        Assert.False(ChapterLaunch.IsChapter7VerifyRequested(Env));
+    }
+
+    [Fact]
+    public void Chapter5_to_6_verify_does_not_run_chapter7()
+    {
+        string? Env(string name) => name == ChapterLaunch.Chapter5ToChapter6VerifyEnvVar ? "1" : null;
+
+        Assert.True(ChapterLaunch.IsChapter6VerifyRequested(Env));
+        Assert.False(ChapterLaunch.IsChapter6ToChapter7VerifyRequested(Env));
+        Assert.False(ChapterLaunch.IsChapter7VerifyRequested(Env));
+    }
+
+    [Fact]
+    public void Chapter7_verify_and_hint_flags_are_read_on_their_own()
+    {
+        string? Env(string name) => name switch
+        {
+            ChapterLaunch.Chapter7VerifyEnvVar => "1",
+            ChapterLaunch.Chapter7HintEnvVar => "1",
+            _ => null
+        };
+
+        Assert.True(ChapterLaunch.IsChapter7VerifyRequested(Env));
+        Assert.True(ChapterLaunch.IsChapter7HintRequested(Env));
+        Assert.False(ChapterLaunch.IsChapter6VerifyRequested(Env));
+    }
+
+    [Theory]
+    [InlineData(null, 1)]
+    [InlineData("", 1)]
+    [InlineData("x", 1)]
+    [InlineData("0", 0)]
+    [InlineData("2", 2)]
+    [InlineData("-3", 0)]
+    [InlineData("8", 2)]
+    public void Chapter7_choice_defaults_to_curious_and_is_clamped(string? raw, int expected)
+    {
+        Assert.Equal(expected, ChapterLaunch.ParseChapter7Choice(raw));
+    }
+
+    [Theory]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, false)]
+    [InlineData(false, true, false)]
+    public void Heading_enters_chapter7_only_in_normal_play(bool locked, bool chapter6Verify, bool expected)
+    {
+        Assert.Equal(expected, ChapterLaunch.ShouldEnterChapter7AfterHeading(locked, chapter6Verify));
+        Assert.Equal(expected, Chapter6StoryRules.ShouldEnterChapter7AfterHeading(locked, chapter6Verify));
     }
 }

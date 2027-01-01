@@ -2,7 +2,7 @@
 
 A fantasy and space adventure in third-person 3D. You travel the severed realms aboard the last Wayfarer ship, **The Lantern**, with companions at your side.
 
-This repository is a Godot 4 C# greybox of The Unbinding. **Chapter 1: The Sky-Port Escape** plays Scenes 1 through 5. **Chapter 2: The Sunken Library** is a first playable milestone: arrive from the distress beacon, meet Orin, restore the archive lenses, and take Orin aboard beside Bramble. **Chapter 3: The Twilight Bazaar** is a first playable milestone: arrive from the Twilight heading, meet Vesper, clear the vault lane, and take Vesper aboard beside Bramble and Orin. **Chapter 4: The Glass Garden** is a first playable slice: arrive with all three companions and gently wake a quiet three-pulse mechanism. **Chapter 5: The Clockwork Foundry** is a first playable slice: learn the old network’s cost, safely divert steam, and release a waiting flywheel. **Chapter 6: The Mirror Coast** is a first playable slice: read the tide marker, align the shore mirror through three reflections, and stabilize a safe crossing. Placeholder art is expected; later chapters remain unbuilt.
+This repository is a Godot 4 C# greybox of The Unbinding. **Chapter 1: The Sky-Port Escape** plays Scenes 1 through 5. **Chapter 2: The Sunken Library** is a first playable milestone: arrive from the distress beacon, meet Orin, restore the archive lenses, and take Orin aboard beside Bramble. **Chapter 3: The Twilight Bazaar** is a first playable milestone: arrive from the Twilight heading, meet Vesper, clear the vault lane, and take Vesper aboard beside Bramble and Orin. **Chapter 4: The Glass Garden** is a first playable slice: arrive with all three companions and gently wake a quiet three-pulse mechanism. **Chapter 5: The Clockwork Foundry** is a first playable slice: learn the old network’s cost, safely divert steam, and release a waiting flywheel. **Chapter 6: The Mirror Coast** is a first playable slice: read the tide marker, align the shore mirror through three reflections, and stabilize a safe crossing. **Chapter 7: The Syndicate Ambush** is a first playable slice: answer Captain Vane in three voices, repel his boarders, lose The Lantern to his snare, then steady the drifting Tollstone and light its distress beacon. Placeholder art is expected; Chapters 8–10 remain unbuilt.
 
 How to open, run, and test:
 
@@ -12,6 +12,7 @@ How to open, run, and test:
 - Chapter 4: [docs/chapter-04-run.md](docs/chapter-04-run.md)
 - Chapter 5: [docs/chapter-05-run.md](docs/chapter-05-run.md)
 - Chapter 6: [docs/chapter-06-run.md](docs/chapter-06-run.md)
+- Chapter 7: [docs/chapter-07-run.md](docs/chapter-07-run.md) and [docs/chapter-07-pre-alpha-checklist.md](docs/chapter-07-pre-alpha-checklist.md)
 - Contribute, including builds, unit tests, and regression: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Prerequisites
@@ -159,27 +160,28 @@ Use [docs/chapter-01-pre-alpha-checklist.md](docs/chapter-01-pre-alpha-checklist
 ## Folder layout
 
 ```
-docs/                         Game concept, 10-chapter arc, Chapter 1–3 scripts, Chapter 1–4 run notes, and test checklists
+docs/                         Game concept, 10-chapter arc, Chapter 1–3 and 7 scripts, Chapter 1–7 run notes, and test checklists
 scenes/chapter_01/            Chapter 1 greybox (main scene)
 scenes/chapter_02/            Chapter 2 Sunken Library greybox
 scenes/chapter_03/            Chapter 3 Twilight Bazaar greybox
 scenes/chapter_04/            Chapter 4 Glass Garden greybox
 scenes/chapter_05/            Chapter 5 Clockwork Foundry greybox
 scenes/chapter_06/            Chapter 6 Mirror Coast greybox
+scenes/chapter_07/            Chapter 7 Tollstone (Syndicate Ambush) greybox
 scenes/player/                Third-person player
 scenes/companions/            Companion placeholder that follows the player
 scenes/ui/                    Greybox HUD
 scripts/player/               Movement, camera look, sprint toggle, and interaction
 scripts/companions/           Follow behaviour for Bramble, Orin, Vesper, and later crew
 scripts/world/                Greybox geometry, alley gate, practice interactable, Scene 2 set pieces, mooring locks, helm, archive lenses, bazaar shutters, garden/foundry/coast mechanisms, and scene roots
-scripts/story/                Shared SceneDirector base, Chapter 1 scene directors, Chapter 2 library directors, and Chapter 3–6 chapter directors
+scripts/story/                Shared SceneDirector base, Chapter 1 scene directors, Chapter 2 library directors, and Chapter 3–7 chapter directors
 scripts/ui/                   HUD, on-screen prompts, and dialogue
 scripts/core/                 Shared helpers, story rules, launch flags, and input defaults
 project.godot                 Godot project
 export_presets.cfg            Windows Desktop export preset
 TheUnbinding.csproj           C# project (Godot.NET.Sdk 4.8.0, net10.0)
 TheUnbinding.sln              Solution for Rider
-tests/TheUnbinding.Tests/     xUnit tests for Chapter 1–6 C# rules
+tests/TheUnbinding.Tests/     xUnit tests for Chapter 1–7 C# rules
 tools/run-chapter1-regression.sh  Headless Chapter 1 regression runner
 tools/run-chapter2-regression.sh  Headless Chapter 2 regression runner
 tools/run-playthrough.sh      Key-press playthrough from Chapter 2 into Chapter 3
@@ -187,6 +189,7 @@ tools/run-chapter3-regression.sh  Headless Chapter 3 regression runner
 tools/run-chapter4-regression.sh  Headless Chapter 4 mechanism and crew runner
 tools/run-chapter5-regression.sh  Headless Chapter 5 mechanism and handoff runner
 tools/run-chapter6-regression.sh  Headless Chapter 6 mechanism and handoff runner
+tools/run-chapter7-regression.sh  Headless Chapter 7 voices, mechanism, and handoff runner
 .github/workflows/ci.yml      CI: build, unit tests, regression, Windows artifact
 ```
 
@@ -260,6 +263,7 @@ The chapter is a playable greybox slice, not a complete campaign. Play and verif
 - A tide marker, a shore mirror that visibly turns through three reflections, and a crossing that lights when stabilized
 - An optional Orin hint, visible progress, and safe feedback for wrong-order or repeated interactions
 - A two-interaction handoff from Chapter 5 after its flywheel milestone
+- A two-interaction Tollstone heading toward Chapter 7, available only after the crossing is stable
 
 Launch Chapter 6 by opening `scenes/chapter_06/mirror_coast_greybox.tscn` in Godot, or from a terminal:
 
@@ -268,6 +272,22 @@ godot --path . res://scenes/chapter_06/mirror_coast_greybox.tscn
 ```
 
 The chapter is a playable greybox slice, not a complete campaign. Play and verify notes are in [docs/chapter-06-run.md](docs/chapter-06-run.md).
+
+## What the Chapter 7 greybox includes
+
+- The Tollstone toll-light at the edge of the Drift, with The Lantern moored at the east rail and the full crew initialized on direct launch
+- Captain Vane’s hail from a gilded skiff and a three-voice dialogue wheel; every answer continues
+- A one-press repel that floats three Syndicate boarders back onto the skiff, with no fail state
+- A skippable cutscene in which Vane’s snare chain tows The Lantern into the fog
+- A marooned mechanism: the drift log, three drift anchors in any order, and a distress beacon, with an optional Orin hint and safe wrong-order feedback
+
+Launch Chapter 7 by opening `scenes/chapter_07/tollstone_greybox.tscn` in Godot, or from a terminal:
+
+```bash
+godot --path . res://scenes/chapter_07/tollstone_greybox.tscn
+```
+
+The chapter is a playable greybox slice, not a complete campaign. The beats are in [docs/chapter-07-script.md](docs/chapter-07-script.md), and play and verify notes are in [docs/chapter-07-run.md](docs/chapter-07-run.md).
 
 ## Design docs
 
@@ -286,4 +306,7 @@ The chapter is a playable greybox slice, not a complete campaign. Play and verif
 - [Run Chapter 4 greybox](docs/chapter-04-run.md)
 - [Run Chapter 5 greybox](docs/chapter-05-run.md)
 - [Run Chapter 6 greybox](docs/chapter-06-run.md)
+- [Chapter 7 gameplay script](docs/chapter-07-script.md)
+- [Run Chapter 7 greybox](docs/chapter-07-run.md)
+- [Chapter 7 pre-alpha test checklist](docs/chapter-07-pre-alpha-checklist.md)
 - [Contributing](CONTRIBUTING.md)
