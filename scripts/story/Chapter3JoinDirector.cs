@@ -166,11 +166,37 @@ public partial class Chapter3JoinDirector : SceneDirector
 
     private void OnHeadingUsed(StoryInteractable _)
     {
+        if (_phase != Phase.Complete)
+        {
+            _heading?.Rearm();
+            return;
+        }
+
+        if (!Chapter3StoryRules.HeadingLocksOnUse(_headingRead))
+        {
+            _headingRead = true;
+            if (_heading != null)
+            {
+                _heading.Prompt = Chapter3StoryRules.HeadingPrompt(true);
+                _heading.Rearm();
+            }
+
+            Hud?.ShowJournalNote("Heading: Glass Garden. The quiet realm waits beyond the signal arch.");
+            Hud?.ShowFeedback("The Glass Garden heading is read. Interact again when you are ready to set course.", 7.5f);
+            GD.Print("The Unbinding: Glass Garden heading read. It can be locked with another deliberate interaction.");
+            return;
+        }
+
+        var staysInChapter3 = _verify && !ChapterLaunch.IsChapter3ToChapter4VerifyRequested(OS.GetEnvironment);
+        if (Chapter3StoryRules.ShouldEnterChapter4AfterHeading(_headingRead, staysInChapter3))
+        {
+            GD.Print("The Unbinding: leaving the Twilight Bazaar for Chapter 4, the Glass Garden.");
+            GetTree().ChangeSceneToFile(ChapterLaunch.Chapter4ScenePath);
+            return;
+        }
+
         _heading?.Rearm();
-        _headingRead = true;
-        Hud?.ShowJournalNote("Heading: Glass Garden. The next realm can wait. Chapter 4 is not underway yet.");
-        Hud?.ShowFeedback("The signal arch points toward the Glass Garden. Chapter 4 stays ahead.", 7.5f);
-        GD.Print("The Unbinding: Glass Garden heading read. Chapter 4 is not built.");
+        Hud?.ShowFeedback("Chapter 3 verify stays at the Twilight Bazaar signal arch.", 7.5f);
     }
 
     private void FinishMilestone()
@@ -193,11 +219,18 @@ public partial class Chapter3JoinDirector : SceneDirector
 
         Hud?.ShowJournalNote("Chapter 3 rests. Vesper is aboard. The Glass Garden is the next heading.");
         Hud?.ShowFeedback(
-            "Vesper follows with Bramble and Orin. Walk the bazaar if you like. The signal arch points toward Chapter 4, the Glass Garden.",
+            "Vesper follows with Bramble and Orin. Walk the bazaar if you like. Read the Glass Garden heading, then interact again to set course.",
             9f);
-        GD.Print("The Unbinding: Chapter 3 milestone complete. Vesper, Orin, and Bramble follow. Chapter 4 stays ahead.");
+        GD.Print("The Unbinding: Chapter 3 milestone complete. Vesper, Orin, and Bramble follow. The Glass Garden heading is ready.");
         if (_verify)
         {
+            if (ChapterLaunch.IsChapter3ToChapter4VerifyRequested(OS.GetEnvironment))
+            {
+                _heading?.Interact();
+                _heading?.Interact();
+                return;
+            }
+
             FinishVerify();
         }
     }

@@ -202,7 +202,12 @@ public static class Chapter3StoryRules
 
     public static bool VesperJoinsAfterEncounter => true;
 
-    public static bool Chapter4StartsFromSignalArch => false;
+    public static bool Chapter4StartsFromSignalArch => true;
+
+    public static bool ShouldEnterChapter4AfterHeading(bool headingLocked, bool chapter3Verify)
+    {
+        return ChapterLaunch.ShouldEnterChapter4AfterHeading(headingLocked, chapter3Verify);
+    }
 
     public static bool RuffiansDriveOffOnSinglePress => true;
 

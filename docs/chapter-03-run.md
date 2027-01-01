@@ -1,6 +1,6 @@
 # Run Chapter 3 greybox
 
-The Twilight Bazaar plays Scenes 1 through 5 on the Chapter 3 greybox. Chapter 4 is not built.
+The Twilight Bazaar plays Scenes 1 through 5 on the Chapter 3 greybox. Locking its Glass Garden heading starts the Chapter 4 slice.
 
 ## What you need
 
@@ -44,7 +44,8 @@ Chapter 1 verify flags still win, so `UNBINDING_VERIFY_SCENE5=1` never jumps to 
 3. Speak with Vesper. Pick any of the three voices. Every choice opens the vault lane.
 4. Call Vesper’s flourish with one press. The ruffians leave the lane.
 5. Turn each shutter one step per interact until it matches its stall ring. Ask Orin for a hint if you want one.
-6. After the signal arch wakes, confirm through Vesper’s join. Vesper follows behind Bramble and Orin. The heading points toward the Glass Garden.
+6. After the signal arch wakes, confirm through Vesper’s join. Vesper follows behind Bramble and Orin.
+7. Walk to the signal arch and interact once to read the Glass Garden heading. Interact again to lock it and start Chapter 4.
 
 Controls stay the same as Chapter 1: toggle sprint, single-press interact and confirm, generous prompts, no rapid or precise input.
 
@@ -64,6 +65,8 @@ echo $?
 | `UNBINDING_VERIFY_TIMEOUT` | seconds | Watchdog limit (default `300`) |
 
 Exit code `0` means every beat happened, `1` means a beat was missing, and `2` means the run did not finish before the watchdog limit.
+
+Chapter 3 verify completes on the Bazaar side of the arch. It does not enter Chapter 4.
 
 To replay the supported Chapter 3 variations in one command:
 

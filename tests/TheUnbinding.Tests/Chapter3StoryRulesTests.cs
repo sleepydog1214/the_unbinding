@@ -107,7 +107,7 @@ public class Chapter3StoryRulesTests
     public void Join_and_chapter4_heading_keep_the_milestone_open()
     {
         Assert.True(VesperJoinsAfterEncounter);
-        Assert.False(Chapter4StartsFromSignalArch);
+        Assert.True(Chapter4StartsFromSignalArch);
         Assert.Equal(3, JoinLines().Length);
         Assert.Contains("follow", JoinLines()[1]);
         Assert.Contains("Bramble", JoinLines()[2]);
@@ -119,5 +119,15 @@ public class Chapter3StoryRulesTests
         Assert.True(HeadingLocksOnUse(true));
         Assert.Contains("Read", HeadingPrompt(false));
         Assert.Contains("Lock", HeadingPrompt(true));
+    }
+
+    [Theory]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, false)]
+    [InlineData(false, true, false)]
+    public void Glass_garden_heading_starts_chapter4_only_in_normal_play(bool locked, bool chapter3Verify, bool expected)
+    {
+        Assert.Equal(expected, Chapter3StoryRules.ShouldEnterChapter4AfterHeading(locked, chapter3Verify));
     }
 }

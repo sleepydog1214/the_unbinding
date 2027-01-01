@@ -21,9 +21,15 @@ Chapter 1 is the vertical slice: movement, camera, a first branching conversatio
 
 Chapter 2 is a first playable greybox of **The Sunken Library**: arrival from the distress beacon, Orin’s three-voice greeting, archive-lens puzzle, and Orin joining beside Bramble. Locking the Twilight heading starts Chapter 3.
 
-Chapter 3 is a first playable greybox of **The Twilight Bazaar**: arrival with Bramble and Orin, Vesper’s three-voice greeting, a one-press ruffian flourish, broker-shutter puzzle, and Vesper joining beside the crew. Chapter 4 stays unbuilt.
+Chapter 3 is a first playable greybox of **The Twilight Bazaar**: arrival with Bramble and Orin, Vesper’s three-voice greeting, a one-press ruffian flourish, broker-shutter puzzle, and Vesper joining beside the crew. Reading and then locking the Glass Garden heading starts Chapter 4; Chapter 3 verify still ends at its signal arch.
 
-See [chapter-01-script.md](chapter-01-script.md), [chapter-01-storyboard.md](chapter-01-storyboard.md), [chapter-01-run.md](chapter-01-run.md), [chapter-01-pre-alpha-checklist.md](chapter-01-pre-alpha-checklist.md), [chapter-02-script.md](chapter-02-script.md), [chapter-02-run.md](chapter-02-run.md), [chapter-02-pre-alpha-checklist.md](chapter-02-pre-alpha-checklist.md), [chapter-03-script.md](chapter-03-script.md), [chapter-03-run.md](chapter-03-run.md), and [chapter-03-pre-alpha-checklist.md](chapter-03-pre-alpha-checklist.md).
+Chapter 4 is a first playable slice of **The Glass Garden**: arrive with Bramble, Orin, and Vesper, explore a glass-canopied garden, and wake its quiet heart with three deliberate touches. Orin can offer optional guidance without advancing the mechanism; the milestone has no fail state and extra touches do not restart it. Reading and then locking the Clockwork Foundry heading starts Chapter 5; regular Chapter 4 verify still ends in the garden.
+
+Chapter 5 is a first playable slice of **The Clockwork Foundry**: read the old-network ledger to understand its cost, divert steam to a quiet return pipe, and release the flywheel only after the steam is safe. Orin can offer optional guidance without advancing the mechanism. Wrong-order and repeated interactions explain the next step without a fail state, and direct Chapter 5 launch initializes Bramble, Orin, and Vesper.
+
+Chapter 6 is a first playable slice of **The Mirror Coast**: read the tide marker, turn the shore mirror through three reflections, and stabilize a safe crossing. Orin can offer optional guidance without advancing the mechanism; the mirror’s angle and reflection progress are visible, and wrong-order or repeated interactions do not fail the milestone. Locking the Mirror Coast heading in Chapter 5 starts Chapter 6, and direct Chapter 6 launch initializes the full crew.
+
+See [chapter-01-script.md](chapter-01-script.md), [chapter-01-storyboard.md](chapter-01-storyboard.md), [chapter-01-run.md](chapter-01-run.md), [chapter-01-pre-alpha-checklist.md](chapter-01-pre-alpha-checklist.md), [chapter-02-script.md](chapter-02-script.md), [chapter-02-run.md](chapter-02-run.md), [chapter-02-pre-alpha-checklist.md](chapter-02-pre-alpha-checklist.md), [chapter-03-script.md](chapter-03-script.md), [chapter-03-run.md](chapter-03-run.md), [chapter-03-pre-alpha-checklist.md](chapter-03-pre-alpha-checklist.md), [chapter-04-run.md](chapter-04-run.md), [chapter-05-run.md](chapter-05-run.md), and [chapter-06-run.md](chapter-06-run.md).
 
 ## Crew arrival
 
