@@ -55,6 +55,7 @@ public partial class Chapter4Director : SceneDirector
     {
         var dt = (float)delta;
         TickConfirm(dt);
+        FlushPendingFeedback();
 
         if (_phase == Phase.Opening)
         {
@@ -183,7 +184,7 @@ public partial class Chapter4Director : SceneDirector
         _phase = Phase.Explore;
         SetStoryEnabled(_heart, true);
         SetStoryEnabled(_hintLectern, true);
-        Hud?.ShowFeedback(Chapter4StoryRules.ExploreText, 9f);
+        QueueFeedback(Chapter4StoryRules.ExploreText, 9f);
         GD.Print("The Unbinding: Chapter 4 garden control returns. The heart and optional hint are ready.");
     }
 
@@ -198,7 +199,7 @@ public partial class Chapter4Director : SceneDirector
         if (_phase == Phase.Complete)
         {
             _heart?.Rearm();
-            Hud?.ShowFeedback(Chapter4StoryRules.CompletionFeedback, 8f);
+            QueueFeedback(Chapter4StoryRules.CompletionFeedback, 8f);
             return;
         }
 
@@ -214,7 +215,7 @@ public partial class Chapter4Director : SceneDirector
             _heart.Rearm();
         }
 
-        Hud?.ShowFeedback(Chapter4StoryRules.MechanismFeedback(_mechanism.Progress), 8f);
+        QueueFeedback(Chapter4StoryRules.MechanismFeedback(_mechanism.Progress), 8f);
         GD.Print($"The Unbinding: Glass Garden heart pulse {_mechanism.Progress}/{Chapter4Mechanism.RequiredBeats}.");
         if (_mechanism.IsComplete)
         {
@@ -229,7 +230,7 @@ public partial class Chapter4Director : SceneDirector
     {
         _hintRead = true;
         _hintLectern?.Rearm();
-        Hud?.ShowFeedback(Chapter4StoryRules.MechanismHint(_mechanism.Progress), 8f);
+        QueueFeedback(Chapter4StoryRules.MechanismHint(_mechanism.Progress), 8f);
         GD.Print("The Unbinding: Orin offered an optional Glass Garden hint. Mechanism progress is unchanged.");
     }
 
@@ -251,7 +252,7 @@ public partial class Chapter4Director : SceneDirector
                 _heading.Rearm();
             }
 
-            Hud?.ShowFeedback(string.Join(" ", Chapter4StoryRules.Chapter5HeadingLines()), 12f);
+            QueueFeedback(string.Join(" ", Chapter4StoryRules.Chapter5HeadingLines()), 12f);
             Hud?.ShowJournalNote("Heading read: the Clockwork Foundry. The old network’s cost waits to be understood.");
             GD.Print("The Unbinding: Chapter 4 Clockwork Foundry heading read. It can be locked with a second interaction.");
             return;
@@ -267,7 +268,7 @@ public partial class Chapter4Director : SceneDirector
             return;
         }
 
-        Hud?.ShowFeedback("The Clockwork Foundry heading is locked. The Glass Garden milestone remains here.", 8f);
+        QueueFeedback("The Clockwork Foundry heading is locked. The Glass Garden milestone remains here.", 8f);
         GD.Print("The Unbinding: Chapter 4 verify kept the Clockwork Foundry heading at the Glass Garden boundary.");
     }
 
