@@ -39,7 +39,8 @@ Play from Chapter 6’s locked Tollstone heading, or launch `scenes/chapter_07/t
 
 - [ ] The journal records that Vane has The Lantern and the crew is marooned.
 - [ ] The anchor progress label and the drift label change as anchors are set.
-- [ ] The beacon light grows and the journal points toward the Drift Breakout once it is lit.
+- [ ] The beacon light grows once it is lit, and the stern rail then shows the toll-barge.
+- [ ] The toll-barge reads once, then casts off into Chapter 8 on a second interaction.
 
 ## Placeholder art
 

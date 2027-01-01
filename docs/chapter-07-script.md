@@ -10,7 +10,7 @@ Playable gameplay script for the seventh chapter. Target length once built out: 
 | **Core fantasy** | Stand up to Vane, lose The Lantern anyway, and keep the crew together while marooned |
 | **Difficulty** | Heroic story mode. No grinding, no fail walls. |
 
-**Design goal:** arrive from Chapter 6’s Tollstone heading, answer Vane in any of the three voices, drive off a boarding party with one press, watch Vane tow The Lantern into the fog, then steady the drifting Tollstone and light its distress beacon. Chapter 8, the Drift Breakout, starts from that beacon.
+**Design goal:** arrive from Chapter 6’s Tollstone heading, answer Vane in any of the three voices, drive off a boarding party with one press, watch Vane tow The Lantern into the fog, then steady the drifting Tollstone and light its distress beacon. Chapter 8, the Drift Breakout, starts from the toll-barge that the beacon reveals.
 
 Every choice shifts flavour or lore. Progress is never locked out. Bramble, Orin, and Vesper stay with the captain for the whole chapter.
 
@@ -74,4 +74,4 @@ While the crew is busy with the boarders, Vane’s snare chain bites The Lantern
 
 > “The beacon blazes gold through the Drift. Somewhere out there The Lantern can still see it, and so can anyone willing to help.”
 
-The chapter rests here. Chapter 8 is not built yet.
+Once the beacon burns, its light finds an old Wayfarer toll-barge under the stern rail. Look it over, then cast off to start Chapter 8, the Drift Breakout.

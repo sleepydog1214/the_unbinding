@@ -139,6 +139,13 @@ public partial class TollstoneLevel : Node3D
             label.Text = "The distress beacon burns";
             label.Modulate = new Color(1f, 0.86f, 0.5f);
         }
+
+        var barge = GetNodeOrNull<Label3D>("LabelTollBarge");
+        if (barge != null)
+        {
+            barge.Text = "An old Wayfarer toll-barge";
+            barge.Modulate = new Color(0.8f, 1f, 0.9f);
+        }
     }
 
     private void BuildTollstone()
@@ -196,7 +203,17 @@ public partial class TollstoneLevel : Node3D
             brass,
             new Vector3(0.7f, 1.2f, 0.24f));
 
+        AddStoryInteractable(
+            "TollBarge",
+            new Vector3(-4.2f, 0f, -16.8f),
+            Chapter7StoryRules.TollBargePrompt(false),
+            "Something rocks in the dark under the stern rail.",
+            iron,
+            new Vector3(0.9f, 0.9f, 0.5f));
+        AddVisualBox("TollBargeHull", new Vector3(-4.2f, -0.6f, -20.2f), new Vector3(2.2f, 0.9f, 4.2f), plank);
+
         AddLabel("LabelArrival", "Scene 1  The Tollstone", new Vector3(0f, 4.2f, 8.6f));
+        AddLabel("LabelTollBarge", "Stern rail", new Vector3(-4.2f, 2.2f, -16.8f));
         AddLabel("LabelDriftLog", "Drift log", new Vector3(-3.2f, 2.6f, 2.2f));
         AddLabel("LabelBeacon", "Toll-light beacon", new Vector3(0f, 7.6f, -14f));
         AddLabel("AnchorProgressLabel", "Drift anchors set  0 / 3", new Vector3(0f, 3.2f, -8f));

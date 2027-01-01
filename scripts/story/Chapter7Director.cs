@@ -45,6 +45,7 @@ public partial class Chapter7Director : SceneDirector
     private StoryInteractable? _flourish;
     private StoryInteractable? _beacon;
     private StoryInteractable? _hintLectern;
+    private StoryInteractable? _tollBarge;
     private string[] _lines = [];
     private int _lineIndex;
     private int _choiceHighlight;
@@ -59,6 +60,10 @@ public partial class Chapter7Director : SceneDirector
     private bool _hintRead;
     private bool _repelled;
     private bool _lanternTaken;
+    private bool _handoffVerify;
+    private bool _verifyComplete;
+    private bool _bargeRead;
+    private bool _bargeBoarded;
 
     public int AnchorsSet => _mechanism.AnchorsSet;
     public bool MilestoneComplete => _phase == Phase.Complete && _mechanism.IsComplete;
@@ -171,6 +176,7 @@ public partial class Chapter7Director : SceneDirector
         _flourish = LevelNode<StoryInteractable>("VesperFlourish");
         _beacon = LevelNode<StoryInteractable>("DistressBeacon");
         _hintLectern = LevelNode<StoryInteractable>("OrinDriftHint");
+        _tollBarge = LevelNode<StoryInteractable>("TollBarge");
         for (var index = 0; index < Chapter7Mechanism.AnchorCount; index++)
         {
             var anchor = LevelNode<StoryInteractable>($"DriftAnchor{index + 1}");
@@ -188,6 +194,8 @@ public partial class Chapter7Director : SceneDirector
         Rebind(_flourish, OnFlourishUsed);
         Rebind(_beacon, OnBeaconUsed);
         Rebind(_hintLectern, OnHintUsed);
+        Rebind(_tollBarge, OnTollBargeUsed);
+        SetStoryEnabled(_tollBarge, false);
         SetStoryEnabled(_driftLog, false);
         SetStoryEnabled(_flourish, false);
         SetStoryEnabled(_beacon, false);
@@ -195,6 +203,7 @@ public partial class Chapter7Director : SceneDirector
         _verify = ChapterLaunch.IsChapter7VerifyRequested(OS.GetEnvironment);
         _verifyHint = ChapterLaunch.IsChapter7HintRequested(OS.GetEnvironment);
         _verifyChoice = ChapterLaunch.ParseChapter7Choice(OS.GetEnvironment(ChapterLaunch.Chapter7ChoiceEnvVar));
+        _handoffVerify = ChapterLaunch.IsChapter7ToChapter8VerifyRequested(OS.GetEnvironment);
     }
 
     private void PrepareCrew()
@@ -494,6 +503,7 @@ public partial class Chapter7Director : SceneDirector
 
         SetStoryEnabled(_beacon, true);
         SetStoryEnabled(_hintLectern, true);
+        SetStoryEnabled(_tollBarge, true);
         Hud?.ShowJournalNote("Chapter 7: Vane has taken The Lantern. The crew is marooned on the Tollstone, drifting in the fog.");
         QueueFeedback(Chapter7StoryRules.MaroonedText, 10f);
         GD.Print("The Unbinding: The Lantern is gone. The crew is marooned on the drifting Tollstone. The drift log, anchors, beacon, and optional hint are ready.");
@@ -595,6 +605,51 @@ public partial class Chapter7Director : SceneDirector
         QueueFeedback(Chapter7StoryRules.CompletionFeedback, 10f);
     }
 
+    private void OnTollBargeUsed(StoryInteractable _)
+    {
+        _tollBarge?.Rearm();
+        if (_phase is not (Phase.Marooned or Phase.Complete) || _bargeBoarded)
+        {
+            return;
+        }
+
+        if (!Chapter7StoryRules.CanBoardTollBarge(_mechanism.IsComplete))
+        {
+            QueueFeedback(Chapter7StoryRules.TollBargeWaitsFeedback, 7f);
+            GD.Print("The Unbinding: Chapter 7 toll-barge waited for the beacon; no progress changed.");
+            return;
+        }
+
+        if (!_bargeRead)
+        {
+            _bargeRead = true;
+            var lines = string.Join(" ", Chapter7StoryRules.TollBargeLines());
+            if (_tollBarge != null)
+            {
+                _tollBarge.Prompt = Chapter7StoryRules.TollBargePrompt(true);
+                _tollBarge.Feedback = lines;
+            }
+
+            QueueFeedback(lines, 12f);
+            Hud?.ShowJournalNote("Chapter 7: An old toll-barge can carry the crew toward Vane’s anchorage and The Lantern.");
+            GD.Print("The Unbinding: Chapter 7 toll-barge found. It can be boarded with a second interaction.");
+            return;
+        }
+
+        _bargeBoarded = true;
+        GD.Print("The Unbinding: Chapter 7 toll-barge boarded.");
+        var staysInChapter7 = _verify && !_handoffVerify;
+        if (Chapter7StoryRules.ShouldEnterChapter8AfterBarge(_bargeBoarded, staysInChapter7))
+        {
+            GD.Print("The Unbinding: leaving the Tollstone for Chapter 8, the Drift Breakout.");
+            GetTree().ChangeSceneToFile(ChapterLaunch.Chapter8ScenePath);
+            return;
+        }
+
+        QueueFeedback("The crew is aboard the toll-barge. The Tollstone milestone remains here.", 8f);
+        GD.Print("The Unbinding: Chapter 7 verify kept the toll-barge at the Tollstone.");
+    }
+
     private void OnHintUsed(StoryInteractable _)
     {
         _hintRead = true;
@@ -642,7 +697,7 @@ public partial class Chapter7Director : SceneDirector
                 VerifyMarooned();
                 return;
             case Phase.Complete:
-                FinishVerify();
+                VerifyComplete();
                 return;
         }
     }
@@ -673,6 +728,29 @@ public partial class Chapter7Director : SceneDirector
         InteractForVerify(_beacon);
     }
 
+    private void VerifyComplete()
+    {
+        if (!_handoffVerify)
+        {
+            FinishVerify();
+            return;
+        }
+
+        if (!_verifyComplete)
+        {
+            _verifyComplete = FinishVerify(handoff: true);
+            if (!_verifyComplete)
+            {
+                return;
+            }
+        }
+
+        if (!_bargeBoarded)
+        {
+            InteractForVerify(_tollBarge);
+        }
+    }
+
     private void InteractForVerify(StoryInteractable? interactable)
     {
         if (interactable == null)
@@ -685,14 +763,19 @@ public partial class Chapter7Director : SceneDirector
         interactable.Interact();
     }
 
-    private void FinishVerify()
+    private bool FinishVerify(bool handoff = false)
     {
         var ready = CrewReady && _choice != null && _repelled && _lanternTaken
             && _mechanism.DriftLogRead && _mechanism.AnchorsHolding && _mechanism.IsComplete
-            && (!_verifyHint || _hintRead) && _phase == Phase.Complete;
+            && (!_verifyHint || _hintRead) && _phase == Phase.Complete && (!handoff || _tollBarge != null);
         GD.Print(ready
             ? $"The Unbinding: Chapter 7 verify finished after Vane’s hail, the repel, the lost Lantern, three drift anchors, the beacon, and all companions. choice={_choice} hint={_hintRead}."
             : $"The Unbinding: Chapter 7 verify finished with a missing beat. crew={CrewReady} choice={_choice} repel={_repelled} lantern={_lanternTaken} log={_mechanism.DriftLogRead} anchors={_mechanism.AnchorsSet} beacon={_mechanism.IsComplete} hint={_hintRead}.");
-        GetTree().Quit(ready ? VerifyOptions.SuccessExitCode : VerifyOptions.MissingBeatExitCode);
+        if (!ready || !handoff)
+        {
+            GetTree().Quit(ready ? VerifyOptions.SuccessExitCode : VerifyOptions.MissingBeatExitCode);
+        }
+
+        return ready;
     }
 }

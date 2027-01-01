@@ -158,7 +158,7 @@ public class Chapter7StoryRulesTests
         Assert.True(Chapter7StoryRules.RepelTakesOnePress);
         Assert.True(Chapter7StoryRules.VaneTakesTheLantern);
         Assert.True(Chapter7StoryRules.CrewStaysTogether);
-        Assert.False(Chapter7StoryRules.Chapter8StartsFromBeacon);
+        Assert.True(Chapter7StoryRules.Chapter8StartsFromBeacon);
         Assert.Contains("Lantern", Chapter7StoryRules.AmbushText);
     }
 
@@ -190,5 +190,16 @@ public class Chapter7StoryRulesTests
         Assert.Contains("Two anchors", Chapter7StoryRules.AnchorFeedback(2));
         Assert.Contains("All three", Chapter7StoryRules.AnchorFeedback(Chapter7Mechanism.AnchorCount));
         Assert.Contains("(2/3)", Chapter7StoryRules.BeaconNeedsAnchorsFeedback(2));
+    }
+
+    [Fact]
+    public void Toll_barge_waits_for_the_beacon_and_reads_before_it_casts_off()
+    {
+        Assert.False(Chapter7StoryRules.CanBoardTollBarge(false));
+        Assert.True(Chapter7StoryRules.CanBoardTollBarge(true));
+        Assert.Equal("Look over the toll-barge", Chapter7StoryRules.TollBargePrompt(false));
+        Assert.Equal("Cast off in the toll-barge", Chapter7StoryRules.TollBargePrompt(true));
+        Assert.Equal(3, Chapter7StoryRules.TollBargeLines().Length);
+        Assert.Contains("beacon", Chapter7StoryRules.TollBargeWaitsFeedback);
     }
 }

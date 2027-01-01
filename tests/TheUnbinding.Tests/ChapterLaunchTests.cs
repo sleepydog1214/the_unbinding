@@ -187,6 +187,7 @@ public class ChapterLaunchTests
         Assert.Equal("res://scenes/chapter_05/clockwork_foundry_greybox.tscn", ChapterLaunch.Chapter5ScenePath);
         Assert.Equal("res://scenes/chapter_06/mirror_coast_greybox.tscn", ChapterLaunch.Chapter6ScenePath);
         Assert.Equal("res://scenes/chapter_07/tollstone_greybox.tscn", ChapterLaunch.Chapter7ScenePath);
+        Assert.Equal("res://scenes/chapter_08/gilded_anchorage_greybox.tscn", ChapterLaunch.Chapter8ScenePath);
     }
 
     [Fact]
@@ -342,5 +343,48 @@ public class ChapterLaunchTests
     {
         Assert.Equal(expected, ChapterLaunch.ShouldEnterChapter7AfterHeading(locked, chapter6Verify));
         Assert.Equal(expected, Chapter6StoryRules.ShouldEnterChapter7AfterHeading(locked, chapter6Verify));
+    }
+
+    [Fact]
+    public void Chapter7_to_8_verify_runs_both_chapters_and_is_separate_from_regular_chapter7_verify()
+    {
+        string? Env(string name) => name == ChapterLaunch.Chapter7ToChapter8VerifyEnvVar ? "1" : null;
+
+        Assert.True(ChapterLaunch.IsChapter7ToChapter8VerifyRequested(Env));
+        Assert.True(ChapterLaunch.IsChapter7VerifyRequested(Env));
+        Assert.True(ChapterLaunch.IsChapter8VerifyRequested(Env));
+        Assert.False(ChapterLaunch.IsChapter8HintRequested(Env));
+    }
+
+    [Fact]
+    public void Regular_chapter7_verify_and_the_chapter6_handoff_do_not_run_chapter8()
+    {
+        string? Chapter7(string name) => name == ChapterLaunch.Chapter7VerifyEnvVar ? "1" : null;
+        string? Handoff(string name) => name == ChapterLaunch.Chapter6ToChapter7VerifyEnvVar ? "1" : null;
+
+        Assert.False(ChapterLaunch.IsChapter8VerifyRequested(Chapter7));
+        Assert.False(ChapterLaunch.IsChapter7ToChapter8VerifyRequested(Chapter7));
+        Assert.False(ChapterLaunch.IsChapter8VerifyRequested(Handoff));
+    }
+
+    [Theory]
+    [InlineData(null, 1)]
+    [InlineData("0", 0)]
+    [InlineData("2", 2)]
+    [InlineData("7", 2)]
+    public void Chapter8_choice_defaults_to_curious_and_is_clamped(string? raw, int expected)
+    {
+        Assert.Equal(expected, ChapterLaunch.ParseChapter8Choice(raw));
+    }
+
+    [Theory]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, false)]
+    [InlineData(false, true, false)]
+    public void Toll_barge_enters_chapter8_only_in_normal_play(bool boarded, bool chapter7Verify, bool expected)
+    {
+        Assert.Equal(expected, ChapterLaunch.ShouldEnterChapter8AfterBarge(boarded, chapter7Verify));
+        Assert.Equal(expected, Chapter7StoryRules.ShouldEnterChapter8AfterBarge(boarded, chapter7Verify));
     }
 }

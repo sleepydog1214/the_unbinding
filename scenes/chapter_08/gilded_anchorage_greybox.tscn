@@ -1,0 +1,67 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/GildedAnchorageGreybox.cs" id="1_root"]
+[ext_resource type="Script" path="res://scripts/world/GildedAnchorageLevel.cs" id="2_level"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/companions/companion_placeholder.tscn" id="4_companion"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/story/Chapter8Director.cs" id="6_director"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_anchorage"]
+sky_top_color = Color(0.2, 0.16, 0.2, 1)
+sky_horizon_color = Color(0.52, 0.5, 0.56, 1)
+ground_bottom_color = Color(0.08, 0.08, 0.12, 1)
+ground_horizon_color = Color(0.36, 0.35, 0.42, 1)
+
+[sub_resource type="Sky" id="Sky_anchorage"]
+sky_material = SubResource("SkyMaterial_anchorage")
+
+[sub_resource type="Environment" id="Environment_anchorage"]
+background_mode = 2
+sky = SubResource("Sky_anchorage")
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.6, 0.7, 1)
+ambient_light_energy = 0.62
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.6, 0.52, 0.42, 1)
+fog_density = 0.014
+glow_enabled = true
+
+[node name="GildedAnchorageGreybox" type="Node3D"]
+script = ExtResource("1_root")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_anchorage")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.88, -0.3, 0.36, 0, 0.77, 0.64, -0.47, -0.56, 0.68, 0, 12, 0)
+light_color = Color(0.92, 0.86, 0.78, 1)
+light_energy = 0.66
+shadow_enabled = true
+
+[node name="GildedAnchorageLevel" type="Node3D" parent="."]
+script = ExtResource("2_level")
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 8.1)
+
+[node name="BramblePlaceholder" parent="." instance=ExtResource("4_companion")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.12, 8.4)
+CompanionName = "Bramble"
+
+[node name="OrinPlaceholder" parent="." instance=ExtResource("4_companion")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0.12, 8.5)
+CompanionName = "Orin"
+FollowGroup = "companion_orin"
+
+[node name="VesperPlaceholder" parent="." instance=ExtResource("4_companion")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.12, 6.9)
+CompanionName = "Vesper"
+FollowGroup = "companion_vesper"
+
+[node name="Hud" parent="." instance=ExtResource("5_hud")]
+ChapterTitle = "Chapter 8 — The Drift Breakout"
+
+[node name="Chapter8Director" type="Node3D" parent="."]
+script = ExtResource("6_director")

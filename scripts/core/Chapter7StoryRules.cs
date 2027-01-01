@@ -161,7 +161,7 @@ public static class Chapter7StoryRules
         "The distress beacon blazes gold through the Drift. Somewhere out there The Lantern can still see it, and so can anyone willing to help.";
 
     public static string CompletionJournalNote =>
-        "Chapter 7: Vane has The Lantern. The crew is marooned on the Tollstone, but the distress beacon burns. The Drift Breakout is next.";
+        "Chapter 7: Vane has The Lantern. The crew is marooned on the Tollstone, but the distress beacon burns, and something in the Drift has answered.";
 
     public static string MechanismHint(Chapter7Mechanism mechanism)
     {
@@ -184,7 +184,37 @@ public static class Chapter7StoryRules
 
     public static bool OptionalHintAdvancesMechanism => false;
 
-    public static bool Chapter8StartsFromBeacon => false;
+    public static bool Chapter8StartsFromBeacon => true;
+
+    public static string TollBargeWaitsFeedback =>
+        "A shape rocks under the stern rail, but it is too dark to see. Light the distress beacon first.";
+
+    public static string[] TollBargeLines()
+    {
+        return
+        [
+            "The beacon’s light finds an old Wayfarer toll-barge chained under the stern rail, its hull still sound.",
+            "Vesper: “The current runs toward the gold lanterns. Vane keeps an anchorage out there. So does The Lantern.”",
+            "The Tollstone milestone rests here. Bramble, Orin, and Vesper are ready to take the barge into the Drift."
+        ];
+    }
+
+    public static bool CanBoardTollBarge(bool beaconLit)
+    {
+        return beaconLit;
+    }
+
+    public static string TollBargePrompt(bool alreadyRead)
+    {
+        return alreadyRead
+            ? "Cast off in the toll-barge"
+            : "Look over the toll-barge";
+    }
+
+    public static bool ShouldEnterChapter8AfterBarge(bool bargeBoarded, bool chapter7Verify)
+    {
+        return ChapterLaunch.ShouldEnterChapter8AfterBarge(bargeBoarded, chapter7Verify);
+    }
 
     private const int AnchorCount = Chapter7Mechanism.AnchorCount;
 }

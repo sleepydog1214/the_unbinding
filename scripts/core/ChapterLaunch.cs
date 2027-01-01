@@ -17,6 +17,7 @@ public static class ChapterLaunch
     public const string Chapter5ScenePath = "res://scenes/chapter_05/clockwork_foundry_greybox.tscn";
     public const string Chapter6ScenePath = "res://scenes/chapter_06/mirror_coast_greybox.tscn";
     public const string Chapter7ScenePath = "res://scenes/chapter_07/tollstone_greybox.tscn";
+    public const string Chapter8ScenePath = "res://scenes/chapter_08/gilded_anchorage_greybox.tscn";
     public const string Chapter2EnvVar = "UNBINDING_CHAPTER2";
     public const string Chapter2StartEnvVar = "UNBINDING_START_CH2";
     public const string Chapter3EnvVar = "UNBINDING_CHAPTER3";
@@ -41,11 +42,16 @@ public static class ChapterLaunch
     public const string Chapter7VerifyEnvVar = "UNBINDING_VERIFY_CH7";
     public const string Chapter7ChoiceEnvVar = "UNBINDING_VERIFY_CH7_CHOICE";
     public const string Chapter7HintEnvVar = "UNBINDING_VERIFY_CH7_HINT";
+    public const string Chapter7ToChapter8VerifyEnvVar = "UNBINDING_VERIFY_CH7_TO_CH8";
+    public const string Chapter8VerifyEnvVar = "UNBINDING_VERIFY_CH8";
+    public const string Chapter8ChoiceEnvVar = "UNBINDING_VERIFY_CH8_CHOICE";
+    public const string Chapter8HintEnvVar = "UNBINDING_VERIFY_CH8_HINT";
     public const int DefaultChapter2Choice = 1;
     public const int DefaultChapter2Hint = 0;
     public const int DefaultChapter3Choice = 1;
     public const int DefaultChapter3Hint = 0;
     public const int DefaultChapter7Choice = 1;
+    public const int DefaultChapter8Choice = 1;
 
     public static bool WantsChapter2(Func<string, string?> getEnv)
     {
@@ -130,7 +136,24 @@ public static class ChapterLaunch
 
     public static bool IsChapter7VerifyRequested(Func<string, string?> getEnv)
     {
-        return getEnv(Chapter7VerifyEnvVar) == "1" || IsChapter6ToChapter7VerifyRequested(getEnv);
+        return getEnv(Chapter7VerifyEnvVar) == "1"
+            || IsChapter6ToChapter7VerifyRequested(getEnv)
+            || IsChapter7ToChapter8VerifyRequested(getEnv);
+    }
+
+    public static bool IsChapter7ToChapter8VerifyRequested(Func<string, string?> getEnv)
+    {
+        return getEnv(Chapter7ToChapter8VerifyEnvVar) == "1";
+    }
+
+    public static bool IsChapter8VerifyRequested(Func<string, string?> getEnv)
+    {
+        return getEnv(Chapter8VerifyEnvVar) == "1" || IsChapter7ToChapter8VerifyRequested(getEnv);
+    }
+
+    public static bool IsChapter8HintRequested(Func<string, string?> getEnv)
+    {
+        return getEnv(Chapter8HintEnvVar) == "1";
     }
 
     public static bool IsChapter7HintRequested(Func<string, string?> getEnv)
@@ -261,6 +284,20 @@ public static class ChapterLaunch
     public static int ParseChapter7Choice(string? raw)
     {
         return ParseClampedInt(raw, DefaultChapter7Choice, 0, 2);
+    }
+
+    /// <summary>
+    /// Normal play enters Chapter 8 once the crew boards the toll-barge.
+    /// Chapter 7 verify stays on the Tollstone unless the dedicated handoff verify is requested.
+    /// </summary>
+    public static bool ShouldEnterChapter8AfterBarge(bool bargeBoarded, bool chapter7Verify)
+    {
+        return bargeBoarded && !chapter7Verify;
+    }
+
+    public static int ParseChapter8Choice(string? raw)
+    {
+        return ParseClampedInt(raw, DefaultChapter8Choice, 0, 2);
     }
 
     public static int ParseChapter2Choice(string? raw)

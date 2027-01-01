@@ -35,6 +35,7 @@ godot --path . res://scenes/chapter_07/tollstone_greybox.tscn
 4. Skip the snare cutscene with confirm, or watch The Lantern leave.
 5. Read the drift log, set the bow, keel, and stern anchors in any order, then light the distress beacon at the toll-light.
 6. Orin’s hint lectern near the arrival rail is optional and never advances the mechanism.
+7. Once the beacon burns, look over the toll-barge at the stern rail, then interact again to cast off into Chapter 8. Before then it only says to light the beacon first.
 
 ## Automated verify runs
 
@@ -50,6 +51,7 @@ echo $?
 | `UNBINDING_VERIFY_CH7_CHOICE` | `0`, `1`, `2` | Swashbuckler, Curious Explorer (default), or Direct & Pragmatic |
 | `UNBINDING_VERIFY_CH7_HINT` | `0`, `1` | Skip the optional hint (default), or ask Orin before the drift log |
 | `UNBINDING_VERIFY_CH6_TO_CH7` | `1` | Verifies the Mirror Coast milestone, locks the Tollstone heading, then runs Chapter 7 |
+| `UNBINDING_VERIFY_CH7_TO_CH8` | `1` | Verifies the Tollstone milestone, boards the toll-barge, then runs Chapter 8 (see [chapter-08-run.md](chapter-08-run.md)) |
 | `UNBINDING_VERIFY_TIMEOUT` | seconds | Watchdog limit (default `300`) |
 
 Exit code `0` means every beat completed with the whole crew, `1` means a beat was missing, and `2` means the run did not finish before the watchdog limit. The Chapter 6 watchdog stands down once its scene is gone, so it cannot interrupt Chapter 7 after the handoff.

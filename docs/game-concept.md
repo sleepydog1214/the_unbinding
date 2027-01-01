@@ -49,7 +49,7 @@ The Chapter 1 greybox includes a **companion slot** that follows the player so B
 
 ## Current milestone
 
-This greybox includes the Chapter 1 pre-alpha of **The Sky-Port Escape**, playable slices of **The Sunken Library**, **The Twilight Bazaar**, **The Glass Garden**, **The Clockwork Foundry**, **The Mirror Coast**, and **The Syndicate Ambush**. Chapter 1 Scenes 1 through 5 play in order, then the locked distress beacon can carry The Lantern to the library quay. Chapter 2 covers arrival, Orin’s three-voice greeting, the archive-lens puzzle, and Orin joining beside Bramble. Locking the Twilight heading carries The Lantern to the bazaar dock. Chapter 3 covers arrival, Vesper’s three-voice greeting, the vault-lane flourish, the broker-shutter puzzle, and Vesper joining beside Bramble and Orin. The Glass Garden wakes its quiet heart; the Foundry teaches the old network’s cost before safe steam diversion and flywheel release; the Mirror Coast follows the tide marker and three shore-mirror reflections to stabilize a safe crossing, then the Tollstone heading carries the crew into Vane’s ambush, where The Lantern is towed away and the marooned crew lights a distress beacon. Each later slice can be launched directly with the full crew. Placeholder art is expected; Chapters 8–10 remain unbuilt.
+This greybox includes the Chapter 1 pre-alpha of **The Sky-Port Escape**, playable slices of **The Sunken Library**, **The Twilight Bazaar**, **The Glass Garden**, **The Clockwork Foundry**, **The Mirror Coast**, **The Syndicate Ambush**, and **The Drift Breakout**. Chapter 1 Scenes 1 through 5 play in order, then the locked distress beacon can carry The Lantern to the library quay. Chapter 2 covers arrival, Orin’s three-voice greeting, the archive-lens puzzle, and Orin joining beside Bramble. Locking the Twilight heading carries The Lantern to the bazaar dock. Chapter 3 covers arrival, Vesper’s three-voice greeting, the vault-lane flourish, the broker-shutter puzzle, and Vesper joining beside Bramble and Orin. The Glass Garden wakes its quiet heart; the Foundry teaches the old network’s cost before safe steam diversion and flywheel release; the Mirror Coast follows the tide marker and three shore-mirror reflections to stabilize a safe crossing, then the Tollstone heading carries the crew into Vane’s ambush, where The Lantern is towed away and the marooned crew lights a distress beacon. An old toll-barge then carries them to Vane’s anchorage, where a tired dockhand looks away and the crew frees The Lantern and breaks out. Each later slice can be launched directly with the full crew. Placeholder art is expected; Chapters 9–10 remain unbuilt.
 
 How to open the project, run it, and test it:
 
@@ -66,3 +66,6 @@ How to open the project, run it, and test it:
 - [Chapter 7 gameplay script](chapter-07-script.md)
 - [Run Chapter 7 greybox](chapter-07-run.md)
 - [Chapter 7 pre-alpha test checklist](chapter-07-pre-alpha-checklist.md)
+- [Chapter 8 gameplay script](chapter-08-script.md)
+- [Run Chapter 8 greybox](chapter-08-run.md)
+- [Chapter 8 pre-alpha test checklist](chapter-08-pre-alpha-checklist.md)
